@@ -19,11 +19,9 @@ public class BaseComponent
     private static final SerializerHandler<Data> SERIALIZER_HANDLER = new DataSerializerHandler();
     private static final SyncHandler<Data> SYNC_HANDLER = new SyncHandler.UnitSyncHandler<>();
 
-    private final EcsComponentType type = new BaseComponentType();
-
     @Override
     public EcsComponentType getType() {
-        return type;
+        return new BaseComponentType();
     }
 
     @Override
