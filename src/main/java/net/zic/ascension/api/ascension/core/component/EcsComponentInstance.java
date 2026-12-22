@@ -19,27 +19,39 @@ import java.util.Optional;
  * A component held by an origin source.
  * Wraps a Component and its data, and defers calls to the component so it
  * always receives its own typed data.
+ *
+ * TODO: remove componentId...? Like, here's the deal:
+ * componentId shouldn't exist because *components are defined in code*, but
+ * also it is true that we need to be able to store/read components, so probably
+ * replace it with like "type" or something...
  */
 public final class EcsComponentInstance<D extends EcsComponentData> {
     private final EcsComponent<D> component;
     private final D data;
+    private final Identifier componentId;
 
-    EcsComponentInstance(EcsComponent<D> component, D data) {
+    EcsComponentInstance(EcsComponent<D> component, D data, Identifier componentId) {
         this.component = component;
         this.data = data;
+        this.componentId = componentId;
+    }
+
+    public Identifier getComponentId() {
+        return componentId;
     }
 
     // creates an instance with fresh data
-    public static <D extends EcsComponentData> EcsComponentInstance<D> create(EcsComponent<D> component,
+    public static <D extends EcsComponentData> EcsComponentInstance<D> create(Identifier componentId,
+            EcsComponent<D> component,
             RegistryAccess access) {
-        return new EcsComponentInstance<>(component, component.newData(access));
+        return new EcsComponentInstance<>(component, component.newData(access), componentId);
     }
 
     // creates a fresh instance by looking up the component, null if it does not
     // exist
     public static @Nullable EcsComponentInstance<?> create(Identifier componentId, RegistryAccess access) {
         EcsComponent<?> component = CoreRegistries.safeAccess(CoreRegistries.COMPONENT_REGISTRY, componentId, access);
-        return component == null ? null : create(component, access);
+        return component == null ? null : create(componentId, component, access);
     }
 
     // ──Getters────────────────────────────────────────────────────────
@@ -83,7 +95,7 @@ public final class EcsComponentInstance<D extends EcsComponentData> {
     // ──Serialization────────────────────────────────────────────────────────
 
     public void write(ValueOutput output, RegistryAccess access) {
-        NbtHelpers.writeIdentifier(output, "id", component.getComponentId());
+        NbtHelpers.writeIdentifier(output, "id", getComponentId());
         component.serializerHandler().write(data, output.child("data"), access);
     }
 
@@ -105,7 +117,7 @@ public final class EcsComponentInstance<D extends EcsComponentData> {
         D data = dataInput.map(child -> component.serializerHandler().read(child, access)).orElse(null);
         if (data == null)
             data = component.newData(access);
-        return new EcsComponentInstance<>(component, data);
+        return new EcsComponentInstance<>(component, data, componentId);
     }
 
     // ──Sync────────────────────────────────────────────────────────
@@ -113,7 +125,7 @@ public final class EcsComponentInstance<D extends EcsComponentData> {
     // the data is length prefixed so a component the client does not know can be
     // skipped
     public void encode(ByteBuf buf, RegistryAccess access) {
-        ByteBufHelpers.encodeIdentifier(component.getComponentId(), buf);
+        ByteBufHelpers.encodeIdentifier(getComponentId(), buf);
         ByteBuf dataBuf = Unpooled.buffer();
         component.syncHandler().encode(data, dataBuf, access);
         buf.writeInt(dataBuf.readableBytes());
@@ -136,6 +148,6 @@ public final class EcsComponentInstance<D extends EcsComponentData> {
             EcsComponent<D> component, RegistryAccess access) {
         D data = component.newData(access);
         component.syncHandler().decode(data, buf, access);
-        return new EcsComponentInstance<>(component, data);
+        return new EcsComponentInstance<>(component, data, componentId);
     }
 }

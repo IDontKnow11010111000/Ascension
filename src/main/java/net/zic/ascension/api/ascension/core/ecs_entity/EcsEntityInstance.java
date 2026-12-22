@@ -39,7 +39,7 @@ public final class EcsEntityInstance {
             RegistryAccess access) {
         EcsComponentHolder componentHolder = new EcsComponentHolder();
         ecsEntity.getComponents().forEach(component -> componentHolder
-                .addComponent(EcsComponentInstance.create(component, access)));
+                .addComponent(EcsComponentInstance.create(component.getType().asIdentifier(), component, access)));
         return new EcsEntityInstance(ecsEntityId, ecsEntity, componentHolder);
     }
 

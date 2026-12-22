@@ -1,7 +1,6 @@
 package net.zic.ascension.api.ascension.core.component;
 
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.Identifier;
 import net.zic.ascension.api.rpg_engine.source.data_source.util.SerializerHandler;
 import net.zic.ascension.api.rpg_engine.source.data_source.util.SyncHandler;
 import net.zic.ascension.api.ascension.datapack.component.EcsComponentType;
@@ -12,8 +11,6 @@ import net.zic.ascension.api.ascension.datapack.component.EcsComponentType;
  */
 public interface EcsComponent<D extends EcsComponentData> {
     EcsComponentType getType();
-
-    Identifier getComponentId();
 
     // ──Data────────────────────────────────────────────────────────
 

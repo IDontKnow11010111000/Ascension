@@ -29,10 +29,10 @@ public class EcsComponentHolder {
     }
 
     public boolean addComponent(EcsComponentInstance<?> instance) {
-        if (instance == null || hasComponent(instance.getComponent().getComponentId())) {
+        if (instance == null || hasComponent(instance.getComponentId())) {
             return false;
         }
-        Identifier component = instance.getComponent().getComponentId();
+        Identifier component = instance.getComponentId();
         components.put(component, instance);
         removedComponents.remove(component);
         dirtyComponents.add(component);
@@ -40,7 +40,7 @@ public class EcsComponentHolder {
     }
 
     public boolean replaceComponents(Set<Identifier> previous, EcsComponentInstance<?> replacement) {
-        if (replacement == null || previous.isEmpty() || hasComponent(replacement.getComponent().getComponentId())
+        if (replacement == null || previous.isEmpty() || hasComponent(replacement.getComponentId())
                 || !components.keySet().containsAll(previous)) {
             return false;
         }
@@ -129,7 +129,7 @@ public class EcsComponentHolder {
         for (int i = 0; i < size; i++) {
             EcsComponentInstance<?> instance = EcsComponentInstance.decode(buf, access);
             if (instance != null)
-                components.put(instance.getComponent().getComponentId(), instance);
+                components.put(instance.getComponentId(), instance);
         }
     }
 
