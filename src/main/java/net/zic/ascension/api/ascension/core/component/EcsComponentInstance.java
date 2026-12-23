@@ -78,6 +78,30 @@ public final class EcsComponentInstance<D extends EcsComponentData> {
         return componentClass.isInstance(component) ? (EcsComponentInstance<E>) this : null;
     }
 
+    /**
+     * narrows this instance to a concrete component and returns the component
+     *
+     * @return this instance typed to the component, or null if the component is not
+     *         of that class
+     */
+    @SuppressWarnings("unchecked")
+    public <E extends EcsComponentData, T extends EcsComponent<E>> @Nullable T asComponent(
+            Class<T> componentTypeClass) {
+        return componentTypeClass.isInstance(component.getType()) ? (T) this.component : null;
+    }
+
+    /**
+     * narrows this instance to a concrete component and returns it's data
+     *
+     * @return this instance typed to the component, or null if the component is not
+     *         of that class
+     */
+    @SuppressWarnings("unchecked")
+    public <E extends EcsComponentData, T extends EcsComponent<E>> @Nullable E asComponentData(
+            Class<T> componentTypeClass) {
+        return componentTypeClass.isInstance(component.getType()) ? (E) this.data : null;
+    }
+
     // ──Dispatch────────────────────────────────────────────────────────
 
     public void onAdded(OriginSource source) {

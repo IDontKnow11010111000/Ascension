@@ -6,6 +6,6 @@ import net.minecraft.world.entity.Entity;
 /**
  * An EventSource that comes from an block (probably only TileEntities, tbh)
  */
-public class BlockSource implements EventSource {
+public class BlockSource /* implements EventSource */ {
     // TODO: implement
 }

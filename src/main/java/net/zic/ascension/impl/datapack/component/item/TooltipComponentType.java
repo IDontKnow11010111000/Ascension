@@ -9,10 +9,8 @@ import net.zic.ascension.impl.core.component.item.TooltipComponent;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 public class TooltipComponentType extends EcsComponentType {
-    @Override
-    public Identifier asIdentifier() {
-        return Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "item/tooltip_component");
-    }
+    public static Identifier IDENTIFIER = Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID,
+            "item/tooltip_component");
 
     @Override
     public MapCodec<TooltipComponent> codec() {

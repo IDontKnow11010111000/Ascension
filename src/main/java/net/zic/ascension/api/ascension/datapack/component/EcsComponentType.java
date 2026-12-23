@@ -7,7 +7,7 @@ import net.zic.ascension.api.ascension.core.component.EcsComponent;
 import net.zic.ascension.api.ascension.datapack.TypeRegistries;
 
 public abstract class EcsComponentType {
-    public abstract Identifier asIdentifier();
+    public static Identifier IDENTIFIER;
 
     public abstract MapCodec<? extends EcsComponent<?>> codec();
 

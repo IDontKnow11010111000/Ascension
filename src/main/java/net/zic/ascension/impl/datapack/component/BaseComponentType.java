@@ -8,10 +8,7 @@ import net.zic.ascension.api.ascension.datapack.component.EcsComponentType;
 import net.zic.ascension.impl.core.component.BaseComponent;
 
 public class BaseComponentType extends EcsComponentType {
-    @Override
-    public Identifier asIdentifier() {
-        return Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "base_component");
-    }
+    public static Identifier IDENTIFIER = Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "base_component");
 
     @Override
     public MapCodec<BaseComponent> codec() {

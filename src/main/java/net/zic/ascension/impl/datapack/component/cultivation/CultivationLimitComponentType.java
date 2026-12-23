@@ -9,10 +9,8 @@ import net.zic.ascension.api.ascension.datapack.component.EcsComponentType;
 import net.zic.ascension.impl.core.component.cultivation.CultivationLimitComponent;
 
 public class CultivationLimitComponentType extends EcsComponentType {
-    @Override
-    public Identifier asIdentifier() {
-        return Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "cultivation_limit_component");
-    }
+    public static Identifier IDENTIFIER = Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID,
+            "cultivation_limit_component");
 
     @Override
     public MapCodec<CultivationLimitComponent> codec() {
