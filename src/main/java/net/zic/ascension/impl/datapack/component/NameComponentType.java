@@ -1,4 +1,3 @@
-
 package net.zic.ascension.impl.datapack.component;
 
 import com.mojang.serialization.MapCodec;

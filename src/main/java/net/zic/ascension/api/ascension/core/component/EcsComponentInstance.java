@@ -17,13 +17,7 @@ import java.util.Optional;
 
 /**
  * A component held by an origin source.
- * Wraps a Component and its data, and defers calls to the component so it
- * always receives its own typed data.
- *
- * TODO: remove componentId...? Like, here's the deal:
- * componentId shouldn't exist because *components are defined in code*, but
- * also it is true that we need to be able to store/read components, so probably
- * replace it with like "type" or something...
+ * Wraps a Component and its data.
  */
 public final class EcsComponentInstance<D extends EcsComponentData> {
     private final EcsComponent<D> component;

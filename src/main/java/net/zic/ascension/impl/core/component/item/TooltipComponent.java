@@ -1,6 +1,5 @@
 package net.zic.ascension.impl.core.component.item;
 
-import net.minecraft.network.chat.Component;
 import net.zic.ascension.api.ascension.datapack.component.EcsComponentType;
 import net.zic.ascension.impl.datapack.component.item.TooltipComponentType;
 import net.zic.ascension.impl.core.component.BaseComponent;

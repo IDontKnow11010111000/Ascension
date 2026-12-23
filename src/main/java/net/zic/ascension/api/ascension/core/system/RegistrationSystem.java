@@ -8,5 +8,8 @@ import net.zic.ascension.impl.core.event.RegisteredEvent;
  * order)
  */
 public interface RegistrationSystem extends EcsSystem {
+    /**
+     * Should not mutate {@code event}
+     */
     abstract void onRegister(RegisteredEvent event);
 }
