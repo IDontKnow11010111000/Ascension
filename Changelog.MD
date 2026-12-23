@@ -14,6 +14,7 @@
 * Added the ascension:evolution_technique technique type, supporting technique replacement, configurable evolution requirements and mapped skill mastery inheritance
 * Added the reusable ascension:launch skill action with configurable horizontal and vertical velocity scaling and optional player animations
 * Added synchronised one-shot player animation capability
+* Added the ascension:realm_refinement_technique type, supporting configurable minor realm extensions across multiple major realms
 
 ### Removed
 *
@@ -23,16 +24,19 @@
 * Reworked the Stone Monkey Physique with intrinsic skills and two different evolutionary paths
 * Copper golems now have a 1/3 chance of dropping the scripture item when struck by lightning, effective once
 * Yield in alchemy techniques actually work, allowing batches of up to three pills being created at once, with diminishing potency
+* Reworked Nine Paths of Truth to allow additional minor realm breakthroughs across its first three major realms
 
 ### Fixes
 * Storm Scripture item is now lightning resistant
 * Added a check to stamina upkeep drain for when dual wielding skill is toggled but inactive
+* Decreased excess weapon cultivation progress gain from authority based damage scaling
 
 ### Technical Changes
 * Technique evolution can replace an existing technique even when all technique slots are occupied, preserving cultivation progress and transferring applicable skill mastery and tempering
 * Bloodline and physique evolution definitions now support multiple evolutionary destinations, alternative catalysts and general requirement types
 * Moved Damage Tracing into Ascension Logging File
 * Updated EasyGui to 3.0.0
+* Updated technique tooltips to read correct max realms from techniques, including new realm_refinement_technique type limits
 
 ---
 
