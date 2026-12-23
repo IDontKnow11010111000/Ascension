@@ -29,10 +29,14 @@ public class AscDataGen {
         generator.addProvider(true, new AscLangProvider(packOutput));
         generator.addProvider(true, new LootTableProvider(packOutput, Collections.emptySet(),
                 List.of(
-                        new LootTableProvider.SubProviderEntry(AscBlockLootTableProvider::new, LootContextParamSets.BLOCK),
-                        new LootTableProvider.SubProviderEntry(AscEntityLootTableProvider::new, LootContextParamSets.ENTITY),
-                        new LootTableProvider.SubProviderEntry(AscChestLootTableProvider::new, LootContextParamSets.CHEST),
-                        new LootTableProvider.SubProviderEntry(_ -> new AscAddedLootTableProvider(), LootContextParamSets.ENTITY)),
+                        new LootTableProvider.SubProviderEntry(AscBlockLootTableProvider::new,
+                                LootContextParamSets.BLOCK),
+                        new LootTableProvider.SubProviderEntry(AscEntityLootTableProvider::new,
+                                LootContextParamSets.ENTITY),
+                        new LootTableProvider.SubProviderEntry(AscChestLootTableProvider::new,
+                                LootContextParamSets.CHEST),
+                        new LootTableProvider.SubProviderEntry(_ -> new AscAddedLootTableProvider(),
+                                LootContextParamSets.ENTITY)),
                 datapackProvider.getRegistryProvider()));
         generator.addProvider(true, new AscGlobalLootModifierProvider(packOutput, lookupProvider));
 
@@ -53,7 +57,5 @@ public class AscDataGen {
         generator.addProvider(true, new AscClassificationDataProvider(packOutput, AscensionCraft.MOD_ID));
         generator.addProvider(true, new AscVillagerTradeTags(packOutput, lookupProvider));
     }
-
-
 
 }

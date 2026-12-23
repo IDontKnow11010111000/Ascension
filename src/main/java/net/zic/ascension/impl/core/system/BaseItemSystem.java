@@ -32,7 +32,7 @@ public class BaseItemSystem implements RegistrationSystem {
         ModItems.ITEMS.registerItem(name, properties -> {
             properties.stacksTo(stackSize);
 
-            SystemRegistry.ITEM_SYSTEMS.values().forEach(system -> system.onRegister(properties));
+            SystemRegistry.ITEM_SYSTEMS.values().forEach(system -> system.onRegister(properties, source));
 
             return new Item(properties);
         });
