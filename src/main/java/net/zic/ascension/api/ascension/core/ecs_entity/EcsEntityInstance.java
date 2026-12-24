@@ -7,13 +7,15 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.zic.ascension.api.ascension.core.CoreRegistries;
+import net.zic.ascension.api.ascension.core.EcsRegistries;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.api.ascension.core.component.EcsComponentHolder;
 import net.zic.ascension.api.ascension.core.component.EcsComponentInstance;
 import net.zic.zenithlib.nbt.NbtHelpers;
 import net.zic.zenithlib.network.ByteBufHelpers;
 import org.jspecify.annotations.Nullable;
+
+import java.util.Optional;
 
 /**
  * A ecsEntity held by an origin source.
@@ -31,9 +33,6 @@ public final class EcsEntityInstance {
         this.componentHolder = componentHolder;
     }
 
-    // TODO: make a way to add/remove components.
-    // It needs to update both the componentHolder and the ecsEntity's list
-
     // creates an instance with fresh data
     public static EcsEntityInstance create(Identifier ecsEntityId, EcsEntity ecsEntity,
             RegistryAccess access) {
@@ -46,7 +45,12 @@ public final class EcsEntityInstance {
     // creates a fresh instance by looking up the ecsEntity, null if it does not
     // exist
     public static @Nullable EcsEntityInstance create(Identifier ecsEntityId, RegistryAccess access) {
-        EcsEntity ecsEntity = CoreRegistries.safeAccess(CoreRegistries.ECS_ENTITY_REGISTRY, ecsEntityId, access);
+        var ecsEntityRef = EcsRegistries.ECS_ENTITY_REGISTRY.get(ecsEntityId);
+        if (ecsEntityRef.isEmpty()) {
+            return null;
+        }
+        var ecsEntity = ecsEntityRef.get().value();
+
         return ecsEntity == null ? null : create(ecsEntityId, ecsEntity, access);
     }
 
@@ -92,7 +96,11 @@ public final class EcsEntityInstance {
         Identifier ecsEntityId = NbtHelpers.readIdentifier(input, "id");
         if (ecsEntityId == null)
             return null;
-        EcsEntity ecsEntity = CoreRegistries.safeAccess(CoreRegistries.ECS_ENTITY_REGISTRY, ecsEntityId, access);
+        var ecsEntityRef = EcsRegistries.ECS_ENTITY_REGISTRY.get(ecsEntityId);
+        if (ecsEntityRef.isEmpty()) {
+            return null;
+        }
+        var ecsEntity = ecsEntityRef.get().value();
 
         return EcsEntityInstance.create(ecsEntityId, ecsEntity, access);
     }
@@ -129,7 +137,12 @@ public final class EcsEntityInstance {
         Identifier ecsEntityId = ByteBufHelpers.decodeIdentifier(buf);
         int length = buf.readInt();
         ByteBuf dataBuf = buf.readSlice(length);
-        EcsEntity ecsEntity = CoreRegistries.safeAccess(CoreRegistries.ECS_ENTITY_REGISTRY, ecsEntityId, access);
+        var ecsEntityRef = EcsRegistries.ECS_ENTITY_REGISTRY.get(ecsEntityId);
+        if (ecsEntityRef.isEmpty()) {
+            return null;
+        }
+        var ecsEntity = ecsEntityRef.get().value();
+
         if (ecsEntity == null)
             return null;
 
@@ -144,7 +157,12 @@ public final class EcsEntityInstance {
         Identifier ecsEntityId = ByteBufHelpers.decodeIdentifier(buf);
         int length = buf.readInt();
         ByteBuf dataBuf = buf.readSlice(length);
-        EcsEntity ecsEntity = CoreRegistries.safeAccess(CoreRegistries.ECS_ENTITY_REGISTRY, ecsEntityId, access);
+        var ecsEntityRef = EcsRegistries.ECS_ENTITY_REGISTRY.get(ecsEntityId);
+        if (ecsEntityRef.isEmpty()) {
+            return null;
+        }
+        var ecsEntity = ecsEntityRef.get().value();
+
         if (ecsEntity == null)
             return null;
 

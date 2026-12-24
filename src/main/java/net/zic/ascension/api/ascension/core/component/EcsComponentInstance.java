@@ -8,6 +8,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.zic.ascension.api.ascension.core.CoreRegistries;
+import net.zic.ascension.api.ascension.core.EcsRegistries;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.zenithlib.nbt.NbtHelpers;
 import net.zic.zenithlib.network.ByteBufHelpers;
@@ -44,7 +45,12 @@ public final class EcsComponentInstance<D extends EcsComponentData> {
     // creates a fresh instance by looking up the component, null if it does not
     // exist
     public static @Nullable EcsComponentInstance<?> create(Identifier componentId, RegistryAccess access) {
-        EcsComponent<?> component = CoreRegistries.safeAccess(CoreRegistries.COMPONENT_REGISTRY, componentId, access);
+        var componentRef = EcsRegistries.COMPONENT_REGISTRY.get(componentId);
+        if (componentRef.isEmpty()) {
+            return null;
+        }
+        var component = componentRef.get().value();
+
         return component == null ? null : create(componentId, component, access);
     }
 
@@ -122,7 +128,11 @@ public final class EcsComponentInstance<D extends EcsComponentData> {
         Identifier componentId = NbtHelpers.readIdentifier(input, "id");
         if (componentId == null)
             return null;
-        EcsComponent<?> component = CoreRegistries.safeAccess(CoreRegistries.COMPONENT_REGISTRY, componentId, access);
+        var componentRef = EcsRegistries.COMPONENT_REGISTRY.get(componentId);
+        if (componentRef.isEmpty()) {
+            return null;
+        }
+        var component = componentRef.get().value();
         if (component == null)
             return null;
         return readTyped(input, componentId, component, access);
@@ -156,7 +166,12 @@ public final class EcsComponentInstance<D extends EcsComponentData> {
         Identifier componentId = ByteBufHelpers.decodeIdentifier(buf);
         int length = buf.readInt();
         ByteBuf dataBuf = buf.readSlice(length);
-        EcsComponent<?> component = CoreRegistries.safeAccess(CoreRegistries.COMPONENT_REGISTRY, componentId, access);
+        var componentRef = EcsRegistries.COMPONENT_REGISTRY.get(componentId);
+        if (componentRef.isEmpty()) {
+            return null;
+        }
+        var component = componentRef.get().value();
+
         if (component == null)
             return null;
         return decodeTyped(dataBuf, componentId, component, access);

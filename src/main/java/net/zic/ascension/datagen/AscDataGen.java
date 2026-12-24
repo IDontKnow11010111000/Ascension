@@ -13,7 +13,7 @@ import net.zic.ascension.datagen.mob_cultivation.MobCultivationProfileDataProvid
 import net.zic.ascension.datagen.tooltips.AscClassificationDataProvider;
 import net.zic.ascension.datagen.tooltips.AscTooltipDataProvider;
 import net.zic.ascension.datagen.villager.AscVillagerTradeTags;
-import net.zic.ascension.api.ascension.core.CoreRegistries;
+import net.zic.ascension.api.ascension.core.EcsRegistries;
 
 import java.util.Collections;
 import java.util.List;
@@ -31,7 +31,7 @@ public class AscDataGen {
             var registryProvider = datapackProvider.getRegistryProvider().get();
             var modelProvider = new AscEcsModelProvider(packOutput,
                     registryProvider
-                            .get(CoreRegistries.ECS_ENTITY_REGISTRY.key()).get().getDelegate().value());
+                            .get(EcsRegistries.ECS_ENTITY_REGISTRY.key()).get().getDelegate().value());
             generator.addProvider(true, modelProvider);
         } catch (Exception e) {
             AscensionCraft.LOGGER.error(

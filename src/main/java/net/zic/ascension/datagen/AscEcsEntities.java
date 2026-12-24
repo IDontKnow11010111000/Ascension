@@ -14,7 +14,7 @@ import net.neoforged.neoforgespi.locating.IModFile;
 import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntity;
 import net.zic.ascension.api.ascension.datapack.ecs_entity.EcsEntityType;
 import net.zic.ascension.AscensionCraft;
-import net.zic.ascension.api.ascension.core.CoreRegistries;
+import net.zic.ascension.api.ascension.core.EcsRegistries;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -34,7 +34,7 @@ public class AscEcsEntities {
         }
 
         HolderLookup.Provider holderLookupProvider = (HolderLookup.Provider) context
-                .holderLookup(CoreRegistries.ECS_ENTITY_REGISTRY.key()).get();
+                .holderLookup(EcsRegistries.ECS_ENTITY_REGISTRY.key()).get();
         RegistryOps<JsonElement> registryOps = RegistryOps
                 .create(
                         JsonOps.INSTANCE, holderLookupProvider);
@@ -49,7 +49,7 @@ public class AscEcsEntities {
 
                         Identifier id = Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID,
                                 relativePath);
-                        ResourceKey<EcsEntity> key = ResourceKey.create(CoreRegistries.ECS_ENTITY_REGISTRY.key(), id);
+                        ResourceKey<EcsEntity> key = ResourceKey.create(EcsRegistries.ECS_ENTITY_REGISTRY.key(), id);
 
                         try (Reader reader = Files.newBufferedReader(path)) {
                             JsonElement json = JsonParser.parseReader(reader);

@@ -54,6 +54,7 @@ import net.zic.ascension.network.npc.NpcDialoguePacket;
 import net.zic.ascension.network.npc.NpcActionPacket;
 import net.zic.ascension.impl.core.entity.AscensionStats;
 
+import net.zic.ascension.api.ascension.core.EcsRegistries;
 import net.zic.ascension.impl.datapack.bloodline.AscensionBloodlineTypes;
 import net.zic.ascension.impl.datapack.path.AscensionPathTypes;
 import net.zic.ascension.impl.datapack.golden_core.AscensionGoldenCoreTypes;
@@ -101,18 +102,21 @@ public class AscensionCraft {
     public static final Logger LOGGER = LogUtils.getLogger();
     public static final Map<String, String> SECT_DATA = new HashMap<>();
 
-    public static Identifier prefix(String name){
+    public static Identifier prefix(String name) {
         return Identifier.fromNamespaceAndPath(MOD_ID, name);
     }
 
+    // The constructor for the mod class is the first code that is run when your mod
+    // is loaded.
+    // FML will recognize some parameter types like IEventBus or ModContainer and
+    // pass them in automatically.
 
-    // The constructor for the mod class is the first code that is run when your mod is loaded.
-    // FML will recognize some parameter types like IEventBus or ModContainer and pass them in automatically.
+    private static final DeferredRegister<RecipeSerializer<?>> RECIPES = DeferredRegister
+            .create(BuiltInRegistries.RECIPE_SERIALIZER, MOD_ID);
+    public static final DeferredRegister<DataComponentType<?>> COMPONENTS = DeferredRegister
+            .create(BuiltInRegistries.DATA_COMPONENT_TYPE, MOD_ID);
 
-    private static final DeferredRegister<RecipeSerializer<?>> RECIPES = DeferredRegister.create(BuiltInRegistries.RECIPE_SERIALIZER, MOD_ID);
-    public static final DeferredRegister<DataComponentType<?>> COMPONENTS = DeferredRegister.create(BuiltInRegistries.DATA_COMPONENT_TYPE, MOD_ID);
-
-    public void register(IEventBus modEventBus){
+    public void register(IEventBus modEventBus) {
         COMPONENTS.register(modEventBus);
         RECIPES.register(modEventBus);
         CoreDataSources.register(modEventBus);
@@ -129,11 +133,8 @@ public class AscensionCraft {
 
         AscSounds.register(modEventBus);
 
-
-
         AscFluidTypes.register(modEventBus);
         AscFluids.register(modEventBus);
-
 
         AscEntities.register(modEventBus);
 
@@ -146,7 +147,6 @@ public class AscensionCraft {
         AscTreeDecoratorTypes.register(modEventBus);
 
         ModCreativeModeTabs.register(modEventBus);
-
 
         AscensionStats.register(modEventBus);
 
@@ -173,50 +173,57 @@ public class AscensionCraft {
 
         ModLootModifiers.register(modEventBus);
 
-
-
-
-
         AscensionTraitTypes.register(modEventBus);
     }
 
     public AscensionCraft(IEventBus modEventBus, ModContainer modContainer) {
+
         // Register the commonSetup method for modloading
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::onLoadComplete);
-
-
-
 
         register(modEventBus);
         // Register the item to a creative tab
         modEventBus.addListener(this::addCreative);
 
-        // Register our mod's ModConfigSpec so that FML can create and load the config file for us
+        // Register and parse EcsEntities early enough to add items/blocks
+        EcsRegistries.init(modEventBus);
+
+        // Register our mod's ModConfigSpec so that FML can create and load the config
+        // file for us
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.COMMON_SPEC, "ascension/Ascension-Common.toml");
-        modContainer.registerConfig(ModConfig.Type.COMMON, Config.CULTIVATION_SPEC, "ascension/Ascension-Cultivation.toml");
+        modContainer.registerConfig(ModConfig.Type.COMMON, Config.CULTIVATION_SPEC,
+                "ascension/Ascension-Cultivation.toml");
         modContainer.registerConfig(ModConfig.Type.CLIENT, Config.CLIENT_SPEC, "ascension/Ascension-Client.toml");
-        modContainer.registerConfig(ModConfig.Type.SERVER, Config.ALCHEMY_SERVER_SPEC, "ascension/Ascension-Alchemy.toml");
-        modContainer.registerConfig(ModConfig.Type.SERVER, Config.MOB_CULTIVATION_SERVER_SPEC, "ascension/Ascension-Mob-Cultivation.toml");
-        modContainer.registerConfig(ModConfig.Type.SERVER, WorldProtectionConfig.SPEC, "ascension/Ascension-World-Protection.toml");
-
+        modContainer.registerConfig(ModConfig.Type.SERVER, Config.ALCHEMY_SERVER_SPEC,
+                "ascension/Ascension-Alchemy.toml");
+        modContainer.registerConfig(ModConfig.Type.SERVER, Config.MOB_CULTIVATION_SERVER_SPEC,
+                "ascension/Ascension-Mob-Cultivation.toml");
+        modContainer.registerConfig(ModConfig.Type.SERVER, WorldProtectionConfig.SPEC,
+                "ascension/Ascension-World-Protection.toml");
     }
-
 
     public void onLoadComplete(FMLLoadCompleteEvent event) {
 
         // Subject to change
         /*
-        EntityAttributeManager.changeAttributeRange(1.0, Double.MAX_VALUE, (RangedAttribute) Attributes.MAX_HEALTH.value());
-        EntityAttributeManager.changeAttributeRange(0.0, Double.MAX_VALUE, (RangedAttribute) Attributes.ATTACK_DAMAGE.value());
-        EntityAttributeManager.changeAttributeRange(0.0, Double.MAX_VALUE, (RangedAttribute) Attributes.ARMOR.value());
-        EntityAttributeManager.changeAttributeRange(0.0, Double.MAX_VALUE, (RangedAttribute) Attributes.ARMOR_TOUGHNESS.value());
-        EntityAttributeManager.changeAttributeRange(0.0, Double.MAX_VALUE, (RangedAttribute) Attributes.SAFE_FALL_DISTANCE.value());
-
-        EntityAttributeManager.changeAttributeRange(0.0, 100.0, (RangedAttribute) Attributes.MOVEMENT_SPEED.value());
-        EntityAttributeManager.changeAttributeRange(0.0, 100.0, (RangedAttribute) Attributes.JUMP_STRENGTH.value());
-
-
+         * EntityAttributeManager.changeAttributeRange(1.0, Double.MAX_VALUE,
+         * (RangedAttribute) Attributes.MAX_HEALTH.value());
+         * EntityAttributeManager.changeAttributeRange(0.0, Double.MAX_VALUE,
+         * (RangedAttribute) Attributes.ATTACK_DAMAGE.value());
+         * EntityAttributeManager.changeAttributeRange(0.0, Double.MAX_VALUE,
+         * (RangedAttribute) Attributes.ARMOR.value());
+         * EntityAttributeManager.changeAttributeRange(0.0, Double.MAX_VALUE,
+         * (RangedAttribute) Attributes.ARMOR_TOUGHNESS.value());
+         * EntityAttributeManager.changeAttributeRange(0.0, Double.MAX_VALUE,
+         * (RangedAttribute) Attributes.SAFE_FALL_DISTANCE.value());
+         * 
+         * EntityAttributeManager.changeAttributeRange(0.0, 100.0, (RangedAttribute)
+         * Attributes.MOVEMENT_SPEED.value());
+         * EntityAttributeManager.changeAttributeRange(0.0, 100.0, (RangedAttribute)
+         * Attributes.JUMP_STRENGTH.value());
+         * 
+         * 
          */
     }
 
@@ -229,27 +236,17 @@ public class AscensionCraft {
 
     }
 
-
     @SubscribeEvent
-    public static void registerCommands(RegisterCommandsEvent event){
+    public static void registerCommands(RegisterCommandsEvent event) {
         StatDisplayCommand.register(event.getDispatcher());
         AscensionCommand.register(event.getDispatcher());
         AuctionCommand.register(event.getDispatcher());
     }
 
     @SubscribeEvent
-    public static void onServerLaunch(ServerStartedEvent event){
-
-
-
-
+    public static void onServerLaunch(ServerStartedEvent event) {
 
     }
-
-
-
-
-
 
     @EventBusSubscriber(modid = AscensionCraft.MOD_ID)
     public static class ModEvents {
@@ -257,7 +254,8 @@ public class AscensionCraft {
         @SubscribeEvent
         public static void onEntityAttributeModificationEvent(final EntityAttributeModificationEvent event) {
             for (EntityType<? extends LivingEntity> type : event.getTypes()) {
-                if (type == EntityType.PLAYER) continue;
+                if (type == EntityType.PLAYER)
+                    continue;
                 if (!event.has(type, AscensionAttributes.MAX_QI)) {
                     event.add(type, AscensionAttributes.MAX_QI);
                 }
@@ -268,32 +266,23 @@ public class AscensionCraft {
 
             event.add(
                     EntityType.PLAYER,
-                    AscensionAttributes.MAX_QI
-            );
+                    AscensionAttributes.MAX_QI);
             event.add(
                     EntityType.PLAYER,
-                    AscensionAttributes.QI_REGEN_RATE
-            );
+                    AscensionAttributes.QI_REGEN_RATE);
             event.add(
                     EntityType.PLAYER,
-                    AscensionAttributes.HEALTH_REGEN_RATE
-            );
+                    AscensionAttributes.HEALTH_REGEN_RATE);
             event.add(
                     EntityType.PLAYER,
-                    AscensionAttributes.STAMINA_REGEN_RATE
-            );
+                    AscensionAttributes.STAMINA_REGEN_RATE);
             event.add(
                     EntityType.PLAYER,
-                    AscensionAttributes.STAMINA_REGEN_DELAY
-            );
+                    AscensionAttributes.STAMINA_REGEN_DELAY);
             event.add(
                     EntityType.PLAYER,
-                    AscensionAttributes.MAX_STAMINA
-            );
+                    AscensionAttributes.MAX_STAMINA);
         }
-
-
-
 
         @SubscribeEvent
         public static void registerPayloads(RegisterPayloadHandlersEvent event) {
@@ -304,221 +293,179 @@ public class AscensionCraft {
             registrar.playToClient(
                     AuctionScreenPacket.TYPE,
                     AuctionScreenPacket.STREAM_CODEC,
-                    AuctionScreenPacket::handle
-            );
+                    AuctionScreenPacket::handle);
             registrar.playToServer(
                     CreateAuctionPacket.TYPE,
                     CreateAuctionPacket.STREAM_CODEC,
-                    CreateAuctionPacket::handle
-            );
+                    CreateAuctionPacket::handle);
             registrar.playToServer(
                     BidAuctionPacket.TYPE,
                     BidAuctionPacket.STREAM_CODEC,
-                    BidAuctionPacket::handle
-            );
+                    BidAuctionPacket::handle);
             registrar.playToServer(
                     AuctionActionPacket.TYPE,
                     AuctionActionPacket.STREAM_CODEC,
-                    AuctionActionPacket::handle
-            );
+                    AuctionActionPacket::handle);
             registrar.playToServer(
                     AuctionInboxActionPacket.TYPE,
                     AuctionInboxActionPacket.STREAM_CODEC,
-                    AuctionInboxActionPacket::handle
-            );
+                    AuctionInboxActionPacket::handle);
 
             registrar.playToServer(
                     CycleDropModePacket.TYPE,
                     CycleDropModePacket.STREAM_CODEC,
-                    CycleDropModePacket::handle
-            );
+                    CycleDropModePacket::handle);
             registrar.playToServer(
                     CycleShapePacket.TYPE,
                     CycleShapePacket.STREAM_CODEC,
-                    CycleShapePacket::handle
-            );
+                    CycleShapePacket::handle);
             registrar.playToServer(
                     UpdateSkillSlotPacket.TYPE,
                     UpdateSkillSlotPacket.STREAM_CODEC,
-                    UpdateSkillSlotPacket::handle
-            );
+                    UpdateSkillSlotPacket::handle);
             registrar.playToServer(
                     SelectSkillSlotPacket.TYPE,
                     SelectSkillSlotPacket.STREAM_CODEC,
-                    SelectSkillSlotPacket::handle
-            );            registrar.playToServer(
+                    SelectSkillSlotPacket::handle);
+            registrar.playToServer(
                     ServerboundSelectManualModePacket.TYPE,
                     ServerboundSelectManualModePacket.STREAM_CODEC,
-                    ServerboundSelectManualModePacket::handle
-            );
+                    ServerboundSelectManualModePacket::handle);
             registrar.playToServer(
                     ServerboundCastManualModePacket.TYPE,
                     ServerboundCastManualModePacket.STREAM_CODEC,
-                    ServerboundCastManualModePacket::handle
-            );
+                    ServerboundCastManualModePacket::handle);
             registrar.playToServer(
                     TogglePassiveSkillPacket.TYPE,
                     TogglePassiveSkillPacket.STREAM_CODEC,
-                    TogglePassiveSkillPacket::handle
-            );
+                    TogglePassiveSkillPacket::handle);
             registrar.playToServer(
                     WeaponSwingRequestPacket.TYPE,
                     WeaponSwingRequestPacket.STREAM_CODEC,
-                    WeaponSwingRequestPacket::handle
-            );
+                    WeaponSwingRequestPacket::handle);
 
             registrar.playToServer(
                     UpdateAttributeSuppressionPacket.TYPE,
                     UpdateAttributeSuppressionPacket.STREAM_CODEC,
-                    UpdateAttributeSuppressionPacket::handle
-            );
+                    UpdateAttributeSuppressionPacket::handle);
 
             registrar.playToClient(
                     OpenStarterSelectionPacket.TYPE,
                     OpenStarterSelectionPacket.STREAM_CODEC,
-                    OpenStarterSelectionPacket::handle
-            );
+                    OpenStarterSelectionPacket::handle);
 
             registrar.playToClient(
                     RuntimeVisualPacket.TYPE,
                     RuntimeVisualPacket.STREAM_CODEC,
-                    RuntimeVisualPacket::handle
-            );
+                    RuntimeVisualPacket::handle);
             registrar.playToServer(
                     ServerboundStabilizationHitPacket.TYPE,
                     ServerboundStabilizationHitPacket.STREAM_CODEC,
-                    ServerboundStabilizationHitPacket::handle
-            );
+                    ServerboundStabilizationHitPacket::handle);
             registrar.playToClient(
                     ClientboundStabilizationHitResultPacket.TYPE,
                     ClientboundStabilizationHitResultPacket.STREAM_CODEC,
-                    ClientboundStabilizationHitResultPacket::handle
-            );
+                    ClientboundStabilizationHitResultPacket::handle);
             registrar.playToClient(
                     ClientboundMedicinalCultivationProgressPacket.TYPE,
                     ClientboundMedicinalCultivationProgressPacket.STREAM_CODEC,
-                    ClientboundMedicinalCultivationProgressPacket::handle
-            );
+                    ClientboundMedicinalCultivationProgressPacket::handle);
             registrar.playToClient(
                     SwordFlightStatePacket.TYPE,
                     SwordFlightStatePacket.STREAM_CODEC,
-                    SwordFlightStatePacket::handle
-            );
+                    SwordFlightStatePacket::handle);
             registrar.playToClient(
                     LightningFlashPacket.TYPE,
                     LightningFlashPacket.STREAM_CODEC,
-                    LightningFlashPacket::handle
-            );
+                    LightningFlashPacket::handle);
             registrar.playToClient(
                     QiCoatingSyncPacket.TYPE,
                     QiCoatingSyncPacket.STREAM_CODEC,
-                    QiCoatingSyncPacket::handle
-            );
+                    QiCoatingSyncPacket::handle);
             registrar.playToClient(
                     QiStepStatePacket.TYPE,
                     QiStepStatePacket.STREAM_CODEC,
-                    QiStepStatePacket::handle
-            );
+                    QiStepStatePacket::handle);
             registrar.playToClient(
                     QiStepPlatePacket.TYPE,
                     QiStepPlatePacket.STREAM_CODEC,
-                    QiStepPlatePacket::handle
-            );
+                    QiStepPlatePacket::handle);
             registrar.playToClient(
                     PlayerOneShotAnimationPacket.TYPE,
                     PlayerOneShotAnimationPacket.STREAM_CODEC,
-                    PlayerOneShotAnimationPacket::handle
-            );
+                    PlayerOneShotAnimationPacket::handle);
             registrar.playToServer(
                     SwordControlDistancePacket.TYPE,
                     SwordControlDistancePacket.STREAM_CODEC,
-                    SwordControlDistancePacket::handle
-            );
+                    SwordControlDistancePacket::handle);
             registrar.playToServer(
                     QiStepActionPacket.TYPE,
                     QiStepActionPacket.STREAM_CODEC,
-                    QiStepActionPacket::handle
-            );
+                    QiStepActionPacket::handle);
             registrar.playToServer(
                     ServerboundToolChargeReleasePacket.TYPE,
                     ServerboundToolChargeReleasePacket.STREAM_CODEC,
-                    ServerboundToolChargeReleasePacket::handle
-            );
+                    ServerboundToolChargeReleasePacket::handle);
 
             registrar.playToServer(
                     ChooseStarterOptionPacket.TYPE,
                     ChooseStarterOptionPacket.STREAM_CODEC,
-                    ChooseStarterOptionPacket::handle
-            );
+                    ChooseStarterOptionPacket::handle);
 
             registrar.playToClient(
                     SphericalDestructionPayload.TYPE,
                     SphericalDestructionPayload.CODEC,
-                    SphericalDestructionPayload::handle
-            );
+                    SphericalDestructionPayload::handle);
             registrar.playToClient(
                     SphericalProjectilePayload.TYPE,
                     SphericalProjectilePayload.CODEC,
-                    SphericalProjectilePayload::handle
-            );
+                    SphericalProjectilePayload::handle);
             registrar.playToClient(
                     ClientboundTribulationAddPacket.TYPE,
                     ClientboundTribulationAddPacket.STREAM_CODEC,
-                    ClientboundTribulationAddPacket::handle
-            );
+                    ClientboundTribulationAddPacket::handle);
             registrar.playToClient(
                     ClientboundTribulationUpdatePacket.TYPE,
                     ClientboundTribulationUpdatePacket.STREAM_CODEC,
-                    ClientboundTribulationUpdatePacket::handle
-            );
+                    ClientboundTribulationUpdatePacket::handle);
             registrar.playToClient(
                     ClientboundTribulationRemovePacket.TYPE,
                     ClientboundTribulationRemovePacket.STREAM_CODEC,
-                    ClientboundTribulationRemovePacket::handle
-            );
+                    ClientboundTribulationRemovePacket::handle);
             registrar.playToClient(
                     InnerWorldVeinsPayload.TYPE,
                     InnerWorldVeinsPayload.CODEC,
-                    InnerWorldVeinsPayload::handle
-            );
+                    InnerWorldVeinsPayload::handle);
             registrar.playToClient(
                     SpaceRiftPayload.TYPE,
                     SpaceRiftPayload.CODEC,
-                    SpaceRiftPayload::handle
-            );
+                    SpaceRiftPayload::handle);
             registrar.playToClient(
                     SpaceRiftClosePayload.TYPE,
                     SpaceRiftClosePayload.CODEC,
-                    SpaceRiftClosePayload::handle
-            );
+                    SpaceRiftClosePayload::handle);
             registrar.playToServer(
                     SpaceRiftInteractPayload.TYPE,
                     SpaceRiftInteractPayload.CODEC,
-                    SpaceRiftInteractPayload::handle
-            );
+                    SpaceRiftInteractPayload::handle);
             registrar.playToServer(
                     OffhandAttackPayload.TYPE,
                     OffhandAttackPayload.CODEC,
-                    OffhandAttackPayload::handle
-            );
+                    OffhandAttackPayload::handle);
             registrar.playToClient(
                     DualWieldStatePayload.TYPE,
                     DualWieldStatePayload.CODEC,
-                    DualWieldStatePayload::handle
-            );
+                    DualWieldStatePayload::handle);
             registrar.playToClient(
                     OffhandCooldownPayload.TYPE,
                     OffhandCooldownPayload.CODEC,
-                    OffhandCooldownPayload::handle
-            );
+                    OffhandCooldownPayload::handle);
             registrar.playToClient(
                     ClientboundRenderEffectPacket.TYPE,
                     ClientboundRenderEffectPacket.STREAM_CODEC,
-                    ClientboundRenderEffectPacket::handle
-            );
+                    ClientboundRenderEffectPacket::handle);
 
         }
     }
-
 
 }
