@@ -12,10 +12,12 @@ import net.zic.ascension.datagen.mob_cultivation.MobCultivationLootDataProvider;
 import net.zic.ascension.datagen.mob_cultivation.MobCultivationProfileDataProvider;
 import net.zic.ascension.datagen.tooltips.AscClassificationDataProvider;
 import net.zic.ascension.datagen.tooltips.AscTooltipDataProvider;
+import net.zic.ascension.api.ascension.core.CoreRegistries;
 import net.zic.ascension.datagen.villager.AscVillagerTradeTags;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 @EventBusSubscriber(modid = AscensionCraft.MOD_ID)
 public class AscDataGen {
@@ -25,6 +27,18 @@ public class AscDataGen {
         PackOutput packOutput = generator.getPackOutput();
         var lookupProvider = event.getLookupProvider();
         AscDatapackProvider datapackProvider = new AscDatapackProvider(packOutput, lookupProvider);
+
+        try {
+            var registryProvider = datapackProvider.getRegistryProvider().get();
+            var modelProvider = new AscEcsModelProvider(packOutput,
+                    registryProvider
+                            .get(CoreRegistries.ECS_ENTITY_REGISTRY.key()).get().getDelegate().value());
+            generator.addProvider(true, modelProvider);
+        } catch (Exception e) {
+            AscensionCraft.LOGGER.error(
+                    "Failed to get RegistryProvider when doing datagen.  We will skip datagening all EcsEntities.  Everything will be broken :(\n{}",
+                    e);
+        }
 
         generator.addProvider(true, new AscLangProvider(packOutput));
         generator.addProvider(true, new LootTableProvider(packOutput, Collections.emptySet(),
