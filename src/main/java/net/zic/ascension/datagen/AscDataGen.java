@@ -12,12 +12,11 @@ import net.zic.ascension.datagen.mob_cultivation.MobCultivationLootDataProvider;
 import net.zic.ascension.datagen.mob_cultivation.MobCultivationProfileDataProvider;
 import net.zic.ascension.datagen.tooltips.AscClassificationDataProvider;
 import net.zic.ascension.datagen.tooltips.AscTooltipDataProvider;
-import net.zic.ascension.api.ascension.core.CoreRegistries;
 import net.zic.ascension.datagen.villager.AscVillagerTradeTags;
+import net.zic.ascension.api.ascension.core.CoreRegistries;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 
 @EventBusSubscriber(modid = AscensionCraft.MOD_ID)
 public class AscDataGen {

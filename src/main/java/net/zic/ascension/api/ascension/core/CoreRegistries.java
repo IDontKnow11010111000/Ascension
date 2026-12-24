@@ -51,7 +51,7 @@ public final class CoreRegistries {
                     AscensionCraft.MOD_ID, "components", () -> EcsComponentType.COMPONENT_CODEC);
     public static final RegistryHelper.DataPackRegistry<EcsEntity> ECS_ENTITY_REGISTRY = RegistryHelper
             .dataPackRegistry(
-                    AscensionCraft.MOD_ID, "ecs_entites", () -> EcsEntityType.ECS_ENTITY_CODEC);
+                    AscensionCraft.MOD_ID, "ecs_entities", () -> EcsEntityType.ECS_ENTITY_CODEC);
     public static final RegistryHelper.DataPackRegistry<Physique<?>> PHYSIQUE_REGISTRY = RegistryHelper
             .dataPackRegistry(
                     AscensionCraft.MOD_ID, "physiques", () -> PhysiqueType.PHYSIQUE_CODEC);
@@ -143,6 +143,7 @@ public final class CoreRegistries {
     public static void registerDatapackRegistries(DataPackRegistryEvent.NewRegistry event) {
         AscensionCraft.LOGGER.info("Creating core registries");
         register(event, COMPONENT_REGISTRY);
+        register(event, ECS_ENTITY_REGISTRY);
         register(event, PHYSIQUE_REGISTRY);
         register(event, TECHNIQUE_REGISTRY);
         register(event, BLOODLINE_REGISTRY);

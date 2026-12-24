@@ -1,7 +1,6 @@
 package net.zic.ascension.impl.core.system;
 
 import net.zic.ascension.impl.core.event.RegisteredEvent;
-import net.zic.ascension.api.ascension.core.system.RegistrationSystem;
 import net.zic.ascension.api.ascension.core.SystemRegistry;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.zic.ascension.AscensionCraft;
@@ -17,11 +16,10 @@ import net.zic.ascension.impl.core.component.RegistrationComponent;
  * entities, and items
  */
 @EventBusSubscriber(modid = AscensionCraft.MOD_ID)
-public class BaseRegistrationSystem implements RegistrationSystem {
+public class BaseRegistrationSystem {
 
-    @Override
     @SubscribeEvent
-    public void onRegister(RegisteredEvent event) {
+    public static void onRegister(RegisteredEvent event) {
         EcsEntityInstance source = event.getSource().getEcsEntityInstance();
         EcsComponentHolder components = source.getComponentHolder();
         if (!components.hasComponent(RegistrationComponentType.IDENTIFIER)) {

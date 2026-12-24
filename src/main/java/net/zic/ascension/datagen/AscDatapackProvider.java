@@ -19,10 +19,10 @@ import net.zic.ascension.worldgen.dimension.AscDimensionTypes;
 import net.zic.ascension.worldgen.dimension.AscNoiseSettings;
 import net.zic.ascension.worldgen.dimension.AscWorldPresets;
 import net.zic.ascension.worldgen.noise.AscNoises;
+import net.zic.ascension.api.ascension.core.CoreRegistries;
 
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
-
 
 public class AscDatapackProvider extends DatapackBuiltinEntriesProvider {
     public static final RegistrySetBuilder BUILDER = new RegistrySetBuilder()
@@ -39,7 +39,9 @@ public class AscDatapackProvider extends DatapackBuiltinEntriesProvider {
             .add(Registries.WORLD_PRESET, AscWorldPresets::bootstrap)
             .add(Registries.VILLAGER_TRADE, AscVillagerTrades::bootStrap)
             .add(Registries.ENCHANTMENT, AscEnchantments::bootstrap)
-            .add(NeoForgeRegistries.Keys.BIOME_MODIFIERS, AscBiomeModifier::bootstrap);
+            .add(NeoForgeRegistries.Keys.BIOME_MODIFIERS, AscBiomeModifier::bootstrap)
+            .add(CoreRegistries.ECS_ENTITY_REGISTRY.key(),
+                    AscEcsEntities::bootstrap);
 
     public AscDatapackProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
         super(output, registries, BUILDER, Set.of(AscensionCraft.MOD_ID));
