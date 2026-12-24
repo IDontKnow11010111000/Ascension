@@ -1,7 +1,7 @@
 package net.zic.ascension.api.ascension.core.system;
 
 import net.minecraft.world.item.*;
-import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntityInstance;
+import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntity;
 
 /**
  * The System new systems that have to do with items need to implement, and add
@@ -9,5 +9,5 @@ import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntityInstance;
  * {@link net.zic.ascension.impl.core.system.BaseItemSystem}
  */
 public interface ItemSystem {
-    abstract void onRegister(Item.Properties properties, EcsEntityInstance entity);
+    abstract void onRegister(Item.Properties properties, EcsEntity entity);
 }

@@ -1,10 +1,8 @@
 package net.zic.ascension.impl.core.component;
 
 import net.minecraft.resources.Identifier;
-import net.minecraft.network.chat.Component;
 import net.zic.ascension.api.ascension.datapack.component.EcsComponentType;
 import net.zic.ascension.impl.datapack.component.RegistrationComponentType;
-import net.zic.ascension.impl.datapack.component.NameComponentType;
 
 import java.util.List;
 

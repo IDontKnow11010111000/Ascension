@@ -15,6 +15,7 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.FolderRepositorySource;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackRepository;
+import net.zic.ascension.impl.core.system.BaseRegistrationSystem;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.resources.MultiPackResourceManager;
 import net.minecraft.server.packs.resources.Resource;
@@ -75,6 +76,7 @@ public class EcsRegistries {
         modEventBus.addListener((RegisterEvent event) -> {
             event.register(ECS_ENTITY_REGISTRY_KEY, helper -> {
                 PARSED_ENTITIES.forEach(helper::register);
+                PARSED_ENTITIES.forEach(BaseRegistrationSystem::onRegister);
             });
         });
 
