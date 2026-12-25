@@ -19,6 +19,9 @@ public class BaseRegistrationSystem {
      * one
      */
     public static void onRegister(Identifier name, EcsEntity source) {
+        if (name == null || source == null) {
+            return;
+        }
         Optional<RegistrationComponent> component = source.getComponent(RegistrationComponent.class);
 
         if (component.isPresent()) {

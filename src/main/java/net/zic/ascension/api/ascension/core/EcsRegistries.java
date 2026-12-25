@@ -12,6 +12,7 @@ import net.minecraft.core.Registry;
 import net.neoforged.neoforge.registries.RegistryBuilder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.FolderRepositorySource;
@@ -203,6 +204,7 @@ public class EcsRegistries {
         }
     }
 
+    @SuppressWarnings("unchecked")
     public static void bootstrapAnnotatedTypes() {
         Type entityAnnotationType = Type.getType(RegisterEcsEntity.class);
 
@@ -214,6 +216,8 @@ public class EcsRegistries {
                                 annotation.memberName(),
                                 true,
                                 EcsEntity.class.getClassLoader());
+
+                        new EcsEntity(new ArrayList<>()).bootstrap();
                     } catch (ClassNotFoundException e) {
                         throw new RuntimeException("Failed to load ECS entity type: " + annotation.memberName(), e);
                     }
@@ -227,12 +231,23 @@ public class EcsRegistries {
             for (ModFileScanData.AnnotationData annotation : scanData.getAnnotations()) {
                 if (componentAnnotationType.equals(annotation.annotationType())) {
                     try {
-                        Class.forName(
+                        Class<?> componentClass = Class.forName(
                                 annotation.memberName(),
                                 true,
                                 EcsComponent.class.getClassLoader());
+                        try {
+                            EcsComponent.registerType(
+                                    (Identifier) componentClass.getMethod("getIdentifier").invoke(null),
+                                    (MapCodec<? extends EcsComponent<?>>) componentClass.getMethod("getCodec")
+                                            .invoke(null));
+
+                            AscensionCraft.LOGGER.debug("Loaded Ecs component type: " + annotation.memberName());
+                        } catch (Exception e) {
+                            AscensionCraft.LOGGER
+                                    .error("Failed to register ECS component type:" + annotation.memberName(), e);
+                        }
                     } catch (ClassNotFoundException e) {
-                        throw new RuntimeException("Failed to load ECS entity type: " + annotation.memberName(), e);
+                        throw new RuntimeException("Failed to load ECS component type: " + annotation.memberName(), e);
                     }
                 }
             }

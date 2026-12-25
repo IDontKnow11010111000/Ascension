@@ -25,12 +25,21 @@ public class TooltipComponent extends BaseComponent {
 
     @Override
     public MapCodec<TooltipComponent> codec() {
+        return getCodec();
+    }
+
+    public static MapCodec<TooltipComponent> getCodec() {
         return RecordCodecBuilder.<TooltipComponent>mapCodec(instance -> instance.group(
                 AscensionItemTooltipDefinition.CODEC.fieldOf("tooltip").forGetter(TooltipComponent::getItemTooltip))
                 .apply(instance, TooltipComponent::new));
     }
 
-    public Identifier getIdentifier() {
+    @Override
+    public Identifier identifier() {
+        return getIdentifier();
+    }
+
+    public static Identifier getIdentifier() {
         return Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "item/tooltip_component");
     }
 }

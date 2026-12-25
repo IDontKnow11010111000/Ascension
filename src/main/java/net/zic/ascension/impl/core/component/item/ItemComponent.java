@@ -31,13 +31,22 @@ public class ItemComponent extends BaseComponent {
 
     @Override
     public MapCodec<ItemComponent> codec() {
+        return getCodec();
+    }
+
+    public static MapCodec<ItemComponent> getCodec() {
         return RecordCodecBuilder.<ItemComponent>mapCodec(instance -> instance.group(
                 Codec.STRING.fieldOf("item_name").forGetter(ItemComponent::getItemName),
                 Codec.INT.fieldOf("stack_size").forGetter(ItemComponent::getStackSize))
                 .apply(instance, ItemComponent::new));
     }
 
-    public Identifier getIdentifier() {
+    @Override
+    public Identifier identifier() {
+        return getIdentifier();
+    }
+
+    public static Identifier getIdentifier() {
         return Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "item/item_component");
     }
 }

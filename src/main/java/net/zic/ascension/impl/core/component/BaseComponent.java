@@ -55,12 +55,21 @@ public class BaseComponent
 
     @Override
     public MapCodec<? extends EcsComponent<Data>> codec() {
+        return getCodec();
+    }
+
+    public static MapCodec<? extends EcsComponent<Data>> getCodec() {
         return RecordCodecBuilder
                 .<BaseComponent>mapCodec(
                         instance -> instance.point(new BaseComponent()));
     }
 
-    public Identifier getIdentifier() {
+    @Override
+    public Identifier identifier() {
+        return getIdentifier();
+    }
+
+    public static Identifier getIdentifier() {
         return Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "base_component");
     }
 }

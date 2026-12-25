@@ -8,6 +8,7 @@ import net.minecraft.resources.Identifier;
 import net.zic.ascension.api.rpg_engine.source.data_source.util.SerializerHandler;
 import net.zic.ascension.api.rpg_engine.source.data_source.util.SyncHandler;
 import net.zic.ascension.api.ascension.core.component.EcsComponent;
+import net.zic.ascension.AscensionCraft;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -29,7 +30,7 @@ public interface EcsComponent<D extends EcsComponentData> {
             },
             codec -> REVERSE_TYPES.get(codec));
 
-    MapCodec<EcsComponent<?>> DISPATCH_MAP_CODEC = TYPE_CODEC.dispatchMap(
+    static MapCodec<EcsComponent<?>> DISPATCH_MAP_CODEC = TYPE_CODEC.dispatchMap(
             "type",
             EcsComponent<?>::codec,
             codec -> codec);
@@ -61,5 +62,5 @@ public interface EcsComponent<D extends EcsComponentData> {
 
     MapCodec<? extends EcsComponent<?>> codec();
 
-    Identifier getIdentifier();
+    Identifier identifier();
 }

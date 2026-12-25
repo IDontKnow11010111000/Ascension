@@ -33,6 +33,10 @@ public class NameComponent
 
     @Override
     public MapCodec<NameComponent> codec() {
+        return getCodec();
+    }
+
+    public static MapCodec<NameComponent> getCodec() {
         return RecordCodecBuilder
                 .<NameComponent>mapCodec(
                         instance -> instance.group(
@@ -43,7 +47,12 @@ public class NameComponent
                                 .apply(instance, NameComponent::new));
     }
 
-    public Identifier getIdentifier() {
+    @Override
+    public Identifier identifier() {
+        return getIdentifier();
+    }
+
+    public static Identifier getIdentifier() {
         return Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "name_component");
     }
 }

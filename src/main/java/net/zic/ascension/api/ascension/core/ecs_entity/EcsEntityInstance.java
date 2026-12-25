@@ -10,6 +10,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.zic.ascension.api.ascension.core.EcsRegistries;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.api.ascension.core.component.EcsComponentHolder;
+import net.zic.ascension.api.ascension.core.component.EcsComponent;
 import net.zic.ascension.api.ascension.core.component.EcsComponentInstance;
 import net.zic.zenithlib.nbt.NbtHelpers;
 import net.zic.zenithlib.network.ByteBufHelpers;
@@ -36,7 +37,8 @@ public final class EcsEntityInstance {
             RegistryAccess access) {
         EcsComponentHolder componentHolder = new EcsComponentHolder();
         ecsEntity.getComponents().forEach(component -> componentHolder
-                .addComponent(EcsComponentInstance.create(component.getIdentifier(), component, access)));
+                .addComponent(
+                        EcsComponentInstance.create(component.identifier(), component, access)));
         return new EcsEntityInstance(ecsEntityId, ecsEntity, componentHolder);
     }
 

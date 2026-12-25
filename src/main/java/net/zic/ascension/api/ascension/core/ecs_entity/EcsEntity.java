@@ -2,9 +2,11 @@ package net.zic.ascension.api.ascension.core.ecs_entity;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.api.ascension.core.component.EcsComponent;
+import net.zic.ascension.AscensionCraft;
 import net.zic.ascension.api.ascension.core.component.EcsComponentData;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.zic.ascension.api.ascension.core.RegisterEcsEntity;
@@ -27,6 +29,11 @@ public class EcsEntity implements EcsEntityType {
 
     public EcsEntity(List<EcsComponent<?>> components) {
         this.components = components;
+    }
+
+    public void bootstrap() {
+        EcsEntityType.registerType(Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "ecs_entity"),
+                this.codec());
     }
 
     @Override

@@ -40,6 +40,10 @@ public class FoodComponent extends BaseComponent {
 
     @Override
     public MapCodec<FoodComponent> codec() {
+        return getCodec();
+    }
+
+    public static MapCodec<FoodComponent> getCodec() {
         return RecordCodecBuilder.<FoodComponent>mapCodec(instance -> instance.group(
                 Codec.INT.fieldOf("nutrition").forGetter(FoodComponent::getNutrition),
                 Codec.FLOAT.fieldOf("saturation_modifier").forGetter(FoodComponent::getSaturationModifier),
@@ -47,7 +51,12 @@ public class FoodComponent extends BaseComponent {
                 .apply(instance, FoodComponent::new));
     }
 
-    public Identifier getIdentifier() {
+    @Override
+    public Identifier identifier() {
+        return getIdentifier();
+    }
+
+    public static Identifier getIdentifier() {
         return Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "item/food_component");
     }
 }

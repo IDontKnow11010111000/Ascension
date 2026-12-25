@@ -27,6 +27,10 @@ public class RegistrationComponent
 
     @Override
     public MapCodec<RegistrationComponent> codec() {
+        return getCodec();
+    }
+
+    public static MapCodec<RegistrationComponent> getCodec() {
         return RecordCodecBuilder
                 .<RegistrationComponent>mapCodec(
                         instance -> instance.group(
@@ -35,7 +39,12 @@ public class RegistrationComponent
                                 .apply(instance, RegistrationComponent::new));
     }
 
-    public Identifier getIdentifier() {
+    @Override
+    public Identifier identifier() {
+        return getIdentifier();
+    }
+
+    public static Identifier getIdentifier() {
         return Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "registration_component");
     }
 }

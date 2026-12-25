@@ -6,6 +6,7 @@ import net.zic.ascension.api.ascension.core.RegisterEcsComponent;
 
 @RegisterEcsComponent
 public class ModelComponent extends BaseComponent {
+
     public boolean isItem() {
         // TODO: not this
         return true;
@@ -14,7 +15,12 @@ public class ModelComponent extends BaseComponent {
     public class FlatItemModel {
     }
 
-    public Identifier getIdentifier() {
+    @Override
+    public Identifier identifier() {
+        return getIdentifier();
+    }
+
+    public static Identifier getIdentifier() {
         return Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "base_model_component");
     }
 }
