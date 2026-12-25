@@ -15,26 +15,26 @@ import java.util.Map;
 import java.util.Set;
 
 public class EcsEntityHolder implements DataSourceInstance<EcsEntityDataSource> {
-    private final Map<Identifier, EcsEntityInstance> ecsEntitys = new HashMap<>();
+    private final Map<Identifier, EcsEntityInstance> ecsEntities = new HashMap<>();
 
-    // sync state, only the dirty and removed ecsEntitys are sent in a partial patch
-    private final Set<Identifier> dirtyEcsEntitys = new HashSet<>();
-    private final Set<Identifier> removedEcsEntitys = new HashSet<>();
+    // sync state, only the dirty and removed ecsEntities are sent in a partial patch
+    private final Set<Identifier> dirtyEcsEntities = new HashSet<>();
+    private final Set<Identifier> removedEcsEntities = new HashSet<>();
 
     public boolean addEcsEntity(EcsEntityInstance instance) {
         if (instance == null || hasEcsEntity(instance.getEcsEntityId())) {
             return false;
         }
         Identifier ecsEntity = instance.getEcsEntityId();
-        ecsEntitys.put(ecsEntity, instance);
-        removedEcsEntitys.remove(ecsEntity);
-        dirtyEcsEntitys.add(ecsEntity);
+        ecsEntities.put(ecsEntity, instance);
+        removedEcsEntities.remove(ecsEntity);
+        dirtyEcsEntities.add(ecsEntity);
         return true;
     }
 
-    public boolean replaceEcsEntitys(Set<Identifier> previous, EcsEntityInstance replacement) {
+    public boolean replaceEcsEntities(Set<Identifier> previous, EcsEntityInstance replacement) {
         if (replacement == null || previous.isEmpty() || hasEcsEntity(replacement.getEcsEntityId())
-                || !ecsEntitys.keySet().containsAll(previous)) {
+                || !ecsEntities.keySet().containsAll(previous)) {
             return false;
         }
         previous.forEach(this::removeEcsEntity);
@@ -45,81 +45,81 @@ public class EcsEntityHolder implements DataSourceInstance<EcsEntityDataSource> 
         if (!hasEcsEntity(ecsEntity)) {
             return false;
         }
-        ecsEntitys.remove(ecsEntity);
-        dirtyEcsEntitys.remove(ecsEntity);
-        removedEcsEntitys.add(ecsEntity);
+        ecsEntities.remove(ecsEntity);
+        dirtyEcsEntities.remove(ecsEntity);
+        removedEcsEntities.add(ecsEntity);
         return true;
     }
 
     public boolean hasEcsEntity(Identifier ecsEntity) {
-        return ecsEntitys.containsKey(ecsEntity);
+        return ecsEntities.containsKey(ecsEntity);
     }
 
     public @Nullable EcsEntityInstance getEcsEntity(Identifier ecsEntity) {
-        return ecsEntitys.get(ecsEntity);
+        return ecsEntities.get(ecsEntity);
     }
 
-    public Collection<Identifier> getEcsEntitys() {
-        return ecsEntitys.keySet();
+    public Collection<Identifier> getEcsEntities() {
+        return ecsEntities.keySet();
     }
 
     public Collection<EcsEntityInstance> getEcsEntityInstances() {
-        return ecsEntitys.values();
+        return ecsEntities.values();
     }
 
-    // should be used if you changed a ecsEntitys EcsEntityData
+    // should be used if you changed a ecsEntities EcsEntityData
     public void markEcsEntityDirty(Identifier ecsEntity) {
         if (hasEcsEntity(ecsEntity)) {
-            dirtyEcsEntitys.add(ecsEntity);
+            dirtyEcsEntities.add(ecsEntity);
         }
     }
 
     // ──Raw Manipulation────────────────────────────────────────────────────────
     public Map<Identifier, EcsEntityInstance> getEcsEntitySnapshot() {
-        return Map.copyOf(ecsEntitys);
+        return Map.copyOf(ecsEntities);
     }
 
-    // restores ecsEntitys without running any ecsEntity logic
-    public void restore(Map<Identifier, EcsEntityInstance> rawEcsEntitys) {
-        ecsEntitys.clear();
-        ecsEntitys.putAll(rawEcsEntitys);
-        dirtyEcsEntitys.addAll(rawEcsEntitys.keySet());
+    // restores ecsEntities without running any ecsEntity logic
+    public void restore(Map<Identifier, EcsEntityInstance> rawEcsEntities) {
+        ecsEntities.clear();
+        ecsEntities.putAll(rawEcsEntities);
+        dirtyEcsEntities.addAll(rawEcsEntities.keySet());
     }
 
     public void clearContainer() {
-        ecsEntitys.clear();
-        dirtyEcsEntitys.clear();
-        removedEcsEntitys.clear();
+        ecsEntities.clear();
+        dirtyEcsEntities.clear();
+        removedEcsEntities.clear();
     }
 
     // ──Sync────────────────────────────────────────────────────────
 
     void encodeFull(ByteBuf buf, RegistryAccess access) {
-        buf.writeInt(ecsEntitys.size());
-        for (EcsEntityInstance instance : ecsEntitys.values()) {
+        buf.writeInt(ecsEntities.size());
+        for (EcsEntityInstance instance : ecsEntities.values()) {
             instance.encodeFull(buf, access);
         }
         clearSyncState();
     }
 
     void encodePartial(ByteBuf buf, RegistryAccess access) {
-        buf.writeInt(dirtyEcsEntitys.size());
-        for (Identifier ecsEntity : dirtyEcsEntitys) {
-            ecsEntitys.get(ecsEntity).encodePartial(buf, access);
+        buf.writeInt(dirtyEcsEntities.size());
+        for (Identifier ecsEntity : dirtyEcsEntities) {
+            ecsEntities.get(ecsEntity).encodePartial(buf, access);
         }
-        ByteBufHelpers.encodeCollection(removedEcsEntitys, buf, ByteBufHelpers::encodeIdentifier);
+        ByteBufHelpers.encodeCollection(removedEcsEntities, buf, ByteBufHelpers::encodeIdentifier);
         clearSyncState();
     }
 
     void decodeFull(ByteBuf buf, RegistryAccess access) {
-        ecsEntitys.clear();
+        ecsEntities.clear();
         decodeInstances(buf, access);
         clearSyncState();
     }
 
     void decodePartial(ByteBuf buf, RegistryAccess access) {
         decodeInstances(buf, access);
-        ByteBufHelpers.decodeArray(buf, ByteBufHelpers::decodeIdentifier).forEach(ecsEntitys::remove);
+        ByteBufHelpers.decodeArray(buf, ByteBufHelpers::decodeIdentifier).forEach(ecsEntities::remove);
         clearSyncState();
     }
 
@@ -128,13 +128,13 @@ public class EcsEntityHolder implements DataSourceInstance<EcsEntityDataSource> 
         for (int i = 0; i < size; i++) {
             EcsEntityInstance instance = EcsEntityInstance.decodePartial(buf, access);
             if (instance != null)
-                ecsEntitys.put(instance.getEcsEntityId(), instance);
+                ecsEntities.put(instance.getEcsEntityId(), instance);
         }
     }
 
     void clearSyncState() {
-        dirtyEcsEntitys.clear();
-        removedEcsEntitys.clear();
+        dirtyEcsEntities.clear();
+        removedEcsEntities.clear();
     }
 
     @Override

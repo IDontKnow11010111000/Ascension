@@ -18,7 +18,7 @@ public class EcsEntitySyncHandlers {
         }
     }
 
-    // syncs only the dirty and removed ecsEntitys
+    // syncs only the dirty and removed ecsEntities
     public static class PartialPatchSyncHandler implements SyncHandler<EcsEntityHolder> {
         @Override
         public void decode(EcsEntityHolder existingEncodable, ByteBuf buf, RegistryAccess access) {

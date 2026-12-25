@@ -83,6 +83,10 @@ public class EcsRegistries {
 
         loadEcsEntities();
 
+        // Resolve inherited entity features
+        PARSED_ENTITIES.values().forEach(c -> {
+            c.finalize(PARSED_ENTITIES);
+        });
         // run onRegister early enough to use deffered things
         PARSED_ENTITIES.forEach(BaseRegistrationSystem::onRegister);
 
@@ -221,7 +225,7 @@ public class EcsRegistries {
                                 true,
                                 EcsRegistries.class.getClassLoader());
 
-                        new EcsEntity(new ArrayList<>()).bootstrap();
+                        new EcsEntity(Optional.empty(), new ArrayList<>()).bootstrap();
                     } catch (ClassNotFoundException e) {
                         throw new RuntimeException("Failed to load ECS entity type: " + annotation.memberName(), e);
                     }

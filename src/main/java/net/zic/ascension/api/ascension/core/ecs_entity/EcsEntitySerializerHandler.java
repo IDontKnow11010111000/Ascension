@@ -10,8 +10,8 @@ public class EcsEntitySerializerHandler implements SerializerHandler<EcsEntityHo
     @Override
     public EcsEntityHolder read(ValueInput input, RegistryAccess access) {
         EcsEntityHolder holder = new EcsEntityHolder();
-        ValueInput.ValueInputList ecsEntitysInput = input.childrenListOrEmpty("ecsEntitys");
-        for (ValueInput ecsEntityInput : ecsEntitysInput) {
+        ValueInput.ValueInputList ecsEntitiesInput = input.childrenListOrEmpty("ecsEntities");
+        for (ValueInput ecsEntityInput : ecsEntitiesInput) {
             try {
                 EcsEntityInstance instance = EcsEntityInstance.read(ecsEntityInput, access);
                 if (instance == null)
@@ -27,7 +27,7 @@ public class EcsEntitySerializerHandler implements SerializerHandler<EcsEntityHo
 
     @Override
     public void write(EcsEntityHolder writable, ValueOutput output, RegistryAccess access) {
-        ValueOutput.ValueOutputList ecsEntityOutputList = output.childrenList("ecsEntitys");
+        ValueOutput.ValueOutputList ecsEntityOutputList = output.childrenList("ecsEntities");
         for (EcsEntityInstance instance : writable.getEcsEntityInstances()) {
             try {
                 instance.write(ecsEntityOutputList.addChild(), access);

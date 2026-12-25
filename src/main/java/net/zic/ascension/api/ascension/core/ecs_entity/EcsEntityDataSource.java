@@ -28,22 +28,22 @@ public class EcsEntityDataSource implements DataSource<EcsEntityHolder> {
     // and do stuff :+1:
     @Override
     public void onAdded(OriginSource source, EcsEntityHolder holder) {
-        Map<Identifier, EcsEntityInstance> ecsEntitys = holder.getEcsEntitySnapshot();
+        Map<Identifier, EcsEntityInstance> ecsEntities = holder.getEcsEntitySnapshot();
 
         holder.clearContainer();
-        for (EcsEntityInstance instance : ecsEntitys.values()) {
+        for (EcsEntityInstance instance : ecsEntities.values()) {
             // AscensionOriginSourceHelper.addEcsEntity(source, instance, false);
         }
     }
 
     @Override
     public void onRemoved(OriginSource source, EcsEntityHolder holder) {
-        Map<Identifier, EcsEntityInstance> ecsEntitys = holder.getEcsEntitySnapshot();
+        Map<Identifier, EcsEntityInstance> ecsEntities = holder.getEcsEntitySnapshot();
 
-        for (Identifier ecsEntityId : ecsEntitys.keySet()) {
+        for (Identifier ecsEntityId : ecsEntities.keySet()) {
             // AscensionOriginSourceHelper.removeEcsEntity(source, ecsEntityId);
         }
-        holder.restore(ecsEntitys);
+        holder.restore(ecsEntities);
     }
 
     @Override
