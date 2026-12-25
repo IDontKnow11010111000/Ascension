@@ -1,5 +1,9 @@
 {
     "type": "ascension:ecs_entity",
+    "extends": [
+        "ascension:ecs_entities/flat_item"
+        
+    ],
     "components": [
     {
         "type": "ascension:registration_component",
@@ -11,9 +15,6 @@
         "type": "ascension:item/item_component",
         "item_name": "foo",
         "stack_size": 17
-    },
-    {
-        "type": "ascension:base_model_component"
     }
     ]
 }

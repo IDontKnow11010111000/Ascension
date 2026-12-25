@@ -1,0 +1,8 @@
+{
+    "type": "ascension:ecs_entity",
+    "components": [
+    {
+        "type": "ascension:base_model_component"
+    }
+    ]
+}

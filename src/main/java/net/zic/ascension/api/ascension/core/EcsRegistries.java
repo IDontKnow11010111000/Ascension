@@ -156,7 +156,7 @@ public class EcsRegistries {
                     continue;
                 }
 
-                String packId = "mod:" + modFileInfo.getFile().getId();
+                String packId = "" + modFileInfo.getFile().getId();
                 PackLocationInfo locationInfo = new PackLocationInfo(
                         packId,
                         Component.literal(packId),
@@ -192,7 +192,7 @@ public class EcsRegistries {
 
                         if (decoded.isPresent()) {
                             String cleanPath = fileLoc.getPath()
-                                    .substring("ecs_entities/".length(), fileLoc.getPath().length() -
+                                    .substring("ascension/".length(), fileLoc.getPath().length() -
                                             ".json".length());
 
                             Identifier fullId = Identifier.fromNamespaceAndPath(

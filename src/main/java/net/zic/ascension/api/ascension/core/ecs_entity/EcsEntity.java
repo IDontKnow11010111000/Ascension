@@ -65,10 +65,10 @@ public class EcsEntity implements EcsEntityType {
             components.forEach(c -> componentList.add(c));
 
             extendsEntities.get().reversed().stream().forEach(e -> {
-                boolean contained = false;
                 if (!lookup.containsKey(e)) {
                     AscensionCraft.LOGGER.error("Reference to nonexistant base entity: " + e);
                 } else {
+                    boolean contained = false;
                     List<EcsComponent<?>> newComponents = lookup.get(e).getComponents();
                     for (EcsComponent<?> newComponent : newComponents) {
                         for (EcsComponent<?> rawComponent : getComponents()) {
@@ -84,7 +84,7 @@ public class EcsEntity implements EcsEntityType {
                 }
             });
 
-            components = componentList;
+            this.components = componentList;
         }
 
     }
