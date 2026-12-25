@@ -83,6 +83,9 @@ public class EcsRegistries {
 
         loadEcsEntities();
 
+        // run onRegister early enough to use deffered things
+        PARSED_ENTITIES.forEach(BaseRegistrationSystem::onRegister);
+
         modEventBus.addListener((NewRegistryEvent event) -> {
             event.register(ECS_ENTITY_REGISTRY);
         });
@@ -94,7 +97,6 @@ public class EcsRegistries {
         modEventBus.addListener((RegisterEvent event) -> {
             event.register(ECS_ENTITY_REGISTRY_KEY, helper -> {
                 PARSED_ENTITIES.forEach(helper::register);
-                PARSED_ENTITIES.forEach(BaseRegistrationSystem::onRegister);
             });
         });
 
@@ -207,6 +209,8 @@ public class EcsRegistries {
     @SuppressWarnings("unchecked")
     public static void bootstrapAnnotatedTypes() {
         Type entityAnnotationType = Type.getType(RegisterEcsEntity.class);
+        Type componentAnnotationType = Type.getType(RegisterEcsComponent.class);
+        Type systemAnnotationType = Type.getType(RegisterEcsSystem.class);
 
         for (ModFileScanData scanData : ModList.get().getAllScanData()) {
             for (ModFileScanData.AnnotationData annotation : scanData.getAnnotations()) {
@@ -215,26 +219,20 @@ public class EcsRegistries {
                         Class.forName(
                                 annotation.memberName(),
                                 true,
-                                EcsEntity.class.getClassLoader());
+                                EcsRegistries.class.getClassLoader());
 
                         new EcsEntity(new ArrayList<>()).bootstrap();
                     } catch (ClassNotFoundException e) {
                         throw new RuntimeException("Failed to load ECS entity type: " + annotation.memberName(), e);
                     }
                 }
-            }
-        }
 
-        Type componentAnnotationType = Type.getType(RegisterEcsComponent.class);
-
-        for (ModFileScanData scanData : ModList.get().getAllScanData()) {
-            for (ModFileScanData.AnnotationData annotation : scanData.getAnnotations()) {
                 if (componentAnnotationType.equals(annotation.annotationType())) {
                     try {
                         Class<?> componentClass = Class.forName(
                                 annotation.memberName(),
                                 true,
-                                EcsComponent.class.getClassLoader());
+                                EcsRegistries.class.getClassLoader());
                         try {
                             EcsComponent.registerType(
                                     (Identifier) componentClass.getMethod("getIdentifier").invoke(null),
@@ -245,6 +243,24 @@ public class EcsRegistries {
                         } catch (Exception e) {
                             AscensionCraft.LOGGER
                                     .error("Failed to register ECS component type:" + annotation.memberName(), e);
+                        }
+                    } catch (ClassNotFoundException e) {
+                        throw new RuntimeException("Failed to load ECS component type: " + annotation.memberName(), e);
+                    }
+                }
+
+                if (systemAnnotationType.equals(annotation.annotationType())) {
+                    try {
+                        var systemClass = Class.forName(
+                                annotation.memberName(),
+                                true,
+                                EcsRegistries.class.getClassLoader());
+
+                        try {
+                            systemClass.getDeclaredConstructor().newInstance();
+                        } catch (Exception e) {
+                            AscensionCraft.LOGGER.error(
+                                    "Failed to construct a system registration class: " + annotation.memberName(), e);
                         }
                     } catch (ClassNotFoundException e) {
                         throw new RuntimeException("Failed to load ECS component type: " + annotation.memberName(), e);

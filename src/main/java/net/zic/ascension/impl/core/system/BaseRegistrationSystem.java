@@ -4,6 +4,7 @@ import net.minecraft.resources.Identifier;
 import net.zic.ascension.api.ascension.core.SystemRegistry;
 import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntity;
 import net.zic.ascension.impl.core.component.RegistrationComponent;
+import net.zic.ascension.AscensionCraft;
 
 import java.util.Optional;
 
@@ -26,7 +27,12 @@ public class BaseRegistrationSystem {
 
         if (component.isPresent()) {
             component.get().getRegistrationOrder().forEach(id -> {
-                SystemRegistry.safeAccess(SystemRegistry.REGISTRATION_SYSTEMS, id).onRegister(name, source);
+                var system = SystemRegistry.safeAccess(SystemRegistry.REGISTRATION_SYSTEMS, id);
+                if (system == null) {
+                    AscensionCraft.LOGGER.error("Missing or nonexistant registration system: " + id);
+                } else {
+                    system.onRegister(name, source);
+                }
             });
 
             return;
