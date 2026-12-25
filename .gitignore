@@ -13,6 +13,9 @@ out
 *.iml
 .idea
 
+# macos fuckery
+.DS_Store
+
 # gradle
 build
 .gradle
