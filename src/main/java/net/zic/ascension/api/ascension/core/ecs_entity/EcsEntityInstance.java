@@ -15,8 +15,6 @@ import net.zic.zenithlib.nbt.NbtHelpers;
 import net.zic.zenithlib.network.ByteBufHelpers;
 import org.jspecify.annotations.Nullable;
 
-import java.util.Optional;
-
 /**
  * A ecsEntity held by an origin source.
  * Wraps a EcsEntity and its data, and defers calls to the ecsEntity so it
@@ -38,7 +36,7 @@ public final class EcsEntityInstance {
             RegistryAccess access) {
         EcsComponentHolder componentHolder = new EcsComponentHolder();
         ecsEntity.getComponents().forEach(component -> componentHolder
-                .addComponent(EcsComponentInstance.create(component.getType().IDENTIFIER, component, access)));
+                .addComponent(EcsComponentInstance.create(component.getIdentifier(), component, access)));
         return new EcsEntityInstance(ecsEntityId, ecsEntity, componentHolder);
     }
 

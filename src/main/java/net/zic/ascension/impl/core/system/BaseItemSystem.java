@@ -8,10 +8,10 @@ import net.zic.ascension.impl.core.component.item.*;
 import net.minecraft.world.item.*;
 import net.zic.ascension.common.item.ModItems;
 import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntity;
-import net.zic.ascension.api.ascension.core.component.EcsComponent;
 
 import java.util.Map;
 import java.util.HashMap;
+import java.util.Optional;
 
 /**
  * The system which handles *all* item component shenanigans...
@@ -21,27 +21,19 @@ public final class BaseItemSystem implements RegistrationSystem {
 
     @Override
     public void onRegister(Identifier name, EcsEntity source) {
-        if (!source.getComponents().stream().anyMatch(c -> c instanceof ItemComponent)) {
-            return;
-        }
+        Optional<ItemComponent> component = source.getComponent(ItemComponent.class);
 
-        for (EcsComponent<?> rawComponent : source.getComponents()) {
-            if (rawComponent instanceof ItemComponent) {
-                ItemComponent component = ((ItemComponent) rawComponent);
+        if (component.isPresent()) {
+            String item_name = component.get().getItemName();
+            Integer stackSize = component.get().getStackSize();
 
-                String item_name = component.getItemName();
-                Integer stackSize = component.getStackSize();
+            items.put(name, ModItems.ITEMS.registerItem(item_name, properties -> {
+                properties.stacksTo(stackSize);
 
-                items.put(name, ModItems.ITEMS.registerItem(item_name, properties -> {
-                    properties.stacksTo(stackSize);
+                SystemRegistry.ITEM_SYSTEMS.values().forEach(system -> system.onRegister(properties, source));
 
-                    SystemRegistry.ITEM_SYSTEMS.values().forEach(system -> system.onRegister(properties, source));
-
-                    return new Item(properties);
-                }));
-
-                return;
-            }
+                return new Item(properties);
+            }));
         }
     }
 

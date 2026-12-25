@@ -1,11 +1,13 @@
 package net.zic.ascension.api.ascension.core;
 
 import com.google.gson.JsonElement;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforgespi.language.ModFileScanData;
+import org.objectweb.asm.Type;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntity;
 import net.zic.ascension.api.ascension.core.component.EcsComponent;
-import net.zic.ascension.api.ascension.datapack.ecs_entity.EcsEntityType;
 import net.minecraft.core.Registry;
 import net.neoforged.neoforge.registries.RegistryBuilder;
 import net.minecraft.resources.ResourceKey;
@@ -25,16 +27,27 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NewRegistryEvent;
+import net.zic.ascension.AscensionCraft;
 import net.neoforged.neoforge.registries.RegisterEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.packs.PackLocationInfo;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.resource.ResourcePackLoader;
+import net.neoforged.neoforge.resource.JarContentsPackResources;
+import net.neoforged.neoforgespi.language.IModFileInfo;
+import net.neoforged.neoforgespi.locating.IModFile;
 
+import java.io.IOException;
 import java.io.Reader;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.nio.file.Files;
 import java.util.function.UnaryOperator;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
-import java.util.List;
-import java.io.IOException;
-import java.util.Map;
+import java.util.Collection;
 
 public class EcsRegistries {
     private static final PackSource GLOBAL_SOURCE = PackSource.create(
@@ -60,9 +73,13 @@ public class EcsRegistries {
             .sync(true)
             .create();
 
-    private static final Map<Identifier, EcsEntity> PARSED_ENTITIES = new LinkedHashMap<>();
+    public static final Map<Identifier, EcsEntity> PARSED_ENTITIES = new LinkedHashMap<>();
 
     public static void init(IEventBus modEventBus) {
+        AscensionCraft.LOGGER.info("Registering EcsEntities from datapacks");
+
+        bootstrapAnnotatedTypes();
+
         loadEcsEntities();
 
         modEventBus.addListener((NewRegistryEvent event) -> {
@@ -99,11 +116,14 @@ public class EcsRegistries {
                     PackType.CLIENT_RESOURCES,
                     GLOBAL_SOURCE,
                     new DirectoryValidator(path -> true)));
+
         });
+
+        AscensionCraft.LOGGER.info("Finished registering EcsEntities from datapacks");
     }
 
     public static void loadEcsEntities() {
-        Path globalPacksDir = FMLPaths.GAMEDIR.get().resolve("global_datapacks");
+        Path globalPacksDir = FMLPaths.GAMEDIR.get().resolve("ascension_datapacks");
 
         try {
             Files.createDirectories(globalPacksDir);
@@ -117,9 +137,30 @@ public class EcsRegistries {
             repo.reload();
             repo.setSelected(repo.getAvailableIds());
 
-            List<PackResources> openPacks = repo.getSelectedPacks().stream()
-                    .map(Pack::open)
-                    .toList();
+            List<PackResources> baseOpenPacks = repo.getSelectedPacks().stream()
+                    .map(Pack::open).toList();
+
+            List<PackResources> openPacks = new ArrayList<>();
+
+            baseOpenPacks.forEach(pack -> openPacks.add(pack));
+
+            for (IModFileInfo modFileInfo : ModList.get().getModFiles()) {
+                if (modFileInfo.getMods().isEmpty()) {
+                    continue;
+                }
+
+                String packId = "mod:" + modFileInfo.getFile().getId();
+                PackLocationInfo locationInfo = new PackLocationInfo(
+                        packId,
+                        Component.literal(packId),
+                        PackSource.DEFAULT,
+                        Optional.empty());
+
+                PackResources pack = new JarContentsPackResources(locationInfo, modFileInfo.getFile().getContents(),
+                        "");
+                openPacks.add(pack);
+
+            }
 
             try (MultiPackResourceManager manager = new MultiPackResourceManager(PackType.SERVER_DATA, openPacks)) {
                 // TODO: move asencsion/ecs_entities/... into ascension
@@ -131,25 +172,70 @@ public class EcsRegistries {
                     Identifier fileLoc = entry.getKey();
 
                     try (Reader reader = entry.getValue().openAsReader()) {
+                        AscensionCraft.LOGGER.info("Found json file: " + fileLoc);
+
                         JsonElement json = JsonParser.parseReader(reader);
 
-                        EcsEntity decoded = EcsEntityType.ECS_ENTITY_CODEC.parse(JsonOps.INSTANCE, json)
+                        // TODO: generic over EcsEntity classes?
+                        Optional<EcsEntity> decoded = EcsEntity.CODEC.parse(JsonOps.INSTANCE,
+                                json)
                                 .getOrThrow(
-                                        err -> new IllegalStateException("Failed to parse " + fileLoc + ": " + err));
+                                        err -> new IllegalStateException("Failed to parse " + fileLoc + ": " + err))
+                                .as(EcsEntity.class);
 
-                        String cleanPath = fileLoc.getPath()
-                                .substring("ecs_entities/".length(), fileLoc.getPath().length() - ".json".length());
+                        if (decoded.isPresent()) {
+                            String cleanPath = fileLoc.getPath()
+                                    .substring("ecs_entities/".length(), fileLoc.getPath().length() -
+                                            ".json".length());
 
-                        Identifier fullId = Identifier.fromNamespaceAndPath(
-                                fileLoc.getNamespace(),
-                                cleanPath);
+                            Identifier fullId = Identifier.fromNamespaceAndPath(
+                                    fileLoc.getNamespace(),
+                                    cleanPath);
+                            AscensionCraft.LOGGER.info("Registered Ecs Entity with id: " + fullId);
 
-                        PARSED_ENTITIES.put(fullId, decoded);
+                            PARSED_ENTITIES.put(fullId, decoded.get());
+                        }
                     }
                 }
             }
         } catch (Exception e) {
-            throw new RuntimeException("Failed to load global EcsEntity datapacks from " + globalPacksDir, e);
+            throw new RuntimeException("Failed to load global EcsEntity datapacks", e);
+        }
+    }
+
+    public static void bootstrapAnnotatedTypes() {
+        Type entityAnnotationType = Type.getType(RegisterEcsEntity.class);
+
+        for (ModFileScanData scanData : ModList.get().getAllScanData()) {
+            for (ModFileScanData.AnnotationData annotation : scanData.getAnnotations()) {
+                if (entityAnnotationType.equals(annotation.annotationType())) {
+                    try {
+                        Class.forName(
+                                annotation.memberName(),
+                                true,
+                                EcsEntity.class.getClassLoader());
+                    } catch (ClassNotFoundException e) {
+                        throw new RuntimeException("Failed to load ECS entity type: " + annotation.memberName(), e);
+                    }
+                }
+            }
+        }
+
+        Type componentAnnotationType = Type.getType(RegisterEcsComponent.class);
+
+        for (ModFileScanData scanData : ModList.get().getAllScanData()) {
+            for (ModFileScanData.AnnotationData annotation : scanData.getAnnotations()) {
+                if (componentAnnotationType.equals(annotation.annotationType())) {
+                    try {
+                        Class.forName(
+                                annotation.memberName(),
+                                true,
+                                EcsComponent.class.getClassLoader());
+                    } catch (ClassNotFoundException e) {
+                        throw new RuntimeException("Failed to load ECS entity type: " + annotation.memberName(), e);
+                    }
+                }
+            }
         }
     }
 }

@@ -1,16 +1,40 @@
 package net.zic.ascension.api.ascension.core.component;
 
 import net.minecraft.core.RegistryAccess;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.resources.Identifier;
 import net.zic.ascension.api.rpg_engine.source.data_source.util.SerializerHandler;
 import net.zic.ascension.api.rpg_engine.source.data_source.util.SyncHandler;
-import net.zic.ascension.api.ascension.datapack.component.EcsComponentType;
+import net.zic.ascension.api.ascension.core.component.EcsComponent;
+
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * A component is the fundamental data unit that datapacks/other mods build
  * (almost) everything out of (eventually)
  */
 public interface EcsComponent<D extends EcsComponentData> {
-    EcsComponentType getType();
+    Map<Identifier, MapCodec<? extends EcsComponent<?>>> TYPES = new HashMap<>();
+    Map<MapCodec<? extends EcsComponent<?>>, Identifier> REVERSE_TYPES = new HashMap<>();
+
+    Codec<MapCodec<? extends EcsComponent<?>>> TYPE_CODEC = Identifier.CODEC.comapFlatMap(
+            id -> {
+                MapCodec<? extends EcsComponent<?>> codec = TYPES.get(id);
+                return codec != null
+                        ? DataResult.success(codec)
+                        : DataResult.error(() -> "Unknown EcsComponent<?> type: " + id);
+            },
+            codec -> REVERSE_TYPES.get(codec));
+
+    MapCodec<EcsComponent<?>> DISPATCH_MAP_CODEC = TYPE_CODEC.dispatchMap(
+            "type",
+            EcsComponent<?>::codec,
+            codec -> codec);
+
+    Codec<EcsComponent<?>> CODEC = DISPATCH_MAP_CODEC.codec();
 
     // ──Data────────────────────────────────────────────────────────
 
@@ -28,4 +52,14 @@ public interface EcsComponent<D extends EcsComponentData> {
      * nothing.
      */
     SyncHandler<D> syncHandler();
+
+    static <T extends EcsComponent<?>> MapCodec<T> registerType(Identifier id, MapCodec<T> codec) {
+        TYPES.put(id, codec);
+        REVERSE_TYPES.put(codec, id);
+        return codec;
+    }
+
+    MapCodec<? extends EcsComponent<?>> codec();
+
+    Identifier getIdentifier();
 }

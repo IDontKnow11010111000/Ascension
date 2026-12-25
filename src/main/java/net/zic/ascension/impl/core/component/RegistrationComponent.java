@@ -1,14 +1,18 @@
 package net.zic.ascension.impl.core.component;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.Identifier;
-import net.zic.ascension.api.ascension.datapack.component.EcsComponentType;
-import net.zic.ascension.impl.datapack.component.RegistrationComponentType;
+import net.zic.ascension.AscensionCraft;
+import net.zic.ascension.api.ascension.core.RegisterEcsComponent;
 
 import java.util.List;
 
 /**
  * The base componet type, which contains things all components share
  */
+@RegisterEcsComponent
 public class RegistrationComponent
         extends BaseComponent {
     private final List<Identifier> registrationOrder;
@@ -22,7 +26,16 @@ public class RegistrationComponent
     }
 
     @Override
-    public EcsComponentType getType() {
-        return new RegistrationComponentType();
+    public MapCodec<RegistrationComponent> codec() {
+        return RecordCodecBuilder
+                .<RegistrationComponent>mapCodec(
+                        instance -> instance.group(
+                                Codec.list(Identifier.CODEC).fieldOf("registration_order")
+                                        .forGetter(RegistrationComponent::getRegistrationOrder))
+                                .apply(instance, RegistrationComponent::new));
+    }
+
+    public Identifier getIdentifier() {
+        return Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "registration_component");
     }
 }

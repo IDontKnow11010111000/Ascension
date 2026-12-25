@@ -10,6 +10,7 @@ import java.util.HashMap;
 public final class SystemRegistry {
     public static final Map<Identifier, ItemSystem> ITEM_SYSTEMS = new HashMap<>();
     public static final Map<Identifier, RegistrationSystem> REGISTRATION_SYSTEMS = new HashMap<>();
+    public static final Map<Identifier, ModelSystem> MODEL_SYSTEMS = new HashMap<>();
 
     private SystemRegistry() {
     }

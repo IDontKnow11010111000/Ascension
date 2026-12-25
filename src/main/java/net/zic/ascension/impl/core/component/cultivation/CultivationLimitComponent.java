@@ -1,14 +1,17 @@
 package net.zic.ascension.impl.core.component.cultivation;
 
-import net.zic.ascension.api.ascension.datapack.component.EcsComponentType;
-import net.zic.ascension.impl.datapack.component.cultivation.CultivationLimitComponentType;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.zic.ascension.impl.core.component.BaseComponent;
+import net.zic.ascension.api.ascension.core.RegisterEcsComponent;
 
 import java.util.Optional;
 
 /**
  * Optional limits on cultivation for an EcsEntity
  */
+@RegisterEcsComponent
 public class CultivationLimitComponent
         extends BaseComponent {
     private final Optional<Integer> maxMajorRealm;
@@ -28,7 +31,14 @@ public class CultivationLimitComponent
     }
 
     @Override
-    public EcsComponentType getType() {
-        return new CultivationLimitComponentType();
+    public MapCodec<CultivationLimitComponent> codec() {
+        return RecordCodecBuilder
+                .<CultivationLimitComponent>mapCodec(
+                        instance -> instance.group(
+                                Codec.INT.optionalFieldOf("maxMajorRealm")
+                                        .forGetter(component -> component.getMaxMajorRealm()),
+                                Codec.INT.optionalFieldOf("maxMinorRealm")
+                                        .forGetter(component -> component.getMaxMajorRealm()))
+                                .apply(instance, CultivationLimitComponent::new));
     }
 }

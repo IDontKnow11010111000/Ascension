@@ -12,7 +12,6 @@ import net.minecraft.resources.ResourceKey;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforgespi.locating.IModFile;
 import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntity;
-import net.zic.ascension.api.ascension.datapack.ecs_entity.EcsEntityType;
 import net.zic.ascension.AscensionCraft;
 import net.zic.ascension.api.ascension.core.EcsRegistries;
 
@@ -51,10 +50,12 @@ public class AscEcsEntities {
                                 relativePath);
                         ResourceKey<EcsEntity> key = ResourceKey.create(EcsRegistries.ECS_ENTITY_REGISTRY.key(), id);
 
+                        // TODO: generic over EcsEntity classes?
                         try (Reader reader = Files.newBufferedReader(path)) {
                             JsonElement json = JsonParser.parseReader(reader);
-                            EcsEntity entity = EcsEntityType.ECS_ENTITY_CODEC.parse(registryOps, json)
-                                    .getOrThrow(err -> new IllegalStateException("Failed to parse " + id + ": " + err));
+                            EcsEntity entity = EcsEntity.CODEC.parse(registryOps, json)
+                                    .getOrThrow(err -> new IllegalStateException("Failed to parse " + id + ": " + err))
+                                    .as(EcsEntity.class).get();
 
                             context.register(key, entity);
                         } catch (IOException e) {

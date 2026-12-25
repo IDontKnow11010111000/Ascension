@@ -1,0 +1,19 @@
+{
+    "type": "ascension:ecs_entity",
+    "components": [
+    {
+        "type": "ascension:registration_component",
+        "registration_order": [
+            "ascension:item_system"
+        ]
+    },
+    {
+        "type": "ascension:item_component",
+        "item_name": "foo",
+        "stack_size": 17
+    },
+    {
+        "type": "ascension:model_component"
+    }
+    ]
+}

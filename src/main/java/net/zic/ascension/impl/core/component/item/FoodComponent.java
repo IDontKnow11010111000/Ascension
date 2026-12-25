@@ -1,10 +1,17 @@
 package net.zic.ascension.impl.core.component.item;
 
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.zic.ascension.impl.core.component.BaseComponent;
+import net.minecraft.resources.Identifier;
+import net.zic.ascension.AscensionCraft;
+import net.zic.ascension.api.ascension.core.RegisterEcsComponent;
 
 /**
  * The Tooltip component which just holds a type of item tooltip
  */
+@RegisterEcsComponent
 public class FoodComponent extends BaseComponent {
     private final int nutrition;
     private final float saturationModifier;
@@ -29,5 +36,18 @@ public class FoodComponent extends BaseComponent {
 
     public boolean getAlwaysEdible() {
         return alwaysEdible;
+    }
+
+    @Override
+    public MapCodec<FoodComponent> codec() {
+        return RecordCodecBuilder.<FoodComponent>mapCodec(instance -> instance.group(
+                Codec.INT.fieldOf("nutrition").forGetter(FoodComponent::getNutrition),
+                Codec.FLOAT.fieldOf("saturation_modifier").forGetter(FoodComponent::getSaturationModifier),
+                Codec.BOOL.fieldOf("always_edible").forGetter(FoodComponent::getAlwaysEdible))
+                .apply(instance, FoodComponent::new));
+    }
+
+    public Identifier getIdentifier() {
+        return Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "item/food_component");
     }
 }

@@ -86,8 +86,8 @@ public final class EcsComponentInstance<D extends EcsComponentData> {
      */
     @SuppressWarnings("unchecked")
     public <E extends EcsComponentData, T extends EcsComponent<E>> @Nullable T asComponent(
-            Class<T> componentTypeClass) {
-        return componentTypeClass.isInstance(component.getType()) ? (T) this.component : null;
+            Class<T> componentClass) {
+        return componentClass.isInstance(component) ? (T) this.component : null;
     }
 
     /**
@@ -98,8 +98,8 @@ public final class EcsComponentInstance<D extends EcsComponentData> {
      */
     @SuppressWarnings("unchecked")
     public <E extends EcsComponentData, T extends EcsComponent<E>> @Nullable E asComponentData(
-            Class<T> componentTypeClass) {
-        return componentTypeClass.isInstance(component.getType()) ? (E) this.data : null;
+            Class<T> componentClass) {
+        return componentClass.isInstance(component) ? (E) this.data : null;
     }
 
     // ──Dispatch────────────────────────────────────────────────────────

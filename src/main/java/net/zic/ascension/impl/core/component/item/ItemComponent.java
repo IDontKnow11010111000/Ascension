@@ -1,12 +1,17 @@
 package net.zic.ascension.impl.core.component.item;
 
-import net.zic.ascension.api.ascension.datapack.component.EcsComponentType;
-import net.zic.ascension.impl.datapack.component.item.TooltipComponentType;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.mojang.serialization.Codec;
 import net.zic.ascension.impl.core.component.BaseComponent;
+import net.minecraft.resources.Identifier;
+import net.zic.ascension.AscensionCraft;
+import net.zic.ascension.api.ascension.core.RegisterEcsComponent;
 
 /**
  * The Tooltip component which just holds a type of item tooltip
  */
+@RegisterEcsComponent
 public class ItemComponent extends BaseComponent {
     private final String itemName;
     private final Integer stackSize;
@@ -24,7 +29,15 @@ public class ItemComponent extends BaseComponent {
         return stackSize;
     }
 
-    public EcsComponentType getType() {
-        return new TooltipComponentType();
+    @Override
+    public MapCodec<ItemComponent> codec() {
+        return RecordCodecBuilder.<ItemComponent>mapCodec(instance -> instance.group(
+                Codec.STRING.fieldOf("item_name").forGetter(ItemComponent::getItemName),
+                Codec.INT.fieldOf("stack_size").forGetter(ItemComponent::getStackSize))
+                .apply(instance, ItemComponent::new));
+    }
+
+    public Identifier getIdentifier() {
+        return Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "item/item_component");
     }
 }

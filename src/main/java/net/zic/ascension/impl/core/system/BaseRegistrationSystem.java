@@ -3,8 +3,9 @@ package net.zic.ascension.impl.core.system;
 import net.minecraft.resources.Identifier;
 import net.zic.ascension.api.ascension.core.SystemRegistry;
 import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntity;
-import net.zic.ascension.api.ascension.core.component.EcsComponent;
 import net.zic.ascension.impl.core.component.RegistrationComponent;
+
+import java.util.Optional;
 
 /**
  * The system which handles properly ordering the registeries of blocks,
@@ -18,18 +19,14 @@ public class BaseRegistrationSystem {
      * one
      */
     public static void onRegister(Identifier name, EcsEntity source) {
-        if (!source.getComponents().stream().anyMatch(c -> c instanceof RegistrationComponent)) {
+        Optional<RegistrationComponent> component = source.getComponent(RegistrationComponent.class);
+
+        if (component.isPresent()) {
+            component.get().getRegistrationOrder().forEach(id -> {
+                SystemRegistry.safeAccess(SystemRegistry.REGISTRATION_SYSTEMS, id).onRegister(name, source);
+            });
+
             return;
-        }
-
-        for (EcsComponent<?> component : source.getComponents()) {
-            if (component instanceof RegistrationComponent) {
-                ((RegistrationComponent) component).getRegistrationOrder().forEach(id -> {
-                    SystemRegistry.safeAccess(SystemRegistry.REGISTRATION_SYSTEMS, id).onRegister(name, source);
-                });
-
-                return;
-            }
         }
     }
 }

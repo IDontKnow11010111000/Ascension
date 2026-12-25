@@ -1,13 +1,18 @@
 
 package net.zic.ascension.impl.core.component;
 
+import net.minecraft.network.chat.ComponentSerialization;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.network.chat.Component;
-import net.zic.ascension.api.ascension.datapack.component.EcsComponentType;
-import net.zic.ascension.impl.datapack.component.NameComponentType;
+import net.minecraft.resources.Identifier;
+import net.zic.ascension.AscensionCraft;
+import net.zic.ascension.api.ascension.core.RegisterEcsComponent;
 
 /**
  * The base componet type, which contains things all components share
  */
+@RegisterEcsComponent
 public class NameComponent
         extends BaseComponent {
     private final Component name;
@@ -27,7 +32,18 @@ public class NameComponent
     }
 
     @Override
-    public EcsComponentType getType() {
-        return new NameComponentType();
+    public MapCodec<NameComponent> codec() {
+        return RecordCodecBuilder
+                .<NameComponent>mapCodec(
+                        instance -> instance.group(
+                                ComponentSerialization.CODEC.fieldOf("name")
+                                        .forGetter(component -> component.getName()),
+                                ComponentSerialization.CODEC.fieldOf("description")
+                                        .forGetter(component -> component.getDescription()))
+                                .apply(instance, NameComponent::new));
+    }
+
+    public Identifier getIdentifier() {
+        return Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "name_component");
     }
 }

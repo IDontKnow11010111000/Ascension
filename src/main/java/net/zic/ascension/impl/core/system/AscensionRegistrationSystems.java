@@ -6,7 +6,7 @@ import net.zic.ascension.api.ascension.core.SystemRegistry;
 
 public final class AscensionRegistrationSystems {
     public static Identifier BASE_ITEM_SYSTEM = Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID,
-            "base_item_system");
+            "item_system");
 
     public AscensionRegistrationSystems() {
         SystemRegistry.register(SystemRegistry.REGISTRATION_SYSTEMS, BASE_ITEM_SYSTEM, new BaseItemSystem());

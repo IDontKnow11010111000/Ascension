@@ -1,12 +1,16 @@
 package net.zic.ascension.api.ascension.core.ecs_entity;
 
-import net.minecraft.resources.Identifier;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.world.entity.LivingEntity;
-import net.zic.ascension.api.ascension.datapack.ecs_entity.EcsEntityType;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.api.ascension.core.component.EcsComponent;
+import net.zic.ascension.api.ascension.core.component.EcsComponentData;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.zic.ascension.api.ascension.core.RegisterEcsEntity;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * A ecsEntity as defined in the ecsEntity registry.
@@ -17,19 +21,35 @@ import java.util.List;
  * 
  * @param the data this ecsEntity creates and runs on
  */
-public class EcsEntity {
+@RegisterEcsEntity
+public class EcsEntity implements EcsEntityType {
     private final List<EcsComponent<?>> components;
 
     public EcsEntity(List<EcsComponent<?>> components) {
         this.components = components;
     }
 
+    @Override
+    public MapCodec<EcsEntity> codec() {
+        return RecordCodecBuilder.<EcsEntity>mapCodec(instance -> instance.group(
+                Codec.list(EcsComponent.CODEC).fieldOf("components")
+                        .forGetter(EcsEntity::getComponents))
+                .apply(instance, EcsEntity::new));
+    }
+
     public List<EcsComponent<?>> getComponents() {
         return components;
     }
 
-    public EcsEntityType getType() {
-        return new EcsEntityType();
+    @SuppressWarnings("unchecked")
+    public <E extends EcsComponentData, T extends EcsComponent<E>> Optional<T> getComponent(Class<T> componentClass) {
+        for (EcsComponent<?> rawComponent : getComponents()) {
+            if (componentClass.isInstance(rawComponent)) {
+                return Optional.of((T) rawComponent);
+            }
+        }
+
+        return Optional.empty();
     }
 
     /**

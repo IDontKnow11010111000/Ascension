@@ -14,8 +14,6 @@ import net.zic.ascension.api.ascension.datapack.progresison.ProgressActionType;
 import net.zic.ascension.api.ascension.datapack.requirement.RequirementType;
 import net.zic.ascension.api.ascension.datapack.skill.SkillType;
 import net.zic.ascension.api.ascension.datapack.technique.TechniqueType;
-import net.zic.ascension.api.ascension.datapack.component.EcsComponentType;
-import net.zic.ascension.api.ascension.datapack.ecs_entity.EcsEntityType;
 import net.zic.ascension.api.ascension.datapack.tribulation.TribulationResolutionActionType;
 import net.zic.ascension.api.ascension.datapack.tribulation.TribulationType;
 import net.zic.ascension.api.ascension.core.effect.SkillEffectModule;
@@ -28,12 +26,6 @@ import net.zic.zenithlib.registry.RegistryHelper;
 
 @EventBusSubscriber(modid = AscensionCraft.MOD_ID)
 public final class TypeRegistries {
-    public static final Registry<EcsComponentType> COMPONENT_TYPE_REGISTRY = RegistryHelper.registry(
-            AscensionCraft.MOD_ID,
-            "component_type");
-    public static final Registry<EcsEntityType> ECS_ENTITY_TYPE_REGISTRY = RegistryHelper.registry(
-            AscensionCraft.MOD_ID,
-            "ecs_entity_type");
     public static final Registry<PhysiqueType> PHYSIQUE_TYPE_REGISTRY = RegistryHelper.registry(AscensionCraft.MOD_ID,
             "physique_type");
     public static final Registry<BloodlineType> BLOODLINE_TYPE_REGISTRY = RegistryHelper.registry(AscensionCraft.MOD_ID,
@@ -75,8 +67,6 @@ public final class TypeRegistries {
     @SubscribeEvent
     public static void registerRegistries(NewRegistryEvent event) {
         AscensionCraft.LOGGER.info("Creating type registries");
-        event.register(COMPONENT_TYPE_REGISTRY);
-        event.register(ECS_ENTITY_TYPE_REGISTRY);
         event.register(PHYSIQUE_TYPE_REGISTRY);
         event.register(BLOODLINE_TYPE_REGISTRY);
         event.register(SKILL_TYPE_REGISTRY);
