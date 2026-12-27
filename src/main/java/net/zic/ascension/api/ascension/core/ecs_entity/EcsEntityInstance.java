@@ -10,11 +10,12 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.zic.ascension.api.ascension.core.EcsRegistries;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.api.ascension.core.component.EcsComponentHolder;
-import net.zic.ascension.api.ascension.core.component.EcsComponent;
 import net.zic.ascension.api.ascension.core.component.EcsComponentInstance;
+import net.zic.ascension.impl.core.system.AscensionSystems;
 import net.zic.zenithlib.nbt.NbtHelpers;
 import net.zic.zenithlib.network.ByteBufHelpers;
 import org.jspecify.annotations.Nullable;
+import net.zic.ascension.AscensionCraft;
 
 /**
  * A ecsEntity held by an origin source.
@@ -70,11 +71,11 @@ public final class EcsEntityInstance {
     // ──Dispatch────────────────────────────────────────────────────────
 
     public void onAdded(OriginSource source) {
-        ecsEntity.onAdded(source, this);
+        AscensionSystems.OnAddedSystems.BASE_ON_ADDED_SYSTEM.onAdded(source, this);
     }
 
     public void onRemoved(OriginSource source) {
-        ecsEntity.onRemoved(source, this);
+        AscensionSystems.OnAddedSystems.BASE_ON_ADDED_SYSTEM.onAdded(source, this);
     }
 
     public void applyToEntity(LivingEntity entity) {

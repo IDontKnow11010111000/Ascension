@@ -34,8 +34,6 @@ public class BaseRegistrationSystem {
                     system.onRegister(name, source);
                 }
             });
-
-            return;
         }
     }
 }

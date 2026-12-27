@@ -8,6 +8,9 @@ import net.minecraft.world.food.FoodProperties;
 
 import java.util.Optional;
 
+/**
+ * A system which gives items food properties (needs FoodComponent)
+ */
 public class FoodSystem implements ItemSystem {
     public void onRegister(Item.Properties properties, EcsEntity entity) {
         Optional<FoodComponent> component = entity.getComponent(FoodComponent.class);

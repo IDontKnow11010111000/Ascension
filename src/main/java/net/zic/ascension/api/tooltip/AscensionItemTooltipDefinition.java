@@ -12,24 +12,29 @@ import net.zic.zenithlib.tooltip.api.ZenithTooltipThemeOverride;
 import java.util.List;
 import java.util.Optional;
 
-/** Tooltip metadata embedded directly inside an Ascension datapack registry entry. */
+/**
+ * Tooltip metadata embedded directly inside an Ascension datapack registry
+ * entry.
+ */
 public record AscensionItemTooltipDefinition(
         Optional<Identifier> theme,
         Optional<ZenithTooltipThemeOverride> themeOverrides,
         Optional<Identifier> template,
         Optional<Identifier> rank,
         List<ZenithTooltipPage> pages,
-        List<Identifier> animationPresets
-) {
-    public static final Codec<AscensionItemTooltipDefinition> CODEC = RecordCodecBuilder.create(instance ->
-                    instance.group(
-                            Identifier.CODEC.optionalFieldOf("theme").forGetter(AscensionItemTooltipDefinition::theme),
-                            ZenithTooltipThemeOverride.CODEC.optionalFieldOf("theme_overrides").forGetter(AscensionItemTooltipDefinition::themeOverrides),
-                            Identifier.CODEC.optionalFieldOf("template").forGetter(AscensionItemTooltipDefinition::template),
-                            Identifier.CODEC.optionalFieldOf("rank").forGetter(AscensionItemTooltipDefinition::rank),
-                            ZenithTooltipPage.CODEC.listOf().optionalFieldOf("pages", List.of()).forGetter(AscensionItemTooltipDefinition::pages),
-                            Identifier.CODEC.listOf().optionalFieldOf("animation_presets", List.of()).forGetter(AscensionItemTooltipDefinition::animationPresets)).apply(instance, AscensionItemTooltipDefinition::new)
-            );
+        List<Identifier> animationPresets) {
+    public static final Codec<AscensionItemTooltipDefinition> CODEC = RecordCodecBuilder.create(instance -> instance
+            .group(
+                    Identifier.CODEC.optionalFieldOf("theme").forGetter(AscensionItemTooltipDefinition::theme),
+                    ZenithTooltipThemeOverride.CODEC.optionalFieldOf("theme_overrides")
+                            .forGetter(AscensionItemTooltipDefinition::themeOverrides),
+                    Identifier.CODEC.optionalFieldOf("template").forGetter(AscensionItemTooltipDefinition::template),
+                    Identifier.CODEC.optionalFieldOf("rank").forGetter(AscensionItemTooltipDefinition::rank),
+                    ZenithTooltipPage.CODEC.listOf().optionalFieldOf("pages", List.of())
+                            .forGetter(AscensionItemTooltipDefinition::pages),
+                    Identifier.CODEC.listOf().optionalFieldOf("animation_presets", List.of())
+                            .forGetter(AscensionItemTooltipDefinition::animationPresets))
+            .apply(instance, AscensionItemTooltipDefinition::new));
 
     public AscensionItemTooltipDefinition {
         theme = theme == null ? Optional.empty() : theme;
@@ -45,8 +50,7 @@ public record AscensionItemTooltipDefinition(
             Optional<Identifier> template,
             Optional<Identifier> rank,
             List<ZenithTooltipPage> pages,
-            List<Identifier> animationPresets
-    ) {
+            List<Identifier> animationPresets) {
         this(theme, Optional.empty(), template, rank, pages, animationPresets);
     }
 

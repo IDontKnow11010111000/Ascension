@@ -1,5 +1,8 @@
 package net.zic.ascension.impl.core.component;
 
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -34,9 +37,14 @@ public class RegistrationComponent
         return RecordCodecBuilder
                 .<RegistrationComponent>mapCodec(
                         instance -> instance.group(
-                                Codec.list(Identifier.CODEC).fieldOf("registration_order")
+                                Codec.list(Identifier.CODEC).fieldOf("system_order")
                                         .forGetter(RegistrationComponent::getRegistrationOrder))
                                 .apply(instance, RegistrationComponent::new));
+    }
+
+    public StreamCodec<RegistryFriendlyByteBuf, RegistrationComponent> streamCodec() {
+        return StreamCodec.composite(Identifier.STREAM_CODEC.apply(ByteBufCodecs.list()),
+                RegistrationComponent::getRegistrationOrder, RegistrationComponent::new).cast();
     }
 
     @Override

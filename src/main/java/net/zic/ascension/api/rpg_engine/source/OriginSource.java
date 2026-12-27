@@ -41,7 +41,7 @@ public class OriginSource implements StatProvider {
     private final HashSet<Identifier> dirtyDataSources = new HashSet<>();
     private final HashSet<Identifier> removedDataSources = new HashSet<>();
 
-    private ValueInput cachedData; //used in situations where we cannot easily have registry access
+    private ValueInput cachedData; // used in situations where we cannot easily have registry access
 
     private final StatSheet statSheet = new StatSheet();
 
@@ -52,45 +52,48 @@ public class OriginSource implements StatProvider {
 
     private String process;
 
-    public RegistryAccess getRegistryAccess(){
+    public RegistryAccess getRegistryAccess() {
         return ServerLifecycleHooks.getCurrentServer() == null
-                ? (Minecraft.getInstance().getConnection() == null ? null : Minecraft.getInstance().getConnection().registryAccess())
+                ? (Minecraft.getInstance().getConnection() == null ? null
+                        : Minecraft.getInstance().getConnection().registryAccess())
                 : ServerLifecycleHooks.getCurrentServer().registryAccess();
     }
 
-    public void setCachedData(ValueInput cachedData){this.cachedData =cachedData;}
+    public void setCachedData(ValueInput cachedData) {
+        this.cachedData = cachedData;
+    }
 
-    //──Source State────────────────────────────────────────────────────────
-    //used to handle snapshot syncing, a snapshot will be created when a process is started
-    //and is only sent when a matching end process is triggered
-    public void startProcess(String processId){
-        if(process != null) return;
+    // ──Source State────────────────────────────────────────────────────────
+    // used to handle snapshot syncing, a snapshot will be created when a process is
+    // started
+    // and is only sent when a matching end process is triggered
+    public void startProcess(String processId) {
+        if (process != null)
+            return;
         process = processId;
     }
-    public OriginSourcePatch resolvePatch(){
-        OriginSourcePatch patch =new OriginSourcePatch(
-                dataSources.entrySet().stream().filter(entry->dirtyDataSources.contains(entry.getKey()))
+
+    public OriginSourcePatch resolvePatch() {
+        OriginSourcePatch patch = new OriginSourcePatch(
+                dataSources.entrySet().stream().filter(entry -> dirtyDataSources.contains(entry.getKey()))
                         .collect(Collectors.toMap(
                                 Map.Entry::getKey,
-                                Map.Entry::getValue
-                        )),
+                                Map.Entry::getValue)),
                 Set.copyOf(removedDataSources),
-                statSheet.getAllInstances().stream().filter(instance->dirtyStats.contains(
-                        ZenithStatHelper.stat(instance)
-                )).toList()
-        );
+                statSheet.getAllInstances().stream().filter(instance -> dirtyStats.contains(
+                        ZenithStatHelper.stat(instance))).toList());
         dirtyDataSources.clear();
         removedDataSources.clear();
         dirtyStats.clear();
         updateEntityStatHolder();
         return patch;
     }
-    public OriginSourcePatch resolveFullPatch(){
+
+    public OriginSourcePatch resolveFullPatch() {
         OriginSourcePatch patch = new OriginSourcePatch(
                 Map.copyOf(dataSources),
                 List.of(),
-                statSheet.getAllInstances()
-        );
+                statSheet.getAllInstances());
 
         dirtyDataSources.clear();
         removedDataSources.clear();
@@ -98,7 +101,8 @@ public class OriginSource implements StatProvider {
         updateEntityStatHolder();
         return patch;
     }
-    public boolean resolveProcess(String processId){
+
+    public boolean resolveProcess(String processId) {
         if (!processId.equals(process)) {
             return false;
         }
@@ -106,112 +110,142 @@ public class OriginSource implements StatProvider {
         return true;
     }
 
-    //tells the snapshot to sync this data source instance
-    public void markDataSourceDirty(Identifier source){
+    // tells the snapshot to sync this data source instance
+    public void markDataSourceDirty(Identifier source) {
         dirtyDataSources.add(source);
     }
 
     public void attachToEntity(LivingEntity entity) {
-        if (entity == null || attachedEntities.contains(entity)) { return; }
+        if (entity == null || attachedEntities.contains(entity)) {
+            return;
+        }
         attachedEntities.add(entity);
         entity.getData(ZenithAttachments.STAT_HOLDER).registerStatProvider(this);
-        for (DataSourceHolder<?> instance : dataSources.values()) { instance.applyToEntity(entity); }
+        for (DataSourceHolder<?> instance : dataSources.values()) {
+            instance.applyToEntity(entity);
+        }
     }
-    public void detachFromEntity(LivingEntity entity){
-        if(!attachedEntities.contains(entity)) return;
+
+    public void detachFromEntity(LivingEntity entity) {
+        if (!attachedEntities.contains(entity))
+            return;
         attachedEntities.remove(entity);
 
-        for (DataSourceHolder<?> instance : dataSources.values()) { instance.removeFromEntity(entity); }
+        for (DataSourceHolder<?> instance : dataSources.values()) {
+            instance.removeFromEntity(entity);
+        }
 
         entity.getData(ZenithAttachments.STAT_HOLDER).removeStatProvider(this);
     }
 
-    public Collection<LivingEntity> getAttachedEntities(){
+    public Collection<LivingEntity> getAttachedEntities() {
         return attachedEntities;
     }
-    public boolean isAttachedTo(LivingEntity entity){
+
+    public boolean isAttachedTo(LivingEntity entity) {
         return attachedEntities.contains(entity);
     }
-    //──Data Sources────────────────────────────────────────────────────────
-    public boolean addDataSource(Identifier dataSource,DataSourceHolder<?> holder){
-        if(dataSources.containsKey(dataSource)) return false;
-        dataSources.put(dataSource,holder);
+
+    // ──Data Sources────────────────────────────────────────────────────────
+    public boolean addDataSource(Identifier dataSource, DataSourceHolder<?> holder) {
+        if (dataSources.containsKey(dataSource))
+            return false;
+        dataSources.put(dataSource, holder);
         holder.onAdded(this);
-        // A holder made after the source was attached (data sources are made lazily, and some aren't saved) is applied to the
-        // entities already attached, as attachToEntity does for the ones that existed then; without this, e.g. the path bonus
-        // holder was never registered as a provider on the player, so no path bonus reached them.
-        for (LivingEntity entity : attachedEntities) { holder.applyToEntity(entity); }
+        // A holder made after the source was attached (data sources are made lazily,
+        // and some aren't saved) is applied to the
+        // entities already attached, as attachToEntity does for the ones that existed
+        // then; without this, e.g. the path bonus
+        // holder was never registered as a provider on the player, so no path bonus
+        // reached them.
+        for (LivingEntity entity : attachedEntities) {
+            holder.applyToEntity(entity);
+        }
         markDataSourceDirty(dataSource);
         return true;
     }
-    public boolean addDataSource(Identifier dataSource){
-        if(!RPGEngineRegistries.DATA_SOURCE_REGISTRY.containsKey(dataSource)) return false;
-        return addDataSource(dataSource,RPGEngineRegistries.DATA_SOURCE_REGISTRY.getValue(dataSource).createHolder(getRegistryAccess()));
-    }
-    public boolean addDataSource(DataSource<?> dataSource){
-        return addDataSource(RPGEngineRegistries.DATA_SOURCE_REGISTRY.getKey(dataSource),dataSource.createHolder(getRegistryAccess()));
+
+    public boolean addDataSource(Identifier dataSource) {
+        if (!RPGEngineRegistries.DATA_SOURCE_REGISTRY.containsKey(dataSource))
+            return false;
+        return addDataSource(dataSource,
+                RPGEngineRegistries.DATA_SOURCE_REGISTRY.getValue(dataSource).createHolder(getRegistryAccess()));
     }
 
+    public boolean addDataSource(DataSource<?> dataSource) {
+        return addDataSource(RPGEngineRegistries.DATA_SOURCE_REGISTRY.getKey(dataSource),
+                dataSource.createHolder(getRegistryAccess()));
+    }
 
-    public boolean hasDataSource(Identifier dataSource){
+    public boolean hasDataSource(Identifier dataSource) {
         return dataSources.containsKey(dataSource);
     }
-    public boolean hasDataSource(DataSource<?> dataSource){
+
+    public boolean hasDataSource(DataSource<?> dataSource) {
         return dataSources.containsKey(RPGEngineRegistries.DATA_SOURCE_REGISTRY.getKey(dataSource));
     }
 
-    public DataSourceHolder<?> getDataSourceHolder(DataSource<?> dataSource){
+    public DataSourceHolder<?> getDataSourceHolder(DataSource<?> dataSource) {
         return dataSources.get(RPGEngineRegistries.DATA_SOURCE_REGISTRY.getKey(dataSource));
     }
-    public DataSourceHolder<?> getDataSourceHolder(Identifier dataSource){
+
+    public DataSourceHolder<?> getDataSourceHolder(Identifier dataSource) {
         return dataSources.get(dataSource);
     }
 
-    public <T extends DataSourceInstance<? extends DataSource<T>>> T getDataSource(Identifier dataSource,Class<T> clazz){
+    public <T extends DataSourceInstance<? extends DataSource<T>>> T getDataSource(Identifier dataSource,
+            Class<T> clazz) {
         DataSourceHolder<?> holder = getDataSourceHolder(dataSource);
-        return holder != null && clazz.isInstance(holder.dataSourceInstance()) ? clazz.cast(holder.dataSourceInstance()) : null;
+        return holder != null && clazz.isInstance(holder.dataSourceInstance()) ? clazz.cast(holder.dataSourceInstance())
+                : null;
     }
-    public <T extends DataSourceInstance<? extends DataSource<T>>> T getDataSource(DataSource<T> dataSource){
+
+    public <T extends DataSourceInstance<? extends DataSource<T>>> T getDataSource(DataSource<T> dataSource) {
         DataSourceHolder<?> holder = getDataSourceHolder(dataSource);
-        return holder != null && dataSource.getInstanceClass().isInstance(holder.dataSourceInstance()) ? dataSource.getInstanceClass().cast(holder.dataSourceInstance()) : null;
+        return holder != null && dataSource.getInstanceClass().isInstance(holder.dataSourceInstance())
+                ? dataSource.getInstanceClass().cast(holder.dataSourceInstance())
+                : null;
     }
-    public DataSourceHolder<?> removeDataSourceHolder(Identifier dataSource){
-        if(!dataSources.containsKey(dataSource)) return null;
+
+    public DataSourceHolder<?> removeDataSourceHolder(Identifier dataSource) {
+        if (!dataSources.containsKey(dataSource))
+            return null;
         dataSources.get(dataSource).onRemoved(this);
-        for (LivingEntity entity : attachedEntities) { dataSources.get(dataSource).removeFromEntity(entity); }
+        for (LivingEntity entity : attachedEntities) {
+            dataSources.get(dataSource).removeFromEntity(entity);
+        }
         removedDataSources.add(dataSource);
         return dataSources.remove(dataSource);
     }
 
-    //──Stat Sheet────────────────────────────────────────────────────────
-    //TODO add methods for adding stats and multipliers
+    // ──Stat Sheet────────────────────────────────────────────────────────
+    // TODO add methods for adding stats and multipliers
 
-
-    public void addFlatStatModifier(Stat stat, Modifier<Double> modifier){
+    public void addFlatStatModifier(Stat stat, Modifier<Double> modifier) {
         statSheet.getStatInstance(stat).addFlatModifier(modifier);
         markStatDirty(stat);
     }
-    public void addMultiplierStatModifier(Stat stat, Modifier<Double> modifier){
+
+    public void addMultiplierStatModifier(Stat stat, Modifier<Double> modifier) {
         statSheet.getStatInstance(stat).addMultiplierModifier(modifier);
         markStatDirty(stat);
     }
 
-
-    public void removeStatModifier(Stat stat, Identifier modifier){
+    public void removeStatModifier(Stat stat, Identifier modifier) {
         statSheet.getStatInstance(stat).removeModifier(modifier);
         markStatDirty(stat);
     }
 
-    private void markStatDirty(Stat stat){
+    private void markStatDirty(Stat stat) {
         dirtyStats.add(stat);
         dirtyEntityStats.add(stat);
     }
 
+    public void updateEntityStatHolder() {
+        if (dirtyEntityStats.isEmpty())
+            return;
 
-    public void updateEntityStatHolder(){
-        if(dirtyEntityStats.isEmpty()) return;
-
-        for(LivingEntity entity : getAttachedEntities()){
+        for (LivingEntity entity : getAttachedEntities()) {
 
             entity.getData(ZenithAttachments.STAT_HOLDER).updateStats(dirtyEntityStats);
         }
@@ -230,102 +264,112 @@ public class OriginSource implements StatProvider {
 
     @Override
     public double getStat(Stat stat) {
-        return getStatInstance(stat) != null? getStatInstance(stat).getValue():0;
+        return getStatInstance(stat) != null ? getStatInstance(stat).getValue() : 0;
     }
 
     @Override
     public double getBaseStat(Stat stat) {
-        return getStatInstance(stat) != null? getStatInstance(stat).getBaseValue():0;
+        return getStatInstance(stat) != null ? getStatInstance(stat).getBaseValue() : 0;
     }
-    //──Source Data────────────────────────────────────────────────────────
+    // ──Source Data────────────────────────────────────────────────────────
 
     private static final Identifier NONE_IDENTIFIER = Identifier.parse("none");
 
-    private DataSourceHolder<?> loadDataSource(ValueInput input,RegistryAccess access){
-        DataSourceHolder<?> holder = DataSourceHolder.load(input,access);
-        if(holder == null){
+    private DataSourceHolder<?> loadDataSource(ValueInput input, RegistryAccess access) {
+        DataSourceHolder<?> holder = DataSourceHolder.load(input, access);
+        if (holder == null) {
             AscensionCraft.LOGGER.debug("ERROR LOADING DATA SOURCE");
         }
         return holder;
 
     }
 
-    private void writeDataSource(DataSourceHolder<?> holder, ValueOutput output, RegistryAccess access){
-        holder.write(output,access);
+    private void writeDataSource(DataSourceHolder<?> holder, ValueOutput output, RegistryAccess access) {
+        holder.write(output, access);
     }
 
-    public OriginSourcePatch load(){
-        if(cachedData == null) {
+    public OriginSourcePatch load() {
+        if (cachedData == null) {
             finishLoading();
             return null;
-        };
+        }
+        ;
         loadOriginSourceData(cachedData);
         cachedData = null;
         return resolveFullPatch();
     }
-    public void finishLoading(){
+
+    public void finishLoading() {
         NeoForge.EVENT_BUS.post(new OriginSourceEvent.OriginSourceFinishedLoadingEvent(this));
     }
 
-    public void loadOriginSourceData(ValueInput input){
-        HashMap<LoadPriority,ArrayList<DataSourceHolder<?>>> loadMap = new HashMap<>();
+    public void loadOriginSourceData(ValueInput input) {
+        HashMap<LoadPriority, ArrayList<DataSourceHolder<?>>> loadMap = new HashMap<>();
         ValueInput.ValueInputList inputList = input.childrenListOrEmpty("data_sources");
-        for(ValueInput dataSourceInput : inputList){
-            DataSourceHolder<?> holder = loadDataSource(dataSourceInput,getRegistryAccess());
-            if(holder == null) continue;
+        for (ValueInput dataSourceInput : inputList) {
+            DataSourceHolder<?> holder = loadDataSource(dataSourceInput, getRegistryAccess());
+            if (holder == null)
+                continue;
 
-            dataSources.put(holder.getDataSourceKey(),holder);
-            if(holder.loadPriority() == LoadPriority.NO_LOAD) continue;
+            dataSources.put(holder.getDataSourceKey(), holder);
+            if (holder.loadPriority() == LoadPriority.NO_LOAD)
+                continue;
 
-            loadMap.computeIfAbsent(holder.loadPriority(),key->new ArrayList<>()).add(holder);
+            loadMap.computeIfAbsent(holder.loadPriority(), key -> new ArrayList<>()).add(holder);
 
         }
 
-        for(LoadPriority priority : LoadPriority.values()){
-            if(!loadMap.containsKey(priority)) continue;
+        for (LoadPriority priority : LoadPriority.values()) {
+            if (!loadMap.containsKey(priority))
+                continue;
             List<DataSourceHolder<?>> holders = loadMap.get(priority);
 
-            for(DataSourceHolder<?> holder : holders){
+            for (DataSourceHolder<?> holder : holders) {
                 holder.onAdded(this);
             }
         }
-        //iterate copies, these hooks can add data sources (e.g. paths simulating realms that grant a golden core).
-        //sources added here were never loaded, so they do not need the loading hooks
-        for(DataSourceHolder<?> holder : List.copyOf(dataSources.values())) holder.preFinishedLoading(this);
+        // iterate copies, these hooks can add data sources (e.g. paths simulating
+        // realms that grant a golden core).
+        // sources added here were never loaded, so they do not need the loading hooks
+        for (DataSourceHolder<?> holder : List.copyOf(dataSources.values()))
+            holder.preFinishedLoading(this);
         finishLoading();
-        for(DataSourceHolder<?> holder : List.copyOf(dataSources.values())) holder.finishedLoading(this);
+        for (DataSourceHolder<?> holder : List.copyOf(dataSources.values()))
+            holder.finishedLoading(this);
     }
 
-    public void writeOriginSourceData(ValueOutput output){
+    public void writeOriginSourceData(ValueOutput output) {
 
         ValueOutput.ValueOutputList outputList = output.childrenList("data_sources");
-        for(Identifier dataSource : dataSources.keySet()){
-            if(dataSources.get(dataSource).dataSource().serializerHandler() == null)continue;
-            writeDataSource(dataSources.get(dataSource),outputList.addChild(),getRegistryAccess());
+        for (Identifier dataSource : dataSources.keySet()) {
+            if (dataSources.get(dataSource).dataSource().serializerHandler() == null)
+                continue;
+            writeDataSource(dataSources.get(dataSource), outputList.addChild(), getRegistryAccess());
         }
     }
 
-
-
-    public void applyPatch(ByteBuf buf){
+    public void applyPatch(ByteBuf buf) {
         boolean fullPatch = buf.readBoolean();
         ByteBufHelpers.decodeArray(buf, byteBuf -> {
-            if(!buf.readBoolean()) return null;
+            if (!buf.readBoolean())
+                return null;
             Identifier identifier = ByteBufHelpers.decodeIdentifier(byteBuf);
             DataSourceHolder<?> holder = getDataSourceHolder(identifier);
-            if (holder != null) holder.decode(buf,getRegistryAccess(),fullPatch);
-            else holder= DataSourceHolder.decode(identifier,buf,getRegistryAccess(),fullPatch);
+            if (holder != null)
+                holder.decode(buf, getRegistryAccess(), fullPatch);
+            else
+                holder = DataSourceHolder.decode(identifier, buf, getRegistryAccess(), fullPatch);
             return new Pair<>(identifier, holder);
-        }).forEach(pair->{
-            if(pair != null) dataSources.put(pair.getFirst(),pair.getSecond());
+        }).forEach(pair -> {
+            if (pair != null)
+                dataSources.put(pair.getFirst(), pair.getSecond());
         });
 
         ByteBufHelpers.decodeArray(buf, ByteBufHelpers::decodeIdentifier).forEach(dataSources::remove);
-        ByteBufHelpers.decodeArray(buf, (byteBuf)->ValueContainer.decode(
-                id->ZenithStatHelper.statInstance(ZenithStatHelper.stat(id)),
+        ByteBufHelpers.decodeArray(buf, (byteBuf) -> ValueContainer.decode(
+                id -> ZenithStatHelper.statInstance(ZenithStatHelper.stat(id)),
                 byteBuf,
-                Codec.DOUBLE
-        )).forEach(statSheet::setStat);
+                Codec.DOUBLE)).forEach(statSheet::setStat);
     }
 
 }

@@ -1,5 +1,8 @@
 package net.zic.ascension.impl.core.component.item;
 
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.mojang.serialization.Codec;
@@ -39,6 +42,12 @@ public class ItemComponent extends BaseComponent {
                 Codec.STRING.fieldOf("item_name").forGetter(ItemComponent::getItemName),
                 Codec.INT.fieldOf("stack_size").forGetter(ItemComponent::getStackSize))
                 .apply(instance, ItemComponent::new));
+    }
+
+    @Override
+    public StreamCodec<RegistryFriendlyByteBuf, ItemComponent> streamCodec() {
+        return StreamCodec.composite(ByteBufCodecs.STRING_UTF8, ItemComponent::getItemName, ByteBufCodecs.INT,
+                ItemComponent::getStackSize, ItemComponent::new).cast();
     }
 
     @Override

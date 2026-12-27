@@ -19,11 +19,15 @@ import net.zic.zenithlib.tooltip.api.ZenithTooltipTheme;
 import net.zic.zenithlib.tooltip.api.context.ZenithTooltipContext;
 import net.zic.zenithlib.tooltip.api.context.ZenithTooltipSubject;
 import net.zic.zenithlib.tooltip.manager.ZenithTooltipRepository;
+import net.zic.ascension.common.item.EcsItem;
+import net.zic.ascension.api.ascension.core.EcsRegistries;
+import net.zic.ascension.impl.core.component.item.TooltipComponent;
 
 import java.util.Optional;
 
 /**
- * ItemStack component → registry id → datapack registry entry → item_tooltip/default template → contextual ZenithLib document.
+ * ItemStack component → registry id → datapack registry entry →
+ * item_tooltip/default template → contextual ZenithLib document.
  */
 public final class AscensionTransferItemTooltipProvider implements ZenithTooltipProviders.ContextualProvider {
     public static final Identifier ID = AscensionCraft.prefix("registry_tooltips");
@@ -31,13 +35,17 @@ public final class AscensionTransferItemTooltipProvider implements ZenithTooltip
     private static final Identifier DEFAULT_BLOODLINE_TEMPLATE = AscensionCraft.prefix("default_bloodline_essence");
     private static final Identifier DEFAULT_PHYSIQUE_TEMPLATE = AscensionCraft.prefix("default_physique_essence");
     private static final Identifier DEFAULT_TECHNIQUE_TEMPLATE = AscensionCraft.prefix("default_technique_manual");
-    private static final Identifier DEFAULT_ALCHEMY_TECHNIQUE_TEMPLATE = AscensionCraft.prefix("default_alchemy_technique");
+    private static final Identifier DEFAULT_ALCHEMY_TECHNIQUE_TEMPLATE = AscensionCraft
+            .prefix("default_alchemy_technique");
+    private static final Identifier DEFAULT_UNKNOWN_TEMPLATE = AscensionCraft.prefix("default_unknown");
 
     private static final Identifier BLOODLINE_THEME = AscensionCraft.prefix("bloodline_essence");
     private static final Identifier PHYSIQUE_THEME = AscensionCraft.prefix("physique_essence");
     private static final Identifier TECHNIQUE_THEME = AscensionCraft.prefix("technique_manual");
+    private static final Identifier UNKNOWN_THEME = AscensionCraft.prefix("unknown");
 
-    private AscensionTransferItemTooltipProvider() {}
+    private AscensionTransferItemTooltipProvider() {
+    }
 
     public static void register() {
         ZenithTooltipProviders.registerContextual(ID, new AscensionTransferItemTooltipProvider());
@@ -46,6 +54,32 @@ public final class AscensionTransferItemTooltipProvider implements ZenithTooltip
     @Override
     public Optional<ZenithTooltipProviders.Result> create(ZenithTooltipContext context) {
         ItemStack stack = context.stack();
+
+        // Ecs tooltips
+        if (EcsItem.class.isInstance(stack.getItem())) {
+            var ecsEntity = EcsRegistries.ECS_ENTITY_REGISTRY.get(((EcsItem) stack.getItem()).getEcsEntityId());
+            if (ecsEntity.isEmpty()) {
+                AscensionCraft.LOGGER.error("Item with nonexistant ecs entity: {} in item tooltip registration",
+                        ((EcsItem) stack.getItem()).getEcsEntityId());
+                return Optional.empty();
+            }
+
+            var component = ecsEntity.get().value().getComponent(TooltipComponent.class);
+
+            if (component.isEmpty()) {
+                return Optional.empty();
+            }
+
+            return toResult(
+                    context,
+                    component.get().getId(),
+                    component.get(),
+                    Component.translatable(component.get().getNameKey()),
+                    Component.translatable(component.get().getDescriptionKey()),
+                    Optional.of(component.get().getItemTooltip()),
+                    DEFAULT_UNKNOWN_TEMPLATE,
+                    UNKNOWN_THEME);
+        }
 
         if (context.registryAccess().isEmpty() || !stack.has(AscensionComponents.REGISTRY_ID_HOLDER)) {
             return Optional.empty();
@@ -70,8 +104,7 @@ public final class AscensionTransferItemTooltipProvider implements ZenithTooltip
                             physique.getDescription(null),
                             physique.itemTooltip(),
                             DEFAULT_PHYSIQUE_TEMPLATE,
-                            PHYSIQUE_THEME
-                    );
+                            PHYSIQUE_THEME);
         }
 
         if (stack.getItem() == ModItems.TECHNIQUE_MANUAL.get()) {
@@ -85,9 +118,9 @@ public final class AscensionTransferItemTooltipProvider implements ZenithTooltip
                             technique.getName(null),
                             technique.getDescription(null),
                             technique.itemTooltip(),
-                            technique instanceof AlchemyTechnique ? DEFAULT_ALCHEMY_TECHNIQUE_TEMPLATE : DEFAULT_TECHNIQUE_TEMPLATE,
-                            TECHNIQUE_THEME
-                    );
+                            technique instanceof AlchemyTechnique ? DEFAULT_ALCHEMY_TECHNIQUE_TEMPLATE
+                                    : DEFAULT_TECHNIQUE_TEMPLATE,
+                            TECHNIQUE_THEME);
         }
 
         if (stack.getItem() == ModItems.BLOODLINE_ESSENCE.get()) {
@@ -102,8 +135,7 @@ public final class AscensionTransferItemTooltipProvider implements ZenithTooltip
                             bloodline.getDescription(null),
                             bloodline.itemTooltip(),
                             DEFAULT_BLOODLINE_TEMPLATE,
-                            BLOODLINE_THEME
-                    );
+                            BLOODLINE_THEME);
         }
 
         return Optional.empty();
@@ -117,23 +149,20 @@ public final class AscensionTransferItemTooltipProvider implements ZenithTooltip
             Component description,
             Optional<AscensionItemTooltipDefinition> tooltip,
             Identifier defaultTemplate,
-            Identifier defaultTheme
-    ) {
+            Identifier defaultTheme) {
         return resolveDocument(tooltip, defaultTemplate, defaultTheme)
                 .map(document -> ZenithTooltipProviders.Result.withSubject(
                         document,
                         context,
                         registryId,
                         subjectValue,
-                        ZenithTooltipSubject.of(name, description)
-                ));
+                        ZenithTooltipSubject.of(name, description)));
     }
 
     private static Optional<ZenithTooltipDocument> resolveDocument(
             Optional<AscensionItemTooltipDefinition> tooltip,
             Identifier defaultTemplate,
-            Identifier defaultTheme
-    ) {
+            Identifier defaultTheme) {
         if (tooltip.isEmpty()) {
             return ZenithTooltipRepository.fromTemplate(defaultTemplate, defaultTheme);
         }
@@ -145,14 +174,15 @@ public final class AscensionTransferItemTooltipProvider implements ZenithTooltip
             return Optional.of(definition.themed(resolvedTheme));
         }
 
-        return ZenithTooltipRepository.fromTemplate(definition.template().orElse(defaultTemplate), definition.theme().orElse(defaultTheme), definition.themeOverrides());
+        return ZenithTooltipRepository.fromTemplate(definition.template().orElse(defaultTemplate),
+                definition.theme().orElse(defaultTheme), definition.themeOverrides());
     }
 
     private static ZenithTooltipTheme resolveTheme(
             AscensionItemTooltipDefinition definition,
-            Identifier defaultTheme
-    ) {
-        ZenithTooltipTheme baseTheme = ZenithTooltipRepository.themesView().getOrDefault(definition.theme().orElse(defaultTheme), ZenithTooltipTheme.defaultTheme());
+            Identifier defaultTheme) {
+        ZenithTooltipTheme baseTheme = ZenithTooltipRepository.themesView()
+                .getOrDefault(definition.theme().orElse(defaultTheme), ZenithTooltipTheme.defaultTheme());
 
         if (definition.themeOverrides().isEmpty()) {
             return baseTheme;
@@ -161,8 +191,8 @@ public final class AscensionTransferItemTooltipProvider implements ZenithTooltip
         return definition.themeOverrides()
                 .orElseThrow()
                 .applyTo(baseTheme)
-                .resultOrPartial(error ->
-                        AscensionCraft.LOGGER.error("Failed to apply embedded tooltip theme override: {}", error))
+                .resultOrPartial(error -> AscensionCraft.LOGGER
+                        .error("Failed to apply embedded tooltip theme override: {}", error))
                 .orElse(baseTheme);
     }
 }

@@ -11,6 +11,7 @@ public final class SystemRegistry {
     public static final Map<Identifier, ItemSystem> ITEM_SYSTEMS = new HashMap<>();
     public static final Map<Identifier, RegistrationSystem> REGISTRATION_SYSTEMS = new HashMap<>();
     public static final Map<Identifier, ModelSystem> MODEL_SYSTEMS = new HashMap<>();
+    public static final Map<Identifier, OnAddedSystem> ON_ADDED_SYSTEMS = new HashMap<>();
 
     private SystemRegistry() {
     }

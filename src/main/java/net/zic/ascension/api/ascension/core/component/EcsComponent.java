@@ -1,14 +1,16 @@
 package net.zic.ascension.api.ascension.core.component;
 
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import com.mojang.serialization.Codec;
+import net.minecraft.network.codec.StreamCodec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.zic.ascension.api.rpg_engine.source.data_source.util.SerializerHandler;
 import net.zic.ascension.api.rpg_engine.source.data_source.util.SyncHandler;
 import net.zic.ascension.api.ascension.core.component.EcsComponent;
-import net.zic.ascension.AscensionCraft;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -61,6 +63,10 @@ public interface EcsComponent<D extends EcsComponentData> {
     }
 
     MapCodec<? extends EcsComponent<?>> codec();
+
+    default StreamCodec<RegistryFriendlyByteBuf, ? extends EcsComponent<?>> streamCodec() {
+        return ByteBufCodecs.fromCodec(this.codec().codec()).cast();
+    }
 
     Identifier identifier();
 }

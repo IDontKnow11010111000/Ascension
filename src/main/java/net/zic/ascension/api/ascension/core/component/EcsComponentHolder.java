@@ -5,7 +5,6 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 import net.zic.zenithlib.network.ByteBufHelpers;
-import net.zic.ascension.api.rpg_engine.source.data_source.util.SerializerHandler;
 import net.zic.ascension.api.rpg_engine.source.data_source.util.SyncHandler;
 
 import java.util.Collection;

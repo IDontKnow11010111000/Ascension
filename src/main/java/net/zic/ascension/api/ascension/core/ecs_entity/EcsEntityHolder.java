@@ -17,7 +17,8 @@ import java.util.Set;
 public class EcsEntityHolder implements DataSourceInstance<EcsEntityDataSource> {
     private final Map<Identifier, EcsEntityInstance> ecsEntities = new HashMap<>();
 
-    // sync state, only the dirty and removed ecsEntities are sent in a partial patch
+    // sync state, only the dirty and removed ecsEntities are sent in a partial
+    // patch
     private final Set<Identifier> dirtyEcsEntities = new HashSet<>();
     private final Set<Identifier> removedEcsEntities = new HashSet<>();
 
@@ -59,8 +60,12 @@ public class EcsEntityHolder implements DataSourceInstance<EcsEntityDataSource> 
         return ecsEntities.get(ecsEntity);
     }
 
-    public Collection<Identifier> getEcsEntities() {
+    public Collection<Identifier> getEcsEntityIds() {
         return ecsEntities.keySet();
+    }
+
+    public Collection<EcsEntityInstance> getEcsEntities() {
+        return ecsEntities.values();
     }
 
     public Collection<EcsEntityInstance> getEcsEntityInstances() {

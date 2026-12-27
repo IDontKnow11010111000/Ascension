@@ -8,6 +8,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.zic.ascension.AscensionCraft;
+import net.zic.ascension.impl.core.system.TranslationSystem;
 import net.zic.ascension.datagen.mob_cultivation.MobCultivationLootDataProvider;
 import net.zic.ascension.datagen.mob_cultivation.MobCultivationProfileDataProvider;
 import net.zic.ascension.datagen.tooltips.AscClassificationDataProvider;
@@ -26,7 +27,13 @@ public class AscDataGen {
         var lookupProvider = event.getLookupProvider();
         AscDatapackProvider datapackProvider = new AscDatapackProvider(packOutput, lookupProvider);
 
+        // Add ecs translations, except for en_us, which we add seperatly in the
+        // addProvider call
+        var langs = TranslationSystem.getLanguages();
+        langs.remove("en_us");
+        langs.forEach(lang -> generator.addProvider(true, new AscEcsLangProvider(packOutput, lang)));
         generator.addProvider(true, new AscLangProvider(packOutput));
+
         generator.addProvider(true, new LootTableProvider(packOutput, Collections.emptySet(),
                 List.of(
                         new LootTableProvider.SubProviderEntry(AscBlockLootTableProvider::new,

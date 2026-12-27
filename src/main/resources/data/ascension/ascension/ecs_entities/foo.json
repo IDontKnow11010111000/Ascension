@@ -7,9 +7,59 @@
     "components": [
     {
         "type": "ascension:registration_component",
-        "registration_order": [
+        "system_order": [
             "ascension:item_system"
         ]
+    },
+    {
+        "type": "ascension:on_added/passive_stat_component",
+        "stats": [
+            {
+                "id": "ascension:ecs_entity/foo",
+                "stat": "ascension:spirit",
+                "group": "ascension:foo",
+                "op_group": 0,
+                "value": 10.0,
+                "flat": true
+            },
+            {
+                "id": "ascension:ecs_entity/foo",
+                "stat": "ascension:spirit",
+                "group": "ascension:foo",
+                "op_group": 0,
+                "value": 2.0,
+                "flat": false
+            }
+        ]
+    },
+    {
+        "type": "ascension:item/item_use_component",
+        "system_order": [
+            "ascension:item/transfer_system",
+            "ascension:item/single_use_system"
+        ]
+    },
+    {
+        "type": "ascension:translation_component",
+        "languages": {
+            "en_us": {
+                "translations": {
+                    "item.ascension.foo": "Testing Foo",
+                    "item.ascension.foo.description": "It works!!!"
+                }
+            }
+        }
+    },
+    {
+        "type": "ascension:item/tooltip_component",
+        "tooltip": {
+            "theme": "ascension:bloodline_essence",
+            "template": "ascension:default_bloodline_essence",
+            "rank": "ascension:human"
+        },
+        "id": "ascension:default_bloodline_essence",
+        "name": "item.ascension.foo",
+        "description": "item.ascension.foo.description"
     },
     {
         "type": "ascension:item/item_component",

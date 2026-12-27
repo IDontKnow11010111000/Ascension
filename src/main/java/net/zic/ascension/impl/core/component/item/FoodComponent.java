@@ -1,5 +1,8 @@
 package net.zic.ascension.impl.core.component.item;
 
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.codec.ByteBufCodecs;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -49,6 +52,13 @@ public class FoodComponent extends BaseComponent {
                 Codec.FLOAT.fieldOf("saturation_modifier").forGetter(FoodComponent::getSaturationModifier),
                 Codec.BOOL.fieldOf("always_edible").forGetter(FoodComponent::getAlwaysEdible))
                 .apply(instance, FoodComponent::new));
+    }
+
+    @Override
+    public StreamCodec<RegistryFriendlyByteBuf, FoodComponent> streamCodec() {
+        return StreamCodec.composite(ByteBufCodecs.INT, FoodComponent::getNutrition, ByteBufCodecs.FLOAT,
+                FoodComponent::getSaturationModifier, ByteBufCodecs.BOOL, FoodComponent::getAlwaysEdible,
+                FoodComponent::new).cast();
     }
 
     @Override

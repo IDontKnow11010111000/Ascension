@@ -6,10 +6,10 @@ import net.minecraft.resources.Identifier;
 import net.zic.ascension.AscensionCraft;
 import net.zic.ascension.api.ascension.core.RegisterEcsComponent;
 import net.zic.ascension.api.ascension.core.component.EcsComponent;
+import net.zic.ascension.api.rpg_engine.source.data_source.util.SyncHandler;
 
 @RegisterEcsComponent
 public class ModelComponent extends BaseComponent {
-
     public boolean isItem() {
         // TODO: not this
         return true;

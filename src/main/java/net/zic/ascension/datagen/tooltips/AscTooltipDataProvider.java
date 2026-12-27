@@ -9,10 +9,13 @@ import net.zic.zenithlib.tooltip.datagen.ZenithTooltipDataProvider;
 import static net.zic.zenithlib.tooltip.api.builder.ZenithTooltipBuilders.*;
 
 /**
- * Generates ZenithLib tooltip templates and definitions for registered Ascension items.
+ * Generates ZenithLib tooltip templates and definitions for registered
+ * Ascension items.
  *
- * <p>Registry-backed items such as physiques, techniques, and bloodlines keep
- * their item_tooltip blocks inside their own datapack JSONs.</p>
+ * <p>
+ * Registry-backed items such as physiques, techniques, and bloodlines keep
+ * their item_tooltip blocks inside their own datapack JSONs.
+ * </p>
  */
 public final class AscTooltipDataProvider extends ZenithTooltipDataProvider {
 
@@ -29,6 +32,7 @@ public final class AscTooltipDataProvider extends ZenithTooltipDataProvider {
         addDefaultHerbTooltip();
         addDefaultHerbRelatedTooltip();
         addDefaultPillTooltip();
+        addDefaultUnknownTooltip();
         addDefaultAlchemyMaterialTooltip();
     }
 
@@ -38,22 +42,19 @@ public final class AscTooltipDataProvider extends ZenithTooltipDataProvider {
                 .page(page(sourced("zenithlib:subject_name"))
                         .add(titleIcon(
                                 sourced("zenithlib:subject_name"),
-                                translated("ascension.pill.tooltip.type")
-                        ).withOnAllPages(true))
+                                translated("ascension.pill.tooltip.type")).withOnAllPages(true))
                         .add(dynamic(id("pill_badges")))
                         .add(divider())
                         .add(text(
                                 sourced("zenithlib:subject_description"),
-                                ZenithTooltipColor.TEXT
-                        ))
+                                ZenithTooltipColor.TEXT))
                         .add(text(sourced("ascension:pill_decay"), ZenithTooltipColor.ACCENT))
                         .add(text(sourced("ascension:pill_impurities"), ZenithTooltipColor.ACCENT))
                         .add(divider())
                         .add(header(translated("ascension.pill.tooltip.effect"), ZenithTooltipColor.ACCENT))
                         .add(text(
                                 sourced("ascension:pill_effect"),
-                                ZenithTooltipColor.POSITIVE
-                        )));
+                                ZenithTooltipColor.POSITIVE)));
     }
 
     private void addDefaultAlchemyMaterialTooltip() {
@@ -61,19 +62,16 @@ public final class AscTooltipDataProvider extends ZenithTooltipDataProvider {
                 .animationPreset(ZenithTooltipPresets.LIVING)
                 .page(page(sourced("zenithlib:subject_name"))
                         .add(titleIcon(
-                                sourced("zenithlib:subject_name")
-                        ).withOnAllPages(true))
+                                sourced("zenithlib:subject_name")).withOnAllPages(true))
                         .add(badge(
                                 translated("ascension.alchemy_material.tooltip.type"),
                                 ZenithTooltipColor.ACCENT,
                                 ZenithTooltipColor.BACKGROUND,
-                                ZenithTooltipColor.ACCENT
-                        ))
+                                ZenithTooltipColor.ACCENT))
                         .add(divider())
                         .add(text(
                                 translated("ascension.alchemy_material.tooltip.note"),
-                                ZenithTooltipColor.MUTED
-                        )));
+                                ZenithTooltipColor.MUTED)));
     }
 
     private void addDefaultHerbRelatedTooltip() {
@@ -81,14 +79,12 @@ public final class AscTooltipDataProvider extends ZenithTooltipDataProvider {
                 .animationPreset(ZenithTooltipPresets.LIVING)
                 .page(page(sourced("zenithlib:subject_name"))
                         .add(titleIcon(
-                                sourced("zenithlib:subject_name")
-                        ).withOnAllPages(true))
+                                sourced("zenithlib:subject_name")).withOnAllPages(true))
                         .add(dynamic(id("herb_related_type_badge")))
                         .add(divider())
                         .add(text(
                                 sourced("zenithlib:subject_description"),
-                                ZenithTooltipColor.TEXT
-                        ))
+                                ZenithTooltipColor.TEXT))
                         .add(divider())
                         .add(dynamic(id("herb_related_target_row"))));
     }
@@ -99,8 +95,7 @@ public final class AscTooltipDataProvider extends ZenithTooltipDataProvider {
                 .page(page(sourced("zenithlib:subject_name"))
                         .add(titleIcon(
                                 sourced("zenithlib:subject_name"),
-                                translated("ascension.herb.tooltip.type")
-                        ).withOnAllPages(true))
+                                translated("ascension.herb.tooltip.type")).withOnAllPages(true))
                         .add(dynamic(id("herb_quality_badge")))
                         .add(divider())
                         .add(text(sourced("zenithlib:subject_description"), ZenithTooltipColor.TEXT))
@@ -109,14 +104,12 @@ public final class AscTooltipDataProvider extends ZenithTooltipDataProvider {
                                 translated("ascension.herb.tooltip.age"),
                                 sourced("ascension:herb_age"),
                                 ZenithTooltipColor.TEXT,
-                                ZenithTooltipColor.ACCENT
-                        ))
+                                ZenithTooltipColor.ACCENT))
                         .add(row(
                                 translated("ascension.herb.tooltip.origin"),
                                 sourced("ascension:herb_origin"),
                                 ZenithTooltipColor.TEXT,
-                                ZenithTooltipColor.MUTED
-                        )))
+                                ZenithTooltipColor.MUTED)))
                 .page(page(translated("ascension.alchemy.herb.details"))
                         .add(header(translated("ascension.alchemy.herb.details"), ZenithTooltipColor.ACCENT))
                         .add(dynamic(id("herb_alchemy_details")))
@@ -139,23 +132,21 @@ public final class AscTooltipDataProvider extends ZenithTooltipDataProvider {
                 .page(page(sourced("zenithlib:subject_name"))
                         .add(titleIcon(
                                 sourced("zenithlib:subject_name"),
-                                translated("item.ascension.bloodline_essence")
-                        ).withOnAllPages(true))
+                                translated("item.ascension.bloodline_essence")).withOnAllPages(true))
                         .add(classification(false, true, ClassificationElement.Style.BADGE))
                         .add(dynamic(id("technique_metadata")))
                         .add(divider())
                         .add(dynamicBar(
                                 translated("ascension.tooltip.bloodline.purity"),
                                 id("bloodline_purity"),
-                                ZenithTooltipColor.NEGATIVE
-                        ))
+                                ZenithTooltipColor.NEGATIVE))
                         .add(text(
                                 sourced("zenithlib:subject_description"),
                                 ZenithTooltipColor.TEXT,
-                                shimmer(2400, 0.14F, 0.45F)
-                        )))
+                                shimmer(2400, 0.14F, 0.45F))))
                 .page(page(translated("ascension.tooltip.bloodline.purity_growth"))
-                        .add(header(translated("ascension.tooltip.bloodline.purity_growth"), ZenithTooltipColor.ACCENT).withEffect(shimmer()))
+                        .add(header(translated("ascension.tooltip.bloodline.purity_growth"), ZenithTooltipColor.ACCENT)
+                                .withEffect(shimmer()))
                         .add(dynamic(id("bloodline_purity_gains"))));
     }
 
@@ -165,16 +156,14 @@ public final class AscTooltipDataProvider extends ZenithTooltipDataProvider {
                 .page(page(sourced("zenithlib:subject_name"))
                         .add(titleIcon(
                                 sourced("zenithlib:subject_name"),
-                                translated("item.ascension.physique_essence")
-                        ).withOnAllPages(true))
+                                translated("item.ascension.physique_essence")).withOnAllPages(true))
                         .add(classification(false, true, ClassificationElement.Style.BADGE))
                         .add(divider())
                         .add(dynamic(id("physique_paths")))
                         .add(divider())
                         .add(text(
                                 sourced("zenithlib:subject_description"),
-                                ZenithTooltipColor.TEXT
-                        )))
+                                ZenithTooltipColor.TEXT)))
                 .page(page(translated("ascension.tooltip.physique.stats_affinities"))
                         .add(header(translated("ascension.tooltip.physique.stats"), ZenithTooltipColor.POSITIVE))
                         .add(dynamic(id("physique_stats")))
@@ -190,8 +179,8 @@ public final class AscTooltipDataProvider extends ZenithTooltipDataProvider {
                 .page(page(sourced("zenithlib:subject_name"))
                         .add(titleIcon(
                                 sourced("zenithlib:subject_name"),
-                                translated("item.ascension.technique_manual.cultivation_technique")
-                        ).withOnAllPages(true))
+                                translated("item.ascension.technique_manual.cultivation_technique"))
+                                .withOnAllPages(true))
                         .add(classification(false, true, ClassificationElement.Style.BADGE))
                         .add(divider())
                         .add(dynamic(id("technique_path_badges")))
@@ -199,8 +188,7 @@ public final class AscTooltipDataProvider extends ZenithTooltipDataProvider {
                         .add(text(
                                 sourced("zenithlib:subject_description"),
                                 ZenithTooltipColor.TEXT,
-                                typewriter(760, 80)
-                        ))
+                                typewriter(760, 80)))
                         .add(dynamic(id("technique_max_realm")))
                         .add(divider().withInset(2))
                         .add(dynamic(id("technique_refinements"))))
@@ -215,13 +203,11 @@ public final class AscTooltipDataProvider extends ZenithTooltipDataProvider {
                 .page(page(sourced("zenithlib:subject_name"))
                         .add(titleIcon(
                                 sourced("zenithlib:subject_name"),
-                                translated("item.ascension.technique_manual.alchemy_technique")
-                        ).withOnAllPages(true))
+                                translated("item.ascension.technique_manual.alchemy_technique")).withOnAllPages(true))
                         .add(divider())
                         .add(text(
                                 sourced("zenithlib:subject_description"),
-                                ZenithTooltipColor.TEXT
-                        ))
+                                ZenithTooltipColor.TEXT))
                         .add(divider())
                         .add(dynamic(id("alchemy_technique_refinement"))));
     }
@@ -233,15 +219,13 @@ public final class AscTooltipDataProvider extends ZenithTooltipDataProvider {
                 .page(page(sourced("zenithlib:subject_name"))
                         .add(titleIcon(
                                 sourced("zenithlib:subject_name"),
-                                translated("item.ascension.technique_manual.battle_style")
-                        ).withOnAllPages(true))
+                                translated("item.ascension.technique_manual.battle_style")).withOnAllPages(true))
                         .add(classification(false, true, ClassificationElement.Style.BADGE))
                         .add(divider())
                         .add(text(
                                 sourced("zenithlib:subject_description"),
                                 ZenithTooltipColor.TEXT,
-                                typewriter(760, 80)
-                        )))
+                                typewriter(760, 80))))
                 .page(page(translated("ascension.tooltip.technique.gains"))
                         .add(header(translated("ascension.tooltip.technique.gains"), ZenithTooltipColor.ACCENT))
                         .add(dynamic(id("technique_progression_gains"))));
@@ -263,13 +247,11 @@ public final class AscTooltipDataProvider extends ZenithTooltipDataProvider {
         addJadeBottleTooltip();
     }
 
-
     private void addJadeBottleTooltip() {
         template(id("jade_bottle"))
                 .page(page(translated("ascension.tooltip.jade_bottle.page"))
                         .add(titleIcon(
-                                translated("ascension.tooltip.jade_bottle")
-                        ))
+                                translated("ascension.tooltip.jade_bottle")))
                         .add(classificationRankBadge())
                         .add(divider())
                         .add(header(translated("ascension.tooltip.jade_bottle.contained"), ZenithTooltipColor.ACCENT))
@@ -277,22 +259,19 @@ public final class AscTooltipDataProvider extends ZenithTooltipDataProvider {
                                 translated("ascension.tooltip.jade_bottle.contained_pill"),
                                 sourced("ascension:jade_bottle_contents"),
                                 ZenithTooltipColor.TEXT,
-                                ZenithTooltipColor.ACCENT
-                        ))
+                                ZenithTooltipColor.ACCENT))
                         .add(row(
                                 translated("ascension.tooltip.jade_bottle.expiration"),
                                 sourced("ascension:jade_bottle_expiration"),
                                 ZenithTooltipColor.TEXT,
-                                ZenithTooltipColor.WARNING
-                        )));
+                                ZenithTooltipColor.WARNING)));
     }
 
     private void addHumanTabletTooltip() {
         template(id("tablet_of_destruction_human"))
                 .page(page(literal("Tablet of Destruction: Ordinary"))
                         .add(titleIcon(
-                                literal("Tablet of Destruction")
-                        ))
+                                literal("Tablet of Destruction")))
                         .add(classificationRankBadge())
                         .add(divider())
                         .add(header(literal("Excavation"), ZenithTooltipColor.ACCENT))
@@ -300,20 +279,17 @@ public final class AscTooltipDataProvider extends ZenithTooltipDataProvider {
                                 literal("Tunnel Profile"),
                                 literal("2 × 3 × 15"),
                                 ZenithTooltipColor.TEXT,
-                                ZenithTooltipColor.ACCENT
-                        ))
+                                ZenithTooltipColor.ACCENT))
                         .add(row(
                                 literal("Cooldown"),
                                 literal("20 seconds"),
                                 ZenithTooltipColor.TEXT,
-                                ZenithTooltipColor.WARNING
-                        ))
+                                ZenithTooltipColor.WARNING))
                         .add(divider())
                         .add(text(
                                 literal("Aim upward or downward to excavate vertically."),
                                 ZenithTooltipColor.MUTED,
-                                typewriter(700, 80)
-                        )));
+                                typewriter(700, 80))));
     }
 
     private void addEarthTabletTooltip() {
@@ -321,8 +297,7 @@ public final class AscTooltipDataProvider extends ZenithTooltipDataProvider {
                 .animationPreset(ZenithTooltipPresets.KINETIC)
                 .page(page(literal("Tablet of Destruction: Profound"))
                         .add(titleIcon(
-                                literal("Tablet of Destruction")
-                        ))
+                                literal("Tablet of Destruction")))
                         .add(classificationRankBadge())
                         .add(divider())
                         .add(header(literal("Excavation"), ZenithTooltipColor.POSITIVE))
@@ -330,20 +305,17 @@ public final class AscTooltipDataProvider extends ZenithTooltipDataProvider {
                                 literal("Tunnel Profile"),
                                 literal("3 × 5 × 18"),
                                 ZenithTooltipColor.TEXT,
-                                ZenithTooltipColor.ACCENT
-                        ))
+                                ZenithTooltipColor.ACCENT))
                         .add(row(
                                 literal("Cooldown"),
                                 literal("10 seconds"),
                                 ZenithTooltipColor.TEXT,
-                                ZenithTooltipColor.WARNING
-                        ))
+                                ZenithTooltipColor.WARNING))
                         .add(divider())
                         .add(header(literal("Controls"), ZenithTooltipColor.ACCENT))
                         .add(text(
                                 translated("ascension.tablet.cycle_mode_info"),
-                                ZenithTooltipColor.MUTED
-                        )));
+                                ZenithTooltipColor.MUTED)));
     }
 
     private void addHeavenTabletTooltip() {
@@ -352,8 +324,7 @@ public final class AscTooltipDataProvider extends ZenithTooltipDataProvider {
                 .animationPreset(ZenithTooltipPresets.NEBULA)
                 .page(page(literal("Tablet of Destruction: Heaven"))
                         .add(titleIcon(
-                                literal("Tablet of Destruction")
-                        ))
+                                literal("Tablet of Destruction")))
                         .add(classificationRankBadge())
                         .add(divider())
                         .add(header(literal("Excavation"), ZenithTooltipColor.ACCENT))
@@ -361,36 +332,30 @@ public final class AscTooltipDataProvider extends ZenithTooltipDataProvider {
                                 literal("Tunnel Profile"),
                                 literal("4 × 7 × 22"),
                                 ZenithTooltipColor.TEXT,
-                                ZenithTooltipColor.ACCENT
-                        ))
+                                ZenithTooltipColor.ACCENT))
                         .add(row(
                                 literal("Cooldown"),
                                 literal("5 seconds"),
                                 ZenithTooltipColor.TEXT,
-                                ZenithTooltipColor.POSITIVE
-                        )))
+                                ZenithTooltipColor.POSITIVE)))
                 .page(page(literal("Heavenly Functions"))
                         .add(header(literal("Linked Storage"), ZenithTooltipColor.ACCENT))
                         .add(text(
                                 translated("item.ascension.tablet_of_destruction_heaven.link_info"),
                                 ZenithTooltipColor.TEXT,
-                                shimmer(2200, 0.15F, 0.45F)
-                        ))
+                                shimmer(2200, 0.15F, 0.45F)))
                         .add(spacer(3))
                         .add(text(
                                 literal("When collection is enabled, excavated materials may be routed to a linked container."),
-                                ZenithTooltipColor.MUTED
-                        ))
+                                ZenithTooltipColor.MUTED))
                         .add(divider())
                         .add(header(literal("Controls"), ZenithTooltipColor.ACCENT))
                         .add(text(
                                 translated("ascension.tablet.cycle_mode_info"),
-                                ZenithTooltipColor.MUTED
-                        ))
+                                ZenithTooltipColor.MUTED))
                         .add(text(
                                 literal("Aim upward or downward to excavate vertically."),
-                                ZenithTooltipColor.MUTED
-                        )));
+                                ZenithTooltipColor.MUTED)));
     }
 
     private void addAscendantTabletTooltip() {
@@ -399,8 +364,7 @@ public final class AscTooltipDataProvider extends ZenithTooltipDataProvider {
                 .animationPreset(ZenithTooltipPresets.CORRUPTED)
                 .page(page(literal("Tablet of Destruction: Saint"))
                         .add(titleIcon(
-                                literal("Tablet of Destruction")
-                        ))
+                                literal("Tablet of Destruction")))
                         .add(classificationRankBadge())
                         .add(divider())
                         .add(header(literal("Excavation"), ZenithTooltipColor.ACCENT))
@@ -408,63 +372,60 @@ public final class AscTooltipDataProvider extends ZenithTooltipDataProvider {
                                 literal("Cooldown"),
                                 literal("3 seconds"),
                                 ZenithTooltipColor.TEXT,
-                                ZenithTooltipColor.POSITIVE
-                        ))
+                                ZenithTooltipColor.POSITIVE))
                         .add(row(
                                 literal("Shapeless / Dome Max"),
                                 literal("128 blocks"),
                                 ZenithTooltipColor.TEXT,
-                                ZenithTooltipColor.ACCENT
-                        ))
+                                ZenithTooltipColor.ACCENT))
                         .add(row(
                                 literal("Tunnel / Escape Max"),
                                 literal("256 blocks"),
                                 ZenithTooltipColor.TEXT,
-                                ZenithTooltipColor.ACCENT
-                        )))
+                                ZenithTooltipColor.ACCENT)))
                 .page(page(literal("Mining Shapes"))
                         .add(header(literal("Shapes"), ZenithTooltipColor.ACCENT))
                         .add(row(
                                 translated("ascension.tablet.ascendant.shape.shapeless"),
                                 literal("Sphere shell around target"),
                                 ZenithTooltipColor.TEXT,
-                                ZenithTooltipColor.MUTED
-                        ))
+                                ZenithTooltipColor.MUTED))
                         .add(row(
                                 translated("ascension.tablet.ascendant.shape.tunnel"),
                                 literal("3×4 descending staircase"),
                                 ZenithTooltipColor.TEXT,
-                                ZenithTooltipColor.MUTED
-                        ))
+                                ZenithTooltipColor.MUTED))
                         .add(row(
                                 translated("ascension.tablet.ascendant.shape.escape"),
                                 literal("3×4 ascending staircase"),
                                 ZenithTooltipColor.TEXT,
-                                ZenithTooltipColor.MUTED
-                        ))
+                                ZenithTooltipColor.MUTED))
                         .add(row(
                                 translated("ascension.tablet.ascendant.shape.dome"),
                                 literal("Hemisphere around target"),
                                 ZenithTooltipColor.TEXT,
-                                ZenithTooltipColor.MUTED
-                        )))
+                                ZenithTooltipColor.MUTED)))
                 .page(page(literal("Controls"))
                         .add(divider())
                         .add(header(literal("Controls"), ZenithTooltipColor.ACCENT))
                         .add(text(
                                 translated("ascension.tablet.cycle_mode_info"),
-                                ZenithTooltipColor.MUTED
-                        ))
+                                ZenithTooltipColor.MUTED))
                         .add(text(
                                 translated("ascension.tablet.ascendant.shape_info"),
                                 ZenithTooltipColor.MUTED,
-                                shimmer(2200, 0.15F, 0.45F)
-                        ))
+                                shimmer(2200, 0.15F, 0.45F)))
                         .add(spacer(3))
                         .add(text(
                                 literal("Tunnels and Escape tunnels place torches every 5 steps along the staircase wall."),
-                                ZenithTooltipColor.MUTED
-                        )));
+                                ZenithTooltipColor.MUTED)));
+    }
+
+    private void addDefaultUnknownTooltip() {
+        template(id("unknown_template"))
+                .page(page(sourced("zenithlib:subject_name"))
+                        .add(titleIcon(
+                                sourced("zenithlib:subject_name")).withOnAllPages(true)));
     }
 
     private void addArtifactsRules() {
