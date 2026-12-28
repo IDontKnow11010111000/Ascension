@@ -4,6 +4,7 @@ import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 import net.zic.ascension.api.ascension.core.EcsRegistries;
 import net.zic.ascension.impl.core.component.*;
+import net.zic.ascension.AscensionCraft;
 
 import java.util.Map;
 import java.util.Optional;
@@ -16,15 +17,25 @@ import java.util.ArrayList;
  */
 public final class TranslationSystem {
     public void registerTranslations(LanguageProvider provider, String lang) {
+        Map<String, String> seenKeys = new java.util.HashMap<>();
+
         EcsRegistries.ECS_ENTITY_REGISTRY.listElements().forEach(source -> {
             Optional<TranslationComponent> component = source.value().getComponent(TranslationComponent.class);
 
             if (component.isPresent()) {
                 Map<String, Component> translations = component.get().getTranslations().get(lang);
 
-                if (!(translations == null)) {
-                    translations.entrySet().forEach(translation -> {
-                        provider.add(translation.getKey(), translation.getValue());
+                if (translations != null) {
+                    String entityId = source.key().identifier().toString();
+                    translations.forEach((key, value) -> {
+                        String previousEntity = seenKeys.putIfAbsent(key, entityId);
+                        if (previousEntity != null) {
+                            AscensionCraft.LOGGER.error(
+                                    "Duplicate translation key '" + key + "' for lang '" + lang +
+                                            "' found in both [" + previousEntity + "] and [" + entityId + "]");
+                        } else {
+                            provider.add(key, value);
+                        }
                     });
                 }
             }

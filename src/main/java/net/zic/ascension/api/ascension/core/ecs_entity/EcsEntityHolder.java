@@ -8,6 +8,7 @@ import net.zic.ascension.api.rpg_engine.source.data_source.DataSourceInstance;
 import net.zic.zenithlib.network.ByteBufHelpers;
 import org.jspecify.annotations.Nullable;
 
+import java.util.function.Consumer;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -67,8 +68,8 @@ public class EcsEntityHolder implements DataSourceInstance<EcsEntityDataSource> 
         previous.forEach(instance -> {
             Integer index = invarientIndices.get(getEcsEntity(instance));
 
-            reverseInvarientIndices.put(index, replacement);
             removeEcsEntityFinal(instance);
+            reverseInvarientIndices.put(index, replacement);
         });
 
         loadedOrder.add(replacement);
@@ -105,7 +106,8 @@ public class EcsEntityHolder implements DataSourceInstance<EcsEntityDataSource> 
         }
 
         loadedOrder.remove(getEcsEntity(ecsEntity));
-        invarientIndices.remove(getEcsEntity(ecsEntity));
+        var index = invarientIndices.remove(getEcsEntity(ecsEntity));
+        reverseInvarientIndices.remove(index);
         dirtyEcsEntities.remove(ecsEntity);
         removedEcsEntities.add(ecsEntity);
         ecsEntities.remove(ecsEntity);
@@ -150,40 +152,33 @@ public class EcsEntityHolder implements DataSourceInstance<EcsEntityDataSource> 
     // ──Raw Manipulation────────────────────────────────────────────────────────
 
     /**
-     * Might not be what you want!
-     *
-     * If you want to update and replace it, you're using the right method!
-     *
-     * If you want to remove an EcsEntity *and* call it's cleanup code, use
-     * {@code AscensionOriginSourceHelper}.
-     *
-     * If you *really* want to remove an EcsEntity *without* calling it's cleanup
-     * code, and *you know nothing else holds it's invarient index*, you *may* call
-     * {@link removeEcsEntityFinal}.
-     *
-     * But, *it is recommended that you modify EcsEntityInstances in place*, so that
-     * *if an EcsEntity added them, it will know how to remove them*
+     * Mutates an ecsEntity in place
      */
-    public @Nullable EcsEntityInstance rawRemoveEcsEntity(Identifier ecsEntity) {
-        loadedOrder.remove(getEcsEntity(ecsEntity));
-        return ecsEntities.remove(ecsEntity);
-    }
+    public boolean mutateEcsEntity(Identifier ecsEntity, Consumer<EcsEntityInstance> mutator) {
+        EcsEntityInstance instance = ecsEntities.get(ecsEntity);
+        if (instance == null) {
+            return false;
+        }
 
-    public void rawAddEcsEntity(EcsEntityInstance instance) {
-        loadedOrder.add(instance);
-        ecsEntities.put(instance.getEcsEntityId(), instance);
-    }
+        mutator.accept(instance);
 
-    public void addEcsEntity(EcsEntityInstance instance, Integer index) {
-        ecsEntities.put(instance.getEcsEntityId(), instance);
-        invarientIndices.put(instance, index);
-        reverseInvarientIndices.put(index, instance);
+        Identifier newId = instance.getEcsEntityId();
+        if (!ecsEntity.equals(newId)) {
+            ecsEntities.remove(ecsEntity);
+            dirtyEcsEntities.remove(ecsEntity);
+            removedEcsEntities.add(ecsEntity);
+            ecsEntities.put(newId, instance);
+        }
+
+        removedEcsEntities.remove(newId);
+        dirtyEcsEntities.add(newId);
+        return true;
     }
 
     // ──Sync────────────────────────────────────────────────────────
 
     void encodeFull(ByteBuf buf, RegistryAccess access) {
-        buf.writeInt(ecsEntities.size());
+        buf.writeInt(loadedOrder.size());
         for (EcsEntityInstance instance : loadedOrder) {
             instance.encodeFull(buf, access);
         }
@@ -201,24 +196,38 @@ public class EcsEntityHolder implements DataSourceInstance<EcsEntityDataSource> 
 
     void decodeFull(ByteBuf buf, RegistryAccess access) {
         ecsEntities.clear();
-        decodeInstances(buf, access);
+        loadedOrder.clear();
+
+        decodeInstances(buf, access, true);
         clearSyncState();
     }
 
     void decodePartial(ByteBuf buf, RegistryAccess access) {
-        decodeInstances(buf, access);
-        ByteBufHelpers.decodeArray(buf, ByteBufHelpers::decodeIdentifier).forEach(ecsEntities::remove);
+        decodeInstances(buf, access, false);
+        ByteBufHelpers.decodeArray(buf, ByteBufHelpers::decodeIdentifier).forEach(id -> {
+            EcsEntityInstance removed = ecsEntities.remove(id);
+            if (removed != null) {
+                loadedOrder.remove(removed);
+            }
+        });
+
         clearSyncState();
     }
 
-    private void decodeInstances(ByteBuf buf, RegistryAccess access) {
+    private void decodeInstances(ByteBuf buf, RegistryAccess access, boolean fullPatch) {
         int size = buf.readInt();
         for (int i = 0; i < size; i++) {
-            EcsEntityInstance instance = EcsEntityInstance.decodePartial(buf, access);
-            if (instance != null) {
-                loadedOrder.add(instance);
-                ecsEntities.put(instance.getEcsEntityId(), instance);
-                addInvarientIndex(instance);
+            if (fullPatch) {
+                EcsEntityInstance instance = EcsEntityInstance.decodeFull(buf, access);
+                if (instance != null) {
+                    loadedOrder.add(instance);
+                    ecsEntities.put(instance.getEcsEntityId(), instance);
+                }
+            } else {
+                EcsEntityInstance.decodePartialInto(buf, access, ecsEntities, created -> {
+                    loadedOrder.add(created);
+                    ecsEntities.put(created.getEcsEntityId(), created);
+                });
             }
         }
     }

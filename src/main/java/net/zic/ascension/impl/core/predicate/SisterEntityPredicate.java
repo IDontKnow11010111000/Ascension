@@ -4,9 +4,9 @@ import net.minecraft.resources.Identifier;
 import net.zic.ascension.api.ascension.core.predicate.EcsPredicate;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntityInstance;
-import net.zic.ascension.api.ascension.core.RegisterEcsComponent;
+import net.zic.ascension.api.ascension.core.RegisterEcsPredicate;
 import net.zic.ascension.api.ascension.core.source.AscensionOriginSourceHelper;
-import net.zic.ascension.api.ascension.core.event.EcsEvent;
+import net.neoforged.bus.api.Event;
 import net.zic.ascension.impl.core.event.AddedEvent;
 import net.zic.ascension.AscensionCraft;
 import com.mojang.serialization.MapCodec;
@@ -15,6 +15,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Collection;
 import java.util.Set;
 
+@RegisterEcsPredicate
 public class SisterEntityPredicate implements EcsPredicate {
     private final Identifier toCheck;
 
@@ -30,7 +31,7 @@ public class SisterEntityPredicate implements EcsPredicate {
         return toCheck;
     }
 
-    public MapCodec<SisterEntityPredicate> getCodec() {
+    public static MapCodec<SisterEntityPredicate> getCodec() {
         return RecordCodecBuilder
                 .<SisterEntityPredicate>mapCodec(instance -> instance
                         .group(Identifier.CODEC.fieldOf("sister").forGetter(SisterEntityPredicate::getSister))
@@ -49,7 +50,7 @@ public class SisterEntityPredicate implements EcsPredicate {
         return AscensionOriginSourceHelper.hasEcsEntity(source, toCheck);
     }
 
-    public Collection<Class<? extends EcsEvent>> recheckOn() {
+    public Collection<Class<? extends Event>> recheckOn() {
         return Set.of(AddedEvent.class);
     }
 }

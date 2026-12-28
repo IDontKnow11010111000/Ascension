@@ -5,6 +5,7 @@ import net.zic.ascension.api.ascension.core.SystemRegistry;
 import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntity;
 import net.zic.ascension.impl.core.component.RegistrationComponent;
 import net.zic.ascension.AscensionCraft;
+import net.zic.ascension.impl.core.component.item.ItemComponent;
 
 import java.util.Optional;
 
@@ -24,6 +25,11 @@ public class BaseRegistrationSystem {
             return;
         }
         Optional<RegistrationComponent> component = source.getComponent(RegistrationComponent.class);
+        AscensionCraft.LOGGER.error("POTATO onRegister: name={}, regComp={}, itemComp={}, systems={}",
+                name,
+                source.getComponent(RegistrationComponent.class),
+                source.getComponent(ItemComponent.class),
+                SystemRegistry.REGISTRATION_SYSTEMS.keySet());
 
         if (component.isPresent()) {
             component.get().getRegistrationOrder().forEach(id -> {

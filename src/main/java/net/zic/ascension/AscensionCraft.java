@@ -177,17 +177,16 @@ public class AscensionCraft {
     }
 
     public AscensionCraft(IEventBus modEventBus, ModContainer modContainer) {
-
         // Register the commonSetup method for modloading
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::onLoadComplete);
 
+        // Register and parse EcsEntities early enough to add items/blocks
+        EcsRegistries.init(modEventBus);
+
         register(modEventBus);
         // Register the item to a creative tab
         modEventBus.addListener(this::addCreative);
-
-        // Register and parse EcsEntities early enough to add items/blocks
-        EcsRegistries.init(modEventBus);
 
         // Register our mod's ModConfigSpec so that FML can create and load the config
         // file for us

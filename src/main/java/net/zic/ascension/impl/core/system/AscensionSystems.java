@@ -23,11 +23,9 @@ public final class AscensionSystems {
                 "item/food_system");
         public static Identifier SINGLE_USE_SYSTEM = Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID,
                 "item/single_use_system");
-        public static Identifier TRANFER_SYSTEM = Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID,
-                "item/transfer_system");
-
         public static Identifier TRANSFER_SYSTEM = Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID,
                 "item/transfer_system");
+
         public static BaseItemSystem BASE_ITEM_SYSTEM = new BaseItemSystem();
 
         public ItemSystems() {

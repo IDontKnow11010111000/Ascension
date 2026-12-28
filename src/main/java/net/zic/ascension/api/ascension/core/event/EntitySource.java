@@ -16,6 +16,6 @@ public class EntitySource implements EventSource {
     }
 
     public EcsEntityInstance getEcsEntityInstance(Identifier id) {
-        AscensionOriginSourceHelper.getEcsEntity(source, id);
+        return AscensionOriginSourceHelper.getEcsEntity(source, id);
     }
 }

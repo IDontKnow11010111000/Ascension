@@ -9,7 +9,7 @@ import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntityInstance;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
-import net.zic.ascension.api.ascension.core.event.EcsEvent;
+import net.neoforged.bus.api.Event;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -57,7 +57,7 @@ public interface EcsPredicate {
 
     Boolean check(OriginSource source, EcsEntityInstance self);
 
-    default Collection<Class<? extends EcsEvent>> recheckOn() {
+    default Collection<Class<? extends Event>> recheckOn() {
         return Set.of();
     }
 }

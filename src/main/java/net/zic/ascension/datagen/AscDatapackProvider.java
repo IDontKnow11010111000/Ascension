@@ -40,7 +40,6 @@ public class AscDatapackProvider extends DatapackBuiltinEntriesProvider {
             .add(Registries.VILLAGER_TRADE, AscVillagerTrades::bootStrap)
             .add(Registries.ENCHANTMENT, AscEnchantments::bootstrap)
             .add(NeoForgeRegistries.Keys.BIOME_MODIFIERS, AscBiomeModifier::bootstrap);
-    // .add(EcsRegistries.ECS_ENTITY_REGISTRY.key(), AscEcsEntities::bootstrap);
 
     public AscDatapackProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
         super(output, registries, BUILDER, Set.of(AscensionCraft.MOD_ID));

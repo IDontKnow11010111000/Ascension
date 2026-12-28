@@ -7,6 +7,7 @@ import org.objectweb.asm.Type;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntity;
+import net.zic.ascension.api.ascension.core.ecs_entity.RawEcsEntity;
 import net.zic.ascension.api.ascension.core.component.EcsComponent;
 import net.zic.ascension.api.ascension.core.predicate.EcsPredicate;
 import net.minecraft.core.Registry;
@@ -71,7 +72,8 @@ public class EcsRegistries {
             .sync(true)
             .create();
 
-    public static final Map<Identifier, EcsEntity> PARSED_ENTITIES = new LinkedHashMap<>();
+    public static final Map<Identifier, RawEcsEntity> PARSED_ENTITIES = new LinkedHashMap<>();
+    public static final Map<Identifier, EcsEntity> FINALIZED_ENTITIES = new LinkedHashMap<>();
 
     public static void init(IEventBus modEventBus) {
         AscensionCraft.LOGGER.info("Registering EcsEntities from datapacks");
@@ -81,11 +83,17 @@ public class EcsRegistries {
         loadEcsEntities();
 
         // Resolve inherited entity features
-        PARSED_ENTITIES.values().forEach(c -> {
-            c.finalize(PARSED_ENTITIES);
+        PARSED_ENTITIES.entrySet().forEach(c -> {
+            AscensionCraft.LOGGER.debug("Finalizing ecs entity: " + c.getKey());
+            var finalized = c.getValue().finalize(c.getKey(), PARSED_ENTITIES);
+
+            // We've already logged the errors, so it's fine
+            if (finalized.isPresent()) {
+                FINALIZED_ENTITIES.put(c.getKey(), finalized.get());
+            }
         });
         // run onRegister early enough to use deffered things
-        PARSED_ENTITIES.forEach(BaseRegistrationSystem::onRegister);
+        FINALIZED_ENTITIES.forEach(BaseRegistrationSystem::onRegister);
 
         modEventBus.addListener((NewRegistryEvent event) -> {
             event.register(ECS_ENTITY_REGISTRY);
@@ -97,7 +105,7 @@ public class EcsRegistries {
 
         modEventBus.addListener((RegisterEvent event) -> {
             event.register(ECS_ENTITY_REGISTRY_KEY, helper -> {
-                PARSED_ENTITIES.forEach(helper::register);
+                FINALIZED_ENTITIES.forEach(helper::register);
             });
         });
 
@@ -180,11 +188,11 @@ public class EcsRegistries {
 
                         JsonElement json = JsonParser.parseReader(reader);
 
-                        Optional<EcsEntity> decoded = EcsEntity.CODEC.parse(JsonOps.INSTANCE,
+                        Optional<RawEcsEntity> decoded = RawEcsEntity.getCodec().codec().parse(JsonOps.INSTANCE,
                                 json)
                                 .getOrThrow(
                                         err -> new IllegalStateException("Failed to parse " + fileLoc + ": " + err))
-                                .as(EcsEntity.class);
+                                .as(RawEcsEntity.class);
 
                         if (decoded.isPresent()) {
                             String cleanPath = fileLoc.getPath()
@@ -217,12 +225,17 @@ public class EcsRegistries {
             for (ModFileScanData.AnnotationData annotation : scanData.getAnnotations()) {
                 if (entityAnnotationType.equals(annotation.annotationType())) {
                     try {
-                        Class.forName(
+                        var ecsEntityClass = Class.forName(
                                 annotation.memberName(),
                                 true,
                                 EcsRegistries.class.getClassLoader());
+                        try {
+                            ecsEntityClass.getMethod("bootstrap").invoke(null);
+                        } catch (Exception e) {
+                            AscensionCraft.LOGGER
+                                    .error("Failed to register ECS entity type:" + annotation.memberName(), e);
+                        }
 
-                        new EcsEntity(Optional.empty(), new ArrayList<>()).bootstrap();
                     } catch (ClassNotFoundException e) {
                         throw new RuntimeException("Failed to load ECS entity type: " + annotation.memberName(), e);
                     }
@@ -250,7 +263,7 @@ public class EcsRegistries {
                     }
                 }
 
-                if (componentAnnotationType.equals(annotation.annotationType())) {
+                if (predicateAnnotationType.equals(annotation.annotationType())) {
                     try {
                         Class<?> predicateClass = Class.forName(
                                 annotation.memberName(),
@@ -262,10 +275,10 @@ public class EcsRegistries {
                                     (MapCodec<? extends EcsPredicate>) predicateClass.getMethod("getCodec")
                                             .invoke(null));
 
-                            AscensionCraft.LOGGER.debug("Loaded Ecs component type: " + annotation.memberName());
+                            AscensionCraft.LOGGER.debug("Loaded Ecs predicate type: " + annotation.memberName());
                         } catch (Exception e) {
                             AscensionCraft.LOGGER
-                                    .error("Failed to register ECS component type:" + annotation.memberName(), e);
+                                    .error("Failed to register ECS predicate type:" + annotation.memberName(), e);
                         }
                     } catch (ClassNotFoundException e) {
                         throw new RuntimeException("Failed to load ECS component type: " + annotation.memberName(), e);

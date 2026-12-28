@@ -7,10 +7,16 @@ import net.minecraft.network.codec.StreamCodec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.network.codec.ByteBufCodecs;
+import com.mojang.serialization.DynamicOps;
 import net.minecraft.resources.Identifier;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.network.codec.ByteBufCodecs;
+import com.mojang.serialization.DynamicOps;
 import net.zic.ascension.api.rpg_engine.source.data_source.util.SerializerHandler;
 import net.zic.ascension.api.rpg_engine.source.data_source.util.SyncHandler;
 import net.zic.ascension.api.ascension.core.component.EcsComponent;
+import com.mojang.serialization.MapLike;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -60,6 +66,23 @@ public interface EcsComponent<D extends EcsComponentData> {
         TYPES.put(id, codec);
         REVERSE_TYPES.put(codec, id);
         return codec;
+    }
+
+    public static <T extends EcsComponent<?>, D> DataResult<T> applyPatch(
+            MapCodec<T> codec,
+            DynamicOps<D> ops,
+            T baseInstance,
+            D patchInput) {
+        return codec.encode(baseInstance, ops, ops.mapBuilder())
+                .build(ops.emptyMap())
+                .flatMap(encodedBase -> ops.getMap(encodedBase))
+                .flatMap(baseMap -> ops.getMap(patchInput).flatMap(patchMap -> {
+                    Map<D, D> merged = new HashMap<>();
+                    baseMap.entries().forEach(pair -> merged.put(pair.getFirst(), pair.getSecond()));
+                    patchMap.entries().forEach(pair -> merged.put(pair.getFirst(), pair.getSecond()));
+
+                    return codec.decode(ops, MapLike.forMap(merged, ops));
+                }));
     }
 
     MapCodec<? extends EcsComponent<?>> codec();

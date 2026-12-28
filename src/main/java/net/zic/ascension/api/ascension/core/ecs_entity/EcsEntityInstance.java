@@ -17,6 +17,9 @@ import net.zic.zenithlib.network.ByteBufHelpers;
 import org.jspecify.annotations.Nullable;
 import net.zic.ascension.AscensionCraft;
 
+import java.util.Map;
+import java.util.function.Consumer;
+
 /**
  * A ecsEntity held by an origin source.
  * Wraps a EcsEntity and its data, and defers calls to the ecsEntity so it
@@ -154,21 +157,28 @@ public final class EcsEntityInstance {
 
     // decodes an instance, returns null if the ecsEntity does not exist on this
     // side
-    public static @Nullable EcsEntityInstance decodePartial(ByteBuf buf, RegistryAccess access) {
+    public static void decodePartialInto(
+            ByteBuf buf,
+            RegistryAccess access,
+            Map<Identifier, EcsEntityInstance> existingMap,
+            Consumer<EcsEntityInstance> onNewInstance) {
         Identifier ecsEntityId = ByteBufHelpers.decodeIdentifier(buf);
         int length = buf.readInt();
         ByteBuf dataBuf = buf.readSlice(length);
-        var ecsEntityRef = EcsRegistries.ECS_ENTITY_REGISTRY.get(ecsEntityId);
-        if (ecsEntityRef.isEmpty()) {
-            return null;
+
+        EcsEntityInstance existing = existingMap.get(ecsEntityId);
+        if (existing != null) {
+            existing.componentHolder.decodePartial(dataBuf, access);
+            return;
         }
-        var ecsEntity = ecsEntityRef.get().value();
 
-        if (ecsEntity == null)
-            return null;
+        var ecsEntityRef = EcsRegistries.ECS_ENTITY_REGISTRY.get(ecsEntityId);
+        if (ecsEntityRef.isEmpty() || ecsEntityRef.get().value() == null) {
+            return;
+        }
 
-        EcsEntityInstance ecsEntityInstance = EcsEntityInstance.create(ecsEntityId, ecsEntity, access);
-        ecsEntityInstance.componentHolder.decodePartial(dataBuf, access);
-        return ecsEntityInstance;
+        EcsEntityInstance created = EcsEntityInstance.create(ecsEntityId, ecsEntityRef.get().value(), access);
+        created.componentHolder.decodePartial(dataBuf, access);
+        onNewInstance.accept(created);
     }
 }

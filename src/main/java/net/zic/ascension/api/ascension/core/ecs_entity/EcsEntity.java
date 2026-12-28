@@ -1,20 +1,13 @@
 package net.zic.ascension.api.ascension.core.ecs_entity;
 
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.api.ascension.core.component.EcsComponent;
-import net.zic.ascension.AscensionCraft;
 import net.zic.ascension.api.ascension.core.component.EcsComponentData;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.zic.ascension.api.ascension.core.RegisterEcsEntity;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.Map;
-import java.util.ArrayList;
 
 /**
  * A ecsEntity as defined in the ecsEntity registry.
@@ -25,8 +18,7 @@ import java.util.ArrayList;
  * 
  * @param the data this ecsEntity creates and runs on
  */
-@RegisterEcsEntity
-public class EcsEntity implements EcsEntityType {
+public class EcsEntity {
     private final Optional<List<Identifier>> extendsEntities;
     private List<EcsComponent<?>> components;
 
@@ -35,61 +27,12 @@ public class EcsEntity implements EcsEntityType {
         this.components = components;
     }
 
-    public void bootstrap() {
-        EcsEntityType.registerType(Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "ecs_entity"),
-                this.codec());
-    }
-
-    @Override
-    public MapCodec<EcsEntity> codec() {
-        return RecordCodecBuilder.<EcsEntity>mapCodec(instance -> instance.group(
-                Codec.list(Identifier.CODEC).optionalFieldOf("extends").forGetter(EcsEntity::getExtends),
-                Codec.list(EcsComponent.CODEC).fieldOf("components")
-                        .forGetter(EcsEntity::getComponents))
-                .apply(instance, EcsEntity::new));
-    }
-
     public Optional<List<Identifier>> getExtends() {
         return extendsEntities;
     }
 
     public List<EcsComponent<?>> getComponents() {
         return components;
-    }
-
-    public void finalize(Map<Identifier, EcsEntity> lookup) {
-        if (extendsEntities.isEmpty()) {
-            return;
-        } else {
-            List<EcsComponent<?>> componentList = new ArrayList<>();
-            components.forEach(c -> componentList.add(c));
-
-            extendsEntities.get().reversed().stream().forEach(e -> {
-                if (!lookup.containsKey(e)) {
-                    AscensionCraft.LOGGER.error("Reference to nonexistant base entity: " + e);
-                } else {
-                    // TODO: add a boolean so we don't infinitly recurse in bad cases
-                    lookup.get(e).finalize(lookup);
-
-                    boolean contained = false;
-                    List<EcsComponent<?>> newComponents = lookup.get(e).getComponents();
-                    for (EcsComponent<?> newComponent : newComponents) {
-                        for (EcsComponent<?> rawComponent : getComponents()) {
-                            if (newComponent.getClass().isInstance(rawComponent)) {
-                                contained = true;
-                            }
-                        }
-                        if (!contained) {
-                            componentList.add(newComponent);
-                        }
-                        contained = false;
-                    }
-                }
-            });
-
-            this.components = componentList;
-        }
-
     }
 
     @SuppressWarnings("unchecked")
