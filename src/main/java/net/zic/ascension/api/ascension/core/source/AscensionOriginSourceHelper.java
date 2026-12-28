@@ -206,12 +206,20 @@ public class AscensionOriginSourceHelper {
         NeoForge.EVENT_BUS.post(new EcsEntityEvent.Added.Post(source, instance));
     }
 
-    public static boolean removeEcsEntity(OriginSource source, Identifier technique) {
+    /**
+     * ONLY USE IF YOU'RE OKAY BREAKING INVARIENT INDICIES
+     *
+     * So... this breaks those, they're how other EcsEntities keep track of this one
+     * if it evolves. So, basicly, this is okay using on 1) EcsEntities added by an
+     * item and *only* an item, and whenever else you know this EcsEntity wasn't
+     * added by another EcsEntity.
+     */
+    public static boolean removeEcsEntityFinal(OriginSource source, Identifier technique) {
         EcsEntityInstance instance = technique == null ? null : getEcsEntity(source, technique);
         if (instance == null || !broadcastEcsEntityRemovedAttempt(source, instance)) {
             return false;
         }
-        if (!getEcsEntityHolder(source).removeEcsEntity(technique)) {
+        if (!getEcsEntityHolder(source).removeEcsEntityFinal(technique)) {
             return false;
         }
 

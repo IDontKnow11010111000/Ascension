@@ -8,6 +8,7 @@ import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntity;
 import net.zic.ascension.api.ascension.core.component.EcsComponent;
+import net.zic.ascension.api.ascension.core.predicate.EcsPredicate;
 import net.minecraft.core.Registry;
 import net.neoforged.neoforge.registries.RegistryBuilder;
 import net.minecraft.resources.ResourceKey;
@@ -32,11 +33,8 @@ import net.zic.ascension.AscensionCraft;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackLocationInfo;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.resource.ResourcePackLoader;
 import net.neoforged.neoforge.resource.JarContentsPackResources;
 import net.neoforged.neoforgespi.language.IModFileInfo;
-import net.neoforged.neoforgespi.locating.IModFile;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -48,7 +46,6 @@ import java.nio.file.Files;
 import java.util.function.UnaryOperator;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
-import java.util.Collection;
 
 public class EcsRegistries {
     private static final PackSource GLOBAL_SOURCE = PackSource.create(
@@ -183,7 +180,6 @@ public class EcsRegistries {
 
                         JsonElement json = JsonParser.parseReader(reader);
 
-                        // TODO: generic over EcsEntity classes?
                         Optional<EcsEntity> decoded = EcsEntity.CODEC.parse(JsonOps.INSTANCE,
                                 json)
                                 .getOrThrow(
@@ -215,6 +211,7 @@ public class EcsRegistries {
         Type entityAnnotationType = Type.getType(RegisterEcsEntity.class);
         Type componentAnnotationType = Type.getType(RegisterEcsComponent.class);
         Type systemAnnotationType = Type.getType(RegisterEcsSystem.class);
+        Type predicateAnnotationType = Type.getType(RegisterEcsPredicate.class);
 
         for (ModFileScanData scanData : ModList.get().getAllScanData()) {
             for (ModFileScanData.AnnotationData annotation : scanData.getAnnotations()) {
@@ -241,6 +238,28 @@ public class EcsRegistries {
                             EcsComponent.registerType(
                                     (Identifier) componentClass.getMethod("getIdentifier").invoke(null),
                                     (MapCodec<? extends EcsComponent<?>>) componentClass.getMethod("getCodec")
+                                            .invoke(null));
+
+                            AscensionCraft.LOGGER.debug("Loaded Ecs component type: " + annotation.memberName());
+                        } catch (Exception e) {
+                            AscensionCraft.LOGGER
+                                    .error("Failed to register ECS component type:" + annotation.memberName(), e);
+                        }
+                    } catch (ClassNotFoundException e) {
+                        throw new RuntimeException("Failed to load ECS component type: " + annotation.memberName(), e);
+                    }
+                }
+
+                if (componentAnnotationType.equals(annotation.annotationType())) {
+                    try {
+                        Class<?> predicateClass = Class.forName(
+                                annotation.memberName(),
+                                true,
+                                EcsRegistries.class.getClassLoader());
+                        try {
+                            EcsPredicate.registerType(
+                                    (Identifier) predicateClass.getMethod("getIdentifier").invoke(null),
+                                    (MapCodec<? extends EcsPredicate>) predicateClass.getMethod("getCodec")
                                             .invoke(null));
 
                             AscensionCraft.LOGGER.debug("Loaded Ecs component type: " + annotation.memberName());

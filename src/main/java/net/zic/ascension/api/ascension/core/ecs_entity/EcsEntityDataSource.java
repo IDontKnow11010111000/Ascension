@@ -1,16 +1,12 @@
 package net.zic.ascension.api.ascension.core.ecs_entity;
 
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
-import net.zic.ascension.api.ascension.core.source.AscensionOriginSourceHelper;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.api.rpg_engine.source.data_source.DataSource;
 import net.zic.ascension.api.rpg_engine.source.data_source.LoadPriority;
 import net.zic.ascension.api.rpg_engine.source.data_source.util.SerializerHandler;
 import net.zic.ascension.api.rpg_engine.source.data_source.util.SyncHandler;
-
-import java.util.Map;
 
 public class EcsEntityDataSource implements DataSource<EcsEntityHolder> {
     public static final SerializerHandler<EcsEntityHolder> SERIALIZER_HANDLER = new EcsEntitySerializerHandler();
@@ -24,22 +20,16 @@ public class EcsEntityDataSource implements DataSource<EcsEntityHolder> {
 
     @Override
     public void onAdded(OriginSource source, EcsEntityHolder holder) {
-        Map<Identifier, EcsEntityInstance> ecsEntities = holder.getEcsEntitySnapshot();
-
-        holder.clearContainer();
-        for (EcsEntityInstance instance : ecsEntities.values()) {
-            AscensionOriginSourceHelper.addEcsEntity(source, instance);
+        for (EcsEntityInstance instance : holder.getEcsEntities()) {
+            instance.onAdded(source);
         }
     }
 
     @Override
     public void onRemoved(OriginSource source, EcsEntityHolder holder) {
-        Map<Identifier, EcsEntityInstance> ecsEntities = holder.getEcsEntitySnapshot();
-
-        for (Identifier ecsEntityId : ecsEntities.keySet()) {
-            AscensionOriginSourceHelper.removeEcsEntity(source, ecsEntityId);
+        for (EcsEntityInstance instance : holder.getEcsEntities()) {
+            instance.onRemoved(source);
         }
-        holder.restore(ecsEntities);
     }
 
     @Override
@@ -52,14 +42,14 @@ public class EcsEntityDataSource implements DataSource<EcsEntityHolder> {
 
     @Override
     public void applyToEntity(LivingEntity entity, EcsEntityHolder holder) {
-        for (EcsEntityInstance instance : holder.getEcsEntityInstances()) {
+        for (EcsEntityInstance instance : holder.loadedOrder) {
             instance.applyToEntity(entity);
         }
     }
 
     @Override
     public void removeFromEntity(LivingEntity entity, EcsEntityHolder holder) {
-        for (EcsEntityInstance instance : holder.getEcsEntityInstances()) {
+        for (EcsEntityInstance instance : holder.loadedOrder.reversed()) {
             instance.removeFromEntity(entity);
         }
     }

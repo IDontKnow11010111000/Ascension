@@ -68,6 +68,9 @@ public class EcsEntity implements EcsEntityType {
                 if (!lookup.containsKey(e)) {
                     AscensionCraft.LOGGER.error("Reference to nonexistant base entity: " + e);
                 } else {
+                    // TODO: add a boolean so we don't infinitly recurse in bad cases
+                    lookup.get(e).finalize(lookup);
+
                     boolean contained = false;
                     List<EcsComponent<?>> newComponents = lookup.get(e).getComponents();
                     for (EcsComponent<?> newComponent : newComponents) {

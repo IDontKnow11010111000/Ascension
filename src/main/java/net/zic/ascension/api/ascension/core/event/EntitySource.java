@@ -1,18 +1,21 @@
 package net.zic.ascension.api.ascension.core.event;
 
-import net.minecraft.world.entity.Entity;
+import net.zic.ascension.api.ascension.core.source.AscensionOriginSourceHelper;
+import net.zic.ascension.api.rpg_engine.source.OriginSource;
+import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntityInstance;
+import net.minecraft.resources.Identifier;
 
 /**
  * An EventSource that comes from an Entity (living or otherwise)
  */
-public class EntitySource /* implements EventSource */ {
-    private final Entity entity;
+public class EntitySource implements EventSource {
+    private final OriginSource source;
 
-    public EntitySource(Entity entity) {
-        this.entity = entity;
+    public EntitySource(OriginSource source) {
+        this.source = source;
     }
 
-    public Entity getEntity() {
-        return entity;
+    public EcsEntityInstance getEcsEntityInstance(Identifier id) {
+        AscensionOriginSourceHelper.getEcsEntity(source, id);
     }
 }

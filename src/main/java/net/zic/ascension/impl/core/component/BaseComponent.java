@@ -11,10 +11,12 @@ import net.zic.ascension.api.rpg_engine.source.data_source.util.SerializerHandle
 import net.zic.ascension.api.rpg_engine.source.data_source.util.SyncHandler;
 import net.minecraft.resources.Identifier;
 import net.zic.ascension.AscensionCraft;
+import net.zic.ascension.api.ascension.core.RegisterEcsComponent;
 
 /**
  * The base componet type, which contains things all components share
  */
+@RegisterEcsComponent
 public class BaseComponent
         implements EcsComponent<BaseComponent.Data> {
 
