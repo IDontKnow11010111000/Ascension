@@ -10,6 +10,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.zic.ascension.api.ascension.core.EcsRegistries;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.api.ascension.core.component.EcsComponentHolder;
+import net.zic.ascension.api.ascension.core.system.PredicateSystem;
 import net.zic.ascension.api.ascension.core.component.EcsComponentInstance;
 import net.zic.ascension.impl.core.system.AscensionSystems;
 import net.zic.zenithlib.nbt.NbtHelpers;
@@ -78,37 +79,49 @@ public final class EcsEntityInstance {
     }
 
     public void onRemoved(OriginSource source) {
-        AscensionSystems.OnAddedSystems.BASE_ON_ADDED_SYSTEM.onAdded(source, this);
+        AscensionSystems.OnAddedSystems.BASE_ON_ADDED_SYSTEM.onRemoved(source, this);
     }
 
     public void applyToEntity(LivingEntity entity) {
-        ecsEntity.applyToEntity(entity, this);
+        removeFromEntity(entity);
+        // TODO: system for this
     }
 
     public void removeFromEntity(LivingEntity entity) {
-        ecsEntity.removeFromEntity(entity, this);
+    }
+
+    public void recheck(OriginSource source) {
+        for (PredicateSystem system : PredicateSystem.PREDICATE_SYSTEMS) {
+            system.check(source, this);
+        }
     }
 
     // ──Serialization────────────────────────────────────────────────────────
 
     public void write(ValueOutput output, RegistryAccess access) {
         NbtHelpers.writeIdentifier(output, "id", ecsEntityId);
+        componentHolder.write(output, access);
     }
 
     // loads a saved instance, returns null if the ecsEntity no longer exists
     public static @Nullable EcsEntityInstance read(ValueInput input, RegistryAccess access) {
         Identifier ecsEntityId = NbtHelpers.readIdentifier(input, "id");
-        if (ecsEntityId == null)
+        if (ecsEntityId == null) {
             return null;
+        }
         var ecsEntityRef = EcsRegistries.ECS_ENTITY_REGISTRY.get(ecsEntityId);
         if (ecsEntityRef.isEmpty()) {
             return null;
         }
         var ecsEntity = ecsEntityRef.get().value();
+        if (ecsEntity == null) {
+            return null;
+        }
 
-        return EcsEntityInstance.create(ecsEntityId, ecsEntity, access);
+        EcsEntityInstance instance = EcsEntityInstance.create(ecsEntityId, ecsEntity, access);
+        instance.componentHolder.read(input, access);
+        return instance;
     }
-
     // ──Sync────────────────────────────────────────────────────────
 
     // the data is length prefixed so a ecsEntity the client does not know can be
@@ -116,11 +129,13 @@ public final class EcsEntityInstance {
     public void encodeFull(ByteBuf buf, RegistryAccess access) {
         ByteBufHelpers.encodeIdentifier(ecsEntityId, buf);
         ByteBuf dataBuf = Unpooled.buffer();
-
-        // I think this is right, but I'm not 100% sure tbf
-        componentHolder.encodeFull(dataBuf, access);
-        buf.writeInt(dataBuf.readableBytes());
-        buf.writeBytes(dataBuf);
+        try {
+            componentHolder.encodeFull(dataBuf, access);
+            buf.writeInt(dataBuf.readableBytes());
+            buf.writeBytes(dataBuf);
+        } finally {
+            dataBuf.release();
+        }
     }
 
     // the data is length prefixed so a ecsEntity the client does not know can be
@@ -128,11 +143,13 @@ public final class EcsEntityInstance {
     public void encodePartial(ByteBuf buf, RegistryAccess access) {
         ByteBufHelpers.encodeIdentifier(ecsEntityId, buf);
         ByteBuf dataBuf = Unpooled.buffer();
-
-        // I think this is right, but I'm not 100% sure tbf
-        componentHolder.encodePartial(dataBuf, access);
-        buf.writeInt(dataBuf.readableBytes());
-        buf.writeBytes(dataBuf);
+        try {
+            componentHolder.encodePartial(dataBuf, access);
+            buf.writeInt(dataBuf.readableBytes());
+            buf.writeBytes(dataBuf);
+        } finally {
+            dataBuf.release();
+        }
     }
 
     // decodes an instance, returns null if the ecsEntity does not exist on this

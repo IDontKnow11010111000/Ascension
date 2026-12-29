@@ -5,7 +5,8 @@ import net.minecraft.core.RegistryAccess;
 import net.zic.ascension.api.rpg_engine.source.data_source.util.SyncHandler;
 
 public class EcsEntitySyncHandlers {
-    // syncs every ecsEntity
+
+    // Syncs every active ecsEntity in loadedOrder
     public static class FullPatchSyncHandler implements SyncHandler<EcsEntityHolder> {
         @Override
         public void decode(EcsEntityHolder existingEncodable, ByteBuf buf, RegistryAccess access) {
@@ -18,7 +19,7 @@ public class EcsEntitySyncHandlers {
         }
     }
 
-    // syncs only the dirty and removed ecsEntities
+    // Syncs only dirty and removed ecsEntities
     public static class PartialPatchSyncHandler implements SyncHandler<EcsEntityHolder> {
         @Override
         public void decode(EcsEntityHolder existingEncodable, ByteBuf buf, RegistryAccess access) {

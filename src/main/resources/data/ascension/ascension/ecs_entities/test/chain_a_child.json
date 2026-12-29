@@ -1,0 +1,13 @@
+{
+  "extends": "ascension:test/base_manual",
+  "components": [
+    {
+      "type": "ascension:add_ecs_entities",
+      "entries": [
+        {
+          "entity": "ascension:ecs_entities/test/chain_grandchild"
+        }
+      ]
+    }
+  ]
+}

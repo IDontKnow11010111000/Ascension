@@ -1,0 +1,40 @@
+{
+  "extends": [
+    "ascension:ecs_entities/test/base_manual"
+  ],
+  "components": [
+    {
+      "type": "ascension:item/item_component",
+      "item_name": "test_manual_fire"
+    },
+    {
+      "type": "ascension:translation_component",
+      "languages": {
+        "en_us": {
+          "translations": {
+            "item.ascension.test_manual_fire": "Test Manual: Fire Technique"
+          }
+        }
+      }
+    },
+    {
+      "type": "ascension:on_added/passive_stat_component",
+      "stats": [
+        {
+          "group": "ascension:base",
+          "stat": "ascension:strength",
+          "op_group": 0,
+          "value": 10.0,
+          "flat": true
+        }
+      ]
+    },
+    {
+      "type": "ascension:multi_evolution",
+      "required_entities": [
+        "ascension:ecs_entities/test/manual_water"
+      ],
+      "target_entity": "ascension:ecs_entities/test/steam_fusion"
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 package net.zic.ascension.api.ascension.core.ecs_entity;
 
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import net.minecraft.util.ExtraCodecs;
 import com.mojang.serialization.MapCodec;
@@ -13,6 +14,7 @@ import net.zic.ascension.api.ascension.core.RegisterEcsEntity;
 
 import java.util.Set;
 import java.util.HashSet;
+import java.util.function.Function;
 import java.util.List;
 import java.util.Optional;
 import java.util.Map;
@@ -49,9 +51,16 @@ public class RawEcsEntity
         return getCodec();
     }
 
+    private static final Codec<List<Identifier>> EXTENDS_CODEC = Codec.either(
+            Identifier.CODEC,
+            Codec.list(Identifier.CODEC))
+            .xmap(
+                    either -> either.map(List::of, Function.identity()),
+                    list -> list.size() == 1 ? Either.left(list.getFirst()) : Either.right(list));
+
     public static MapCodec<RawEcsEntity> getCodec() {
         return RecordCodecBuilder.<RawEcsEntity>mapCodec(instance -> instance.group(
-                Codec.list(Identifier.CODEC).optionalFieldOf("extends").forGetter(RawEcsEntity::getExtends),
+                EXTENDS_CODEC.optionalFieldOf("extends").forGetter(RawEcsEntity::getExtends),
                 Codec.list(ExtraCodecs.JSON).fieldOf("components")
                         .forGetter(RawEcsEntity::getComponents))
                 .apply(instance, RawEcsEntity::new));

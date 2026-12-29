@@ -3,23 +3,29 @@ package net.zic.ascension.api.ascension.core.ecs_entity;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.Identifier;
+import net.zic.ascension.AscensionCraft;
 import net.zic.ascension.api.rpg_engine.source.OriginSourceEvent;
 import net.zic.ascension.api.ascension.core.CoreDataSources;
+import net.zic.ascension.impl.core.component.AddEcsEntitiesComponent;
+import net.zic.ascension.api.ascension.core.component.EcsComponentInstance;
 import net.zic.ascension.api.rpg_engine.source.data_source.DataSourceInstance;
 import net.zic.zenithlib.network.ByteBufHelpers;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 public class EcsEntityHolder implements DataSourceInstance<EcsEntityDataSource> {
     private final Map<Identifier, EcsEntityInstance> ecsEntities = new HashMap<>();
@@ -33,25 +39,24 @@ public class EcsEntityHolder implements DataSourceInstance<EcsEntityDataSource> 
      * entity evolutions.
      */
     protected final List<EcsEntityInstance> loadedOrder = new ArrayList<>();
-    private final Map<EcsEntityInstance, Integer> invarientIndices = new HashMap<>();
+    private final Map<EcsEntityInstance, Integer> invarientIndices = new IdentityHashMap<>();
     private final Map<Integer, EcsEntityInstance> reverseInvarientIndices = new HashMap<>();
     private final Map<Integer, Set<Integer>> aliasedIndices = new HashMap<>();
     private int counter = 1;
 
-    // Sync state: only dirty and removed ecsEntities are sent in a partial patch
-    private final Set<Identifier> dirtyEcsEntities = new HashSet<>();
-    private final Set<Identifier> removedEcsEntities = new HashSet<>();
+    // Sync state: LinkedHashSet preserves deterministic load/insertion order for
+    // partial patches
+    private final Set<Identifier> dirtyEcsEntities = new LinkedHashSet<>();
+    private final Set<Identifier> removedEcsEntities = new LinkedHashSet<>();
 
-    // ──OriginSourceEvent
-    // Dispatch─────────────────────────────────────────────────────────
+    // ──OriginSourceEvent Dispatch─────────────────────────────────────────────
 
     /**
      * Dispatches an exact-class event to all subscribed EcsEntityInstances.
      * Snapshots listener indices so callbacks may safely add, mutate, or remove
      * entities mid-event.
      */
-    public <E extends OriginSourceEvent> void dispatchEvent(E event,
-            BiConsumer<EcsEntityInstance, E> handler) {
+    public <E extends OriginSourceEvent> void dispatchEvent(E event, BiConsumer<EcsEntityInstance, E> handler) {
         Set<Integer> indices = recheckMap.get(event.getClass());
         if (indices == null || indices.isEmpty()) {
             return;
@@ -126,6 +131,7 @@ public class EcsEntityHolder implements DataSourceInstance<EcsEntityDataSource> 
         Set<Class<? extends OriginSourceEvent>> reverseSet = new HashSet<>();
         instance.getComponentHolder().getComponentInstances().forEach(c -> {
             c.getComponent().recheckOn().forEach(event -> {
+                EcsEntityEventRouter.ensureEventRegistered(event);
                 recheckMap.computeIfAbsent(event, k -> new HashSet<>()).add(index);
                 reverseSet.add(event);
             });
@@ -156,12 +162,7 @@ public class EcsEntityHolder implements DataSourceInstance<EcsEntityDataSource> 
     }
 
     /**
-     * Please only use this for datafixups
-     *
-     * Because this clutters the datamaps... In a nessecery way, but it clutters
-     * them nonetheless.
-     *
-     * Use MultiEvolutionComponent/-System for this purpose, or do what it does
+     * Replaces multiple EcsEntities with only 1 EcsEntity
      */
     public boolean replaceEcsEntities(Set<Identifier> previous, EcsEntityInstance replacement) {
         if (replacement == null || previous.isEmpty() || hasEcsEntity(replacement.getEcsEntityId())
@@ -169,13 +170,21 @@ public class EcsEntityHolder implements DataSourceInstance<EcsEntityDataSource> 
             return false;
         }
 
-        List<Integer> oldIndices = new ArrayList<>(previous.size());
+        Set<Integer> collectedAliases = new HashSet<>();
         for (Identifier prevId : previous) {
-            Integer index = invarientIndices.get(getEcsEntity(prevId));
-            removeEcsEntityFinal(prevId);
-            if (index != null) {
-                oldIndices.add(index);
+            EcsEntityInstance prevInstance = getEcsEntity(prevId);
+            if (prevInstance != null) {
+                unwoundArchive.putIfAbsent(prevId, prevInstance);
+                Integer index = invarientIndices.get(prevInstance);
+                if (index != null) {
+                    collectedAliases.add(index);
+                    Set<Integer> inherited = aliasedIndices.get(index);
+                    if (inherited != null) {
+                        collectedAliases.addAll(inherited);
+                    }
+                }
             }
+            removeEcsEntityInternal(prevId);
         }
 
         Identifier replacementId = replacement.getEcsEntityId();
@@ -185,21 +194,12 @@ public class EcsEntityHolder implements DataSourceInstance<EcsEntityDataSource> 
         int newIndex = assignInvariantIndex(replacement);
         registerRecheckOriginSourceEvents(newIndex, replacement);
 
-        // Point all replaced invariant indices to the replacement and track them for
-        // cleanup
-        if (!oldIndices.isEmpty()) {
-            Set<Integer> aliases = new HashSet<>(oldIndices);
-            for (int oldIndex : oldIndices) {
-                reverseInvarientIndices.put(oldIndex, replacement);
-                Set<Integer> inherited = aliasedIndices.remove(oldIndex);
-                if (inherited != null) {
-                    aliases.addAll(inherited);
-                    for (int inheritedIdx : inherited) {
-                        reverseInvarientIndices.put(inheritedIdx, replacement);
-                    }
-                }
+        // Point all replaced and inherited invariant indices to the replacement
+        if (!collectedAliases.isEmpty()) {
+            for (int aliasIndex : collectedAliases) {
+                reverseInvarientIndices.put(aliasIndex, replacement);
             }
-            aliasedIndices.put(newIndex, aliases);
+            aliasedIndices.put(newIndex, collectedAliases);
         }
 
         removedEcsEntities.remove(replacementId);
@@ -223,18 +223,30 @@ public class EcsEntityHolder implements DataSourceInstance<EcsEntityDataSource> 
     }
 
     /**
-     * Only use if you **are sure you want to break the invarient index of the
-     * ecsEntity**.
-     *
-     * If you don't understand what that is, *don't use this*.
+     * Only to be used never, maybe... You can use it for root entities *after*
+     * you've serialized them...
      */
-    public boolean removeEcsEntityFinal(Identifier ecsEntity) {
+    public Boolean removeEcsEntityFinal(Identifier ecsEntity) {
+        if (!removeEcsEntityInternal(ecsEntity)) {
+            return false;
+        }
+
+        // Transitively purge any evolutionHistory records and unwoundArchive entries
+        // tied to this entity or any of its evolved ancestors (e.g., A -> B -> C)
+        purgeEvolutionChain(ecsEntity);
+        return true;
+    }
+
+    private boolean removeEcsEntityInternal(Identifier ecsEntity) {
         EcsEntityInstance instance = ecsEntities.remove(ecsEntity);
         if (instance == null) {
             return false;
         }
 
         loadedOrder.remove(instance);
+        dirtyEcsEntities.remove(ecsEntity);
+        removedEcsEntities.add(ecsEntity);
+        EcsEntityDataSource.clearInitialized(this, ecsEntity);
 
         Integer index = invarientIndices.remove(instance);
         if (index != null) {
@@ -249,9 +261,33 @@ public class EcsEntityHolder implements DataSourceInstance<EcsEntityDataSource> 
             }
         }
 
-        dirtyEcsEntities.remove(ecsEntity);
-        removedEcsEntities.add(ecsEntity);
         return true;
+    }
+
+    private void purgeEvolutionChain(Identifier rootPurgedId) {
+        Set<Identifier> purgedIds = new HashSet<>();
+        purgedIds.add(rootPurgedId);
+        unwoundArchive.remove(rootPurgedId);
+
+        boolean changed;
+        do {
+            changed = false;
+            Iterator<EvolutionRecord> it = evolutionHistory.iterator();
+            while (it.hasNext()) {
+                EvolutionRecord record = it.next();
+                if (purgedIds.contains(record.targetId())
+                        || !Collections.disjoint(purgedIds, record.consumedIds())) {
+                    purgedIds.add(record.targetId());
+                    purgedIds.addAll(record.consumedIds());
+
+                    unwoundArchive.remove(record.targetId());
+                    record.consumedIds().forEach(unwoundArchive::remove);
+
+                    it.remove();
+                    changed = true;
+                }
+            }
+        } while (changed);
     }
 
     public boolean hasEcsEntity(Identifier ecsEntity) {
@@ -294,6 +330,230 @@ public class EcsEntityHolder implements DataSourceInstance<EcsEntityDataSource> 
         }
     }
 
+    // ──Evolution Unwind & Replay State─────────────────────────────────────────
+
+    public record EvolutionRecord(Set<Identifier> consumedIds, Identifier targetId) {
+    }
+
+    private final List<EvolutionRecord> evolutionHistory = new ArrayList<>();
+    private final Map<Identifier, EcsEntityInstance> unwoundArchive = new HashMap<>();
+    private final List<EvolutionRecord> pendingReplayEvolutions = new ArrayList<>();
+    private final Map<Identifier, EcsEntityInstance> pendingChildSnapshots = new HashMap<>();
+
+    public boolean hasAllEcsEntities(Collection<Identifier> ids) {
+        return ecsEntities.keySet().containsAll(ids);
+    }
+
+    public void clearEvolutionHistory() {
+        evolutionHistory.clear();
+    }
+
+    public void clearUnwoundArchive() {
+        unwoundArchive.clear();
+    }
+
+    public List<EvolutionRecord> getEvolutionHistory() {
+        return Collections.unmodifiableList(evolutionHistory);
+    }
+
+    Map<Identifier, EcsEntityInstance> getUnwoundArchive() {
+        return Collections.unmodifiableMap(unwoundArchive);
+    }
+
+    public void setPendingChildSnapshots(Map<Identifier, EcsEntityInstance> snapshots) {
+        pendingChildSnapshots.clear();
+        pendingChildSnapshots.putAll(snapshots);
+    }
+
+    public void applyPendingChildData(EcsEntityInstance instance) {
+        if (instance == null) {
+            return;
+        }
+        EcsEntityInstance snapshot = pendingChildSnapshots.remove(instance.getEcsEntityId());
+        if (snapshot != null) {
+            instance.getComponentHolder().overlayComponents(snapshot.getComponentHolder().getComponentSnapshot());
+        }
+    }
+
+    public void clearPendingChildSnapshots() {
+        pendingChildSnapshots.clear();
+    }
+
+    public void setPendingReplayEvolutions(List<EvolutionRecord> pending) {
+        pendingReplayEvolutions.clear();
+        pendingReplayEvolutions.addAll(pending);
+    }
+
+    public List<EvolutionRecord> consumePendingReplayEvolutions() {
+        List<EvolutionRecord> copy = List.copyOf(pendingReplayEvolutions);
+        pendingReplayEvolutions.clear();
+        return copy;
+    }
+
+    public void archiveForUnwind(EcsEntityInstance instance) {
+        if (instance != null) {
+            unwoundArchive.put(instance.getEcsEntityId(), instance);
+        }
+    }
+
+    public void recordEvolutionHistory(EvolutionRecord record) {
+        evolutionHistory.add(record);
+    }
+
+    /**
+     * Safely replays pending evolution records AFTER root entities and auto-added
+     * children from AddEcsEntitiesComponent have finished loading.
+     */
+    public void replayPendingEvolutions(
+            Function<Identifier, @Nullable EcsEntityInstance> factory,
+            java.util.function.BiPredicate<EcsEntityInstance, EvolutionRecord> canReplayCheck,
+            BiConsumer<EcsEntityInstance, Boolean> onConsumed,
+            Runnable afterEachEvolution) {
+        List<EvolutionRecord> pending = new ArrayList<>(consumePendingReplayEvolutions());
+        if (pending.isEmpty()) {
+            return;
+        }
+
+        boolean progressed;
+        do {
+            progressed = false;
+            Iterator<EvolutionRecord> it = pending.iterator();
+            while (it.hasNext()) {
+                EvolutionRecord record = it.next();
+                Set<Identifier> consumedIds = record.consumedIds();
+                Identifier targetId = record.targetId();
+
+                if (consumedIds.isEmpty() || !ecsEntities.keySet().containsAll(consumedIds)) {
+                    continue;
+                }
+
+                if (hasEcsEntity(targetId)) {
+                    AscensionCraft.LOGGER.warn("Skipping evolutionHistory record for {} because target already exists",
+                            targetId);
+                    it.remove();
+                    continue;
+                }
+
+                EcsEntityInstance parentInstance = null;
+                List<Map.Entry<EcsEntityInstance, Boolean>> consumedEntries = new ArrayList<>(consumedIds.size());
+                for (Identifier parentId : consumedIds) {
+                    EcsEntityInstance candidate = ecsEntities.get(parentId);
+                    if (candidate != null) {
+                        boolean wasInitialized = EcsEntityDataSource.isInitialized(this, parentId);
+                        consumedEntries.add(Map.entry(candidate, wasInitialized));
+                        if (parentInstance == null && canReplayCheck.test(candidate, record)) {
+                            parentInstance = candidate;
+                        }
+                    }
+                }
+
+                if (parentInstance == null) {
+                    continue;
+                }
+
+                EcsEntityInstance evolvedInstance = factory.apply(targetId);
+                if (evolvedInstance == null) {
+                    it.remove();
+                    continue;
+                }
+                applyPendingChildData(evolvedInstance);
+
+                if (replaceEcsEntities(consumedIds, evolvedInstance)) {
+                    for (Map.Entry<EcsEntityInstance, Boolean> entry : consumedEntries) {
+                        onConsumed.accept(entry.getKey(), entry.getValue());
+                    }
+                    recordEvolutionHistory(record);
+                    it.remove();
+                    progressed = true;
+                    afterEachEvolution.run();
+                }
+            }
+        } while (progressed && !pending.isEmpty());
+
+        for (EvolutionRecord skipped : pending) {
+            AscensionCraft.LOGGER.warn("Skipping broken/ineligible evolutionHistory record for {}", skipped.targetId());
+        }
+    }
+
+    /**
+     * Unwinds multi-evolutions backwards in-place (preserving original load order)
+     * and strips auto-added children from AddEcsEntitiesComponent so only true
+     * root entities are saved to disk.
+     */
+    public List<EcsEntityInstance> getUnwoundRootEntities() {
+        List<EcsEntityInstance> working = new ArrayList<>(loadedOrder);
+
+        for (int i = evolutionHistory.size() - 1; i >= 0; i--) {
+            EvolutionRecord record = evolutionHistory.get(i);
+
+            int targetIdx = -1;
+            for (int j = 0; j < working.size(); j++) {
+                if (working.get(j).getEcsEntityId().equals(record.targetId())) {
+                    targetIdx = j;
+                    break;
+                }
+            }
+            if (targetIdx == -1) {
+                continue;
+            }
+
+            List<EcsEntityInstance> restoredParents = new ArrayList<>(record.consumedIds().size());
+            boolean allParentsArchived = true;
+            for (Identifier parentId : record.consumedIds()) {
+                EcsEntityInstance archived = unwoundArchive.get(parentId);
+                if (archived == null) {
+                    allParentsArchived = false;
+                    break;
+                }
+                boolean alreadyPresent = false;
+                for (EcsEntityInstance existing : working) {
+                    if (existing.getEcsEntityId().equals(parentId)) {
+                        alreadyPresent = true;
+                        break;
+                    }
+                }
+                if (!alreadyPresent) {
+                    restoredParents.add(archived);
+                }
+            }
+
+            if (allParentsArchived) {
+                // We add parents back in in the same place in the working order
+                working.remove(targetIdx);
+                working.addAll(targetIdx, restoredParents);
+            }
+        }
+
+        Set<Identifier> addedChildIds = new HashSet<>();
+        for (EcsEntityInstance instance : working) {
+            collectAddedChildren(instance, addedChildIds);
+        }
+        for (EvolutionRecord record : evolutionHistory) {
+            for (Identifier consumedId : record.consumedIds()) {
+                EcsEntityInstance archived = unwoundArchive.get(consumedId);
+                if (archived != null) {
+                    collectAddedChildren(archived, addedChildIds);
+                }
+            }
+        }
+
+        List<EcsEntityInstance> roots = new ArrayList<>();
+        for (EcsEntityInstance instance : working) {
+            if (!addedChildIds.contains(instance.getEcsEntityId())) {
+                roots.add(instance);
+            }
+        }
+        return roots;
+    }
+
+    private static void collectAddedChildren(EcsEntityInstance instance, Set<Identifier> out) {
+        EcsComponentInstance<?> compInstance = instance.getComponentHolder()
+                .getComponent(AddEcsEntitiesComponent.getIdentifier());
+        if (compInstance != null && compInstance.getData() instanceof AddEcsEntitiesComponent.Data addData) {
+            out.addAll(addData.getAddedChildren());
+        }
+    }
+
     // ──Raw Manipulation────────────────────────────────────────────────────────
 
     /**
@@ -322,12 +582,88 @@ public class EcsEntityHolder implements DataSourceInstance<EcsEntityDataSource> 
             ecsEntities.remove(ecsEntity);
             dirtyEcsEntities.remove(ecsEntity);
             removedEcsEntities.add(ecsEntity);
+
+            EcsEntityInstance overwritten = ecsEntities.get(newId);
+            if (overwritten != null) {
+                Integer overwrittenIndex = invarientIndices.get(overwritten);
+                Set<Integer> inheritedAliases = overwrittenIndex != null
+                        ? aliasedIndices.get(overwrittenIndex)
+                        : null;
+
+                Set<Integer> transferredAliases = new HashSet<>();
+                if (overwrittenIndex != null) {
+                    transferredAliases.add(overwrittenIndex);
+                }
+                if (inheritedAliases != null) {
+                    transferredAliases.addAll(inheritedAliases);
+                }
+
+                // Use internal removal instead of removeEcsEntityFinal so we don't
+                // purge evolution history/archives still referenced by other entities
+                removeEcsEntityInternal(newId);
+
+                if (index != null && !transferredAliases.isEmpty()) {
+                    for (int aliasIndex : transferredAliases) {
+                        reverseInvarientIndices.put(aliasIndex, instance);
+                    }
+                    aliasedIndices.computeIfAbsent(index, k -> new HashSet<>()).addAll(transferredAliases);
+                }
+            }
+
+            if (EcsEntityDataSource.clearInitialized(this, ecsEntity)) {
+                EcsEntityDataSource.markInitialized(this, newId);
+            }
+
+            remapEvolutionId(ecsEntity, newId);
             ecsEntities.put(newId, instance);
         }
 
         removedEcsEntities.remove(newId);
         dirtyEcsEntities.add(newId);
         return true;
+    }
+
+    private void remapEvolutionId(Identifier oldId, Identifier newId) {
+        EcsEntityInstance archived = unwoundArchive.remove(oldId);
+        if (archived != null) {
+            unwoundArchive.putIfAbsent(newId, archived);
+        }
+
+        for (int i = 0; i < evolutionHistory.size(); i++) {
+            EvolutionRecord record = evolutionHistory.get(i);
+            boolean targetChanged = record.targetId().equals(oldId);
+            boolean consumedChanged = record.consumedIds().contains(oldId);
+
+            if (targetChanged || consumedChanged) {
+                Identifier updatedTarget = targetChanged ? newId : record.targetId();
+                Set<Identifier> updatedConsumed = record.consumedIds();
+                if (consumedChanged) {
+                    updatedConsumed = new HashSet<>(record.consumedIds());
+                    updatedConsumed.remove(oldId);
+                    updatedConsumed.add(newId);
+                    updatedConsumed = Collections.unmodifiableSet(updatedConsumed);
+                }
+                evolutionHistory.set(i, new EvolutionRecord(updatedConsumed, updatedTarget));
+            }
+        }
+    }
+
+    public void clearForLoad() {
+        for (int index : new ArrayList<>(invarientIndices.values())) {
+            unregisterRecheckOriginSourceEvents(index);
+        }
+        ecsEntities.clear();
+        loadedOrder.clear();
+        invarientIndices.clear();
+        reverseInvarientIndices.clear();
+        aliasedIndices.clear();
+        unwoundArchive.clear();
+        evolutionHistory.clear();
+        pendingReplayEvolutions.clear();
+        pendingChildSnapshots.clear();
+        dirtyEcsEntities.clear();
+        removedEcsEntities.clear();
+        EcsEntityDataSource.clearHolderInitialized(this);
     }
 
     // ──Sync────────────────────────────────────────────────────────────────────
@@ -341,12 +677,18 @@ public class EcsEntityHolder implements DataSourceInstance<EcsEntityDataSource> 
     }
 
     void encodePartial(ByteBuf buf, RegistryAccess access) {
-        buf.writeInt(dirtyEcsEntities.size());
-        for (Identifier ecsEntity : dirtyEcsEntities) {
-            EcsEntityInstance instance = ecsEntities.get(ecsEntity);
-            if (instance != null) {
-                instance.encodePartial(buf, access);
+        // Iterate loadedOrder so newly created entities are serialized in deterministic
+        // load order
+        List<EcsEntityInstance> dirtyInstances = new ArrayList<>(dirtyEcsEntities.size());
+        for (EcsEntityInstance instance : loadedOrder) {
+            if (dirtyEcsEntities.contains(instance.getEcsEntityId())) {
+                dirtyInstances.add(instance);
             }
+        }
+
+        buf.writeInt(dirtyInstances.size());
+        for (EcsEntityInstance instance : dirtyInstances) {
+            instance.encodePartial(buf, access);
         }
         ByteBufHelpers.encodeCollection(removedEcsEntities, buf, ByteBufHelpers::encodeIdentifier);
         clearSyncState();
@@ -378,13 +720,19 @@ public class EcsEntityHolder implements DataSourceInstance<EcsEntityDataSource> 
             if (fullPatch) {
                 EcsEntityInstance instance = EcsEntityInstance.decodeFull(buf, access);
                 if (instance != null) {
+                    EcsEntityInstance previous = ecsEntities.put(instance.getEcsEntityId(), instance);
+                    if (previous != null) {
+                        loadedOrder.remove(previous);
+                    }
                     loadedOrder.add(instance);
-                    ecsEntities.put(instance.getEcsEntityId(), instance);
                 }
             } else {
                 EcsEntityInstance.decodePartialInto(buf, access, ecsEntities, created -> {
+                    EcsEntityInstance previous = ecsEntities.put(created.getEcsEntityId(), created);
+                    if (previous != null) {
+                        loadedOrder.remove(previous);
+                    }
                     loadedOrder.add(created);
-                    ecsEntities.put(created.getEcsEntityId(), created);
                 });
             }
         }

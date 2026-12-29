@@ -181,12 +181,12 @@ public class AscensionOriginSourceHelper {
 
     // ──Event Dispatch──────────────────────────────────────────────────────────
 
-    public static <E extends OriginSourceEvent> void dispatchEcsEvent(
+    public static <E extends OriginSourceEvent> void dispatchEvent(
             OriginSource source, E event, BiConsumer<EcsEntityInstance, E> handler) {
         getEcsEntityHolder(source).dispatchEvent(event, handler);
     }
 
-    public static <E extends OriginSourceEvent> void dispatchEcsEventHierarchy(
+    public static <E extends OriginSourceEvent> void dispatchEventHierarchy(
             OriginSource source, E event, BiConsumer<EcsEntityInstance, E> handler) {
         getEcsEntityHolder(source).dispatchEventHierarchy(event, handler);
     }
@@ -224,6 +224,9 @@ public class AscensionOriginSourceHelper {
         try {
             instance.onAdded(source);
             broadcastEcsEntityAdded(source, instance);
+            if (holder.hasEcsEntity(instance.getEcsEntityId())) {
+                instance.recheck(source);
+            }
             source.markDataSourceDirty(CoreDataSources.ECS_ENTITY_DATA_SOURCE.getId());
         } finally {
             resolveProcess(source, "add_ecs_entity");

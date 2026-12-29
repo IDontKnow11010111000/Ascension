@@ -16,6 +16,7 @@ import net.zic.ascension.api.ascension.core.component.EcsComponent;
 import com.mojang.serialization.MapLike;
 
 import java.util.Set;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -91,7 +92,7 @@ public interface EcsComponent<D extends EcsComponentData> {
 
     Identifier identifier();
 
-    default Set<Class<OriginSourceEvent>> recheckOn() {
+    default Collection<Class<? extends OriginSourceEvent>> recheckOn() {
         return Set.of();
     }
 }

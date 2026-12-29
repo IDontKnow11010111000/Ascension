@@ -45,31 +45,4 @@ public class EcsEntity {
 
         return Optional.empty();
     }
-
-    /**
-     * called when the ecsEntity is added to an origin source
-     * 
-     * @param source   the origin source it is being added to
-     * @param instance the instance being added
-     */
-    public void onAdded(OriginSource source, EcsEntityInstance instance) {
-    }
-
-    /**
-     * Called when the ecsEntity is removed from a source
-     * 
-     * @param source   the source it is removed from
-     * @param instance the instance being removed
-     */
-    public void onRemoved(OriginSource source, EcsEntityInstance instance) {
-    };
-
-    // called when an entity that owns an origin detects the ecsEntity was added
-    public void applyToEntity(LivingEntity entity, EcsEntityInstance instance) {
-    }
-
-    // called when either an entity is detached from an origin or the ecsEntity is
-    // removed from the origin
-    public void removeFromEntity(LivingEntity entity, EcsEntityInstance instance) {
-    }
 }

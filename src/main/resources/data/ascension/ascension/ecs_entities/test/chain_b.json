@@ -1,0 +1,31 @@
+{
+  "components": [
+    {
+      "type": "ascension:on_added/passive_stat_component",
+      "stats": [
+        {
+          "group": "ascension:base",
+          "stat": "ascension:vitality",
+          "op_group": 0,
+          "value": 10.0,
+          "flat": true
+        }
+      ]
+    },
+    {
+      "type": "ascension:add_ecs_entities",
+      "entries": [
+        {
+          "entity": "ascension:ecs_entities/test/chain_b_child"
+        }
+      ]
+    },
+    {
+      "type": "ascension:multi_evolution",
+      "required_entities": [
+        "ascension:ecs_entities/test/chain_b_child"
+      ],
+      "target_entity": "ascension:ecs_entities/test/chain_c"
+    }
+  ]
+}

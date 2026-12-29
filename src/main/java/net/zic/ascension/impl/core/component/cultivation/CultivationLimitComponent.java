@@ -44,7 +44,7 @@ public class CultivationLimitComponent
                                 Codec.INT.optionalFieldOf("maxMajorRealm")
                                         .forGetter(component -> component.getMaxMajorRealm()),
                                 Codec.INT.optionalFieldOf("maxMinorRealm")
-                                        .forGetter(component -> component.getMaxMajorRealm()))
+                                        .forGetter(component -> component.getMaxMinorRealm()))
                                 .apply(instance, CultivationLimitComponent::new));
     }
 

@@ -1,0 +1,30 @@
+{
+  "components": [
+    {
+      "type": "ascension:on_added/passive_stat_component",
+      "stats": [
+        {
+          "group": "ascension:base",
+          "stat": "ascension:strength",
+          "op_group": 0,
+          "value": 30.0,
+          "flat": true
+        },
+        {
+          "group": "ascension:base",
+          "stat": "ascension:spirit",
+          "op_group": 0,
+          "value": 30.0,
+          "flat": true
+        },
+        {
+          "group": "ascension:base",
+          "stat": "ascension:vitality",
+          "op_group": 0,
+          "value": 20.0,
+          "flat": true
+        }
+      ]
+    }
+  ]
+}
