@@ -3,24 +3,29 @@ package net.zic.ascension.impl.core.predicate;
 import net.minecraft.resources.Identifier;
 import net.zic.ascension.api.ascension.core.predicate.EcsPredicate;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
+import net.zic.ascension.api.rpg_engine.source.OriginSourceEvent;
 import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntityInstance;
 import net.zic.ascension.api.ascension.core.RegisterEcsPredicate;
 import net.zic.ascension.api.ascension.core.source.AscensionOriginSourceHelper;
 import net.neoforged.bus.api.Event;
-import net.zic.ascension.impl.core.event.AddedEvent;
+import net.zic.ascension.api.ascension.event.ecs_entity.EcsEntityEvent;
+
 import net.zic.ascension.AscensionCraft;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import java.util.Optional;
 import java.util.Collection;
 import java.util.Set;
 
 @RegisterEcsPredicate
 public class SisterEntityPredicate implements EcsPredicate {
     private final Identifier toCheck;
+    private final Optional<Identifier> componentId;
 
-    public SisterEntityPredicate(Identifier toCheck) {
+    public SisterEntityPredicate(Identifier toCheck, Optional<Identifier> componentId) {
         this.toCheck = toCheck;
+        this.componentId = componentId;
     }
 
     public MapCodec<? extends EcsPredicate> codec() {
@@ -31,10 +36,16 @@ public class SisterEntityPredicate implements EcsPredicate {
         return toCheck;
     }
 
+    public Optional<Identifier> getComponentId() {
+        return componentId;
+    }
+
     public static MapCodec<SisterEntityPredicate> getCodec() {
         return RecordCodecBuilder
                 .<SisterEntityPredicate>mapCodec(instance -> instance
-                        .group(Identifier.CODEC.fieldOf("sister").forGetter(SisterEntityPredicate::getSister))
+                        .group(Identifier.CODEC.fieldOf("sister").forGetter(SisterEntityPredicate::getSister),
+                                Identifier.CODEC.optionalFieldOf("component_id")
+                                        .forGetter(SisterEntityPredicate::getComponentId))
                         .apply(instance, SisterEntityPredicate::new));
     }
 
@@ -43,14 +54,22 @@ public class SisterEntityPredicate implements EcsPredicate {
     }
 
     public static Identifier getIdentifier() {
-        return AscensionCraft.prefix("predicate/sister_entity");
+        return AscensionCraft.prefix("sister_entity_predicate");
     }
 
     public Boolean check(OriginSource source, EcsEntityInstance self) {
-        return AscensionOriginSourceHelper.hasEcsEntity(source, toCheck);
+        if (AscensionOriginSourceHelper.hasEcsEntity(source, toCheck)) {
+            var holder = AscensionOriginSourceHelper.getEcsEntity(source, toCheck).getComponentHolder();
+
+            if (componentId.isPresent()) {
+                return holder.hasComponent(componentId.get());
+            }
+        }
+
+        return false;
     }
 
-    public Collection<Class<? extends Event>> recheckOn() {
-        return Set.of(AddedEvent.class);
+    public Collection<Class<? extends OriginSourceEvent>> recheckOn() {
+        return Set.of(EcsEntityEvent.Added.class, EcsEntityEvent.Removed.class);
     }
 }

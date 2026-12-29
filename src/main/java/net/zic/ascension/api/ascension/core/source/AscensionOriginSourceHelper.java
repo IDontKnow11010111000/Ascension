@@ -47,6 +47,7 @@ import net.zic.ascension.api.ascension.event.physique.PhysiqueChangedEvent;
 import net.zic.ascension.api.ascension.event.skill.SkillEvent;
 import net.zic.ascension.api.ascension.event.technique.TechniqueEvent;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
+import net.zic.ascension.api.rpg_engine.source.OriginSourceEvent;
 import net.zic.ascension.api.rpg_engine.source.OriginSourcePatch;
 import net.zic.ascension.api.rpg_engine.source.data_source.DataSource;
 import net.zic.ascension.api.rpg_engine.source.data_source.DataSourceInstance;
@@ -56,16 +57,19 @@ import net.zic.ascension.impl.core.skill.body.BodyCultivationSkill;
 
 import net.zic.zenithlib.value_containers.typed.Modifier;
 import net.zic.zenithlib.value_containers.typed.ValueContainer;
+import net.neoforged.bus.api.Event;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
-import java.util.List;
 import java.util.Random;
-import java.util.Set;
 import java.util.UUID;
-import java.util.function.Consumer;
 
 /**
  * Contains methods to interact with an origin source.
@@ -145,56 +149,198 @@ public class AscensionOriginSourceHelper {
 
     // ──EcsEntity Access────────────────────────────────────────────────────────
 
-    public static @Nullable Collection<Identifier> getEcsEntityIds(OriginSource source) {
+    // ──Queries─────────────────────────────────────────────────────────────────
+
+    public static Collection<Identifier> getEcsEntityIds(OriginSource source) {
         return getEcsEntityHolder(source).getEcsEntityIds();
     }
 
-    public static @Nullable Collection<EcsEntityInstance> getEcsEntities(OriginSource source) {
+    public static Collection<EcsEntityInstance> getEcsEntities(OriginSource source) {
         return getEcsEntityHolder(source).getEcsEntities();
     }
 
-    public static @Nullable EcsEntityInstance getEcsEntity(OriginSource source, Identifier id) {
-        return getEcsEntityHolder(source).getEcsEntity(id);
+    public static boolean hasEcsEntity(OriginSource source, Identifier id) {
+        return id != null && getEcsEntityHolder(source).hasEcsEntity(id);
     }
 
-    public static boolean addEcsEntity(OriginSource source, Identifier ecsEntity) {
-        if (ecsEntity == null) {
+    public static @Nullable EcsEntityInstance getEcsEntity(OriginSource source, Identifier id) {
+        return id == null ? null : getEcsEntityHolder(source).getEcsEntity(id);
+    }
+
+    public static @Nullable Integer getInvarientIndex(OriginSource source, Identifier id) {
+        return id == null ? null : getEcsEntityHolder(source).getInvarientIndex(id);
+    }
+
+    public static @Nullable Integer getInvarientIndex(OriginSource source, EcsEntityInstance instance) {
+        return instance == null ? null : getEcsEntityHolder(source).getInvarientIndex(instance);
+    }
+
+    public static @Nullable EcsEntityInstance getByInvarientIndex(OriginSource source, int index) {
+        return getEcsEntityHolder(source).getByInvarientIndex(index);
+    }
+
+    // ──Event Dispatch──────────────────────────────────────────────────────────
+
+    public static <E extends OriginSourceEvent> void dispatchEcsEvent(
+            OriginSource source, E event, BiConsumer<EcsEntityInstance, E> handler) {
+        getEcsEntityHolder(source).dispatchEvent(event, handler);
+    }
+
+    public static <E extends OriginSourceEvent> void dispatchEcsEventHierarchy(
+            OriginSource source, E event, BiConsumer<EcsEntityInstance, E> handler) {
+        getEcsEntityHolder(source).dispatchEventHierarchy(event, handler);
+    }
+
+    // ──Addition & Removal─────────────────────────────────────────────────────
+
+    public static boolean addEcsEntity(OriginSource source, Identifier ecsEntityId) {
+        if (ecsEntityId == null) {
             return false;
         }
-        EcsEntityInstance instance = EcsEntityInstance.create(ecsEntity, source.getRegistryAccess());
+        EcsEntityInstance instance = EcsEntityInstance.create(ecsEntityId, source.getRegistryAccess());
         return instance != null && addEcsEntity(source, instance);
     }
 
     /**
-     * adds a ecsEntity instance
-     * 
-     * @param instance          the ecsEntity we are adding
-     * @param checkRequirements if the ecsEntity's requirements must pass
-     * @return true -> added, false -> not added
+     * Adds an EcsEntityInstance to the source and triggers its lifecycle hooks.
+     *
+     * @param source   the target OriginSource
+     * @param instance the EcsEntityInstance being added
+     * @return true if added, false if already present or canceled
      */
     public static boolean addEcsEntity(OriginSource source, EcsEntityInstance instance) {
-        if (instance == null || hasEcsEntity(source, instance.getEcsEntityId())) {
+        EcsEntityHolder holder = getEcsEntityHolder(source);
+        if (instance == null || holder.hasEcsEntity(instance.getEcsEntityId())) {
             return false;
         }
         if (!broadcastEcsEntityAddedAttempt(source, instance)) {
             return false;
         }
-        if (!getEcsEntityHolder(source).addEcsEntity(instance)) {
+        if (!holder.addEcsEntity(instance)) {
             return false;
         }
 
         source.startProcess("add_ecs_entity");
-        instance.onAdded(source);
-        broadcastEcsEntityAdded(source, instance);
-        source.markDataSourceDirty(CoreDataSources.ECS_ENTITY_DATA_SOURCE.getId());
-        resolveProcess(source, "add_ecs_entity");
+        try {
+            instance.onAdded(source);
+            broadcastEcsEntityAdded(source, instance);
+            source.markDataSourceDirty(CoreDataSources.ECS_ENTITY_DATA_SOURCE.getId());
+        } finally {
+            resolveProcess(source, "add_ecs_entity");
+        }
         return true;
     }
 
-    public static boolean broadcastEcsEntityAddedAttempt(OriginSource source,
-            EcsEntityInstance instance) {
-        EcsEntityEvent.Added.Pre pre = new EcsEntityEvent.Added.Pre(source,
-                instance);
+    /**
+     * Mutates an EcsEntityInstance in place while preserving its invariant index
+     * and refreshing its event recheck listeners.
+     */
+    public static boolean mutateEcsEntity(
+            OriginSource source, Identifier ecsEntityId, Consumer<EcsEntityInstance> mutator) {
+        if (ecsEntityId == null) {
+            return false;
+        }
+        EcsEntityHolder holder = getEcsEntityHolder(source);
+        if (!holder.mutateEcsEntity(ecsEntityId, mutator)) {
+            return false;
+        }
+
+        source.markDataSourceDirty(CoreDataSources.ECS_ENTITY_DATA_SOURCE.getId());
+        return true;
+    }
+
+    /**
+     * Replaces one or more existing EcsEntities with a replacement instance,
+     * redirecting their invariant indices to the replacement.
+     */
+    public static boolean replaceEcsEntities(
+            OriginSource source, Set<Identifier> previousIds, EcsEntityInstance replacement) {
+        if (replacement == null || previousIds == null || previousIds.isEmpty()) {
+            return false;
+        }
+
+        EcsEntityHolder holder = getEcsEntityHolder(source);
+        List<EcsEntityInstance> removedInstances = new ArrayList<>(previousIds.size());
+        for (Identifier prevId : previousIds) {
+            EcsEntityInstance existing = holder.getEcsEntity(prevId);
+            if (existing == null) {
+                return false;
+            }
+            removedInstances.add(existing);
+        }
+
+        if (!holder.replaceEcsEntities(previousIds, replacement)) {
+            return false;
+        }
+
+        source.startProcess("replace_ecs_entities");
+        try {
+            for (EcsEntityInstance removed : removedInstances) {
+                removed.onRemoved(source);
+                broadcastEcsEntityRemoved(source, removed);
+            }
+            replacement.onAdded(source);
+            broadcastEcsEntityAdded(source, replacement);
+            source.markDataSourceDirty(CoreDataSources.ECS_ENTITY_DATA_SOURCE.getId());
+        } finally {
+            resolveProcess(source, "replace_ecs_entities");
+        }
+        return true;
+    }
+
+    /**
+     * ONLY USE IF YOU'RE OKAY BREAKING INVARIANT INDICES.
+     *
+     * Invariant indices are how other EcsEntities track this one across evolutions.
+     * Safe to use when this EcsEntity was added by an item (or another external
+     * source)
+     * and is not tracked by another EcsEntity.
+     */
+    public static boolean removeEcsEntityFinal(OriginSource source, Identifier ecsEntityId) {
+        EcsEntityHolder holder = getEcsEntityHolder(source);
+        EcsEntityInstance instance = ecsEntityId == null ? null : holder.getEcsEntity(ecsEntityId);
+        if (instance == null || !broadcastEcsEntityRemovedAttempt(source, instance)) {
+            return false;
+        }
+        if (!holder.removeEcsEntityFinal(ecsEntityId)) {
+            return false;
+        }
+
+        source.startProcess("remove_ecs_entity");
+        try {
+            instance.onRemoved(source);
+            broadcastEcsEntityRemoved(source, instance);
+            source.markDataSourceDirty(CoreDataSources.ECS_ENTITY_DATA_SOURCE.getId());
+        } finally {
+            resolveProcess(source, "remove_ecs_entity");
+        }
+        return true;
+    }
+
+    /**
+     * Marks an existing EcsEntityInstance as dirty so its updated data syncs to
+     * clients.
+     */
+    public static void markEcsEntityDirty(OriginSource source, Identifier ecsEntityId) {
+        EcsEntityHolder holder = getEcsEntityHolder(source);
+        if (ecsEntityId == null || !holder.hasEcsEntity(ecsEntityId)) {
+            return;
+        }
+
+        String processKey = "modified_ecs_entity_" + random.nextLong();
+        source.startProcess(processKey);
+        try {
+            holder.markEcsEntityDirty(ecsEntityId);
+            source.markDataSourceDirty(CoreDataSources.ECS_ENTITY_DATA_SOURCE.getId());
+        } finally {
+            resolveProcess(source, processKey);
+        }
+    }
+
+    // ──Event Broadcasts───────────────────────────────────────────────────────
+
+    public static boolean broadcastEcsEntityAddedAttempt(OriginSource source, EcsEntityInstance instance) {
+        EcsEntityEvent.Added.Pre pre = new EcsEntityEvent.Added.Pre(source, instance);
         NeoForge.EVENT_BUS.post(pre);
         return !pre.isCanceled();
     }
@@ -204,40 +350,6 @@ public class AscensionOriginSourceHelper {
             instance.applyToEntity(entity);
         }
         NeoForge.EVENT_BUS.post(new EcsEntityEvent.Added.Post(source, instance));
-    }
-
-    /**
-     * ONLY USE IF YOU'RE OKAY BREAKING INVARIENT INDICIES
-     *
-     * So... this breaks those, they're how other EcsEntities keep track of this one
-     * if it evolves. So, basicly, this is okay using on 1) EcsEntities added by an
-     * item and *only* an item, and whenever else you know this EcsEntity wasn't
-     * added by another EcsEntity.
-     */
-    public static boolean removeEcsEntityFinal(OriginSource source, Identifier technique) {
-        EcsEntityInstance instance = technique == null ? null : getEcsEntity(source, technique);
-        if (instance == null || !broadcastEcsEntityRemovedAttempt(source, instance)) {
-            return false;
-        }
-        if (!getEcsEntityHolder(source).removeEcsEntityFinal(technique)) {
-            return false;
-        }
-
-        source.startProcess("remove_ecs_entity");
-        instance.onRemoved(source);
-        broadcastEcsEntityRemoved(source, instance);
-        source.markDataSourceDirty(CoreDataSources.ECS_ENTITY_DATA_SOURCE.getId());
-        resolveProcess(source, "remove_ecs_entity");
-        return true;
-    }
-
-    // should be used if you changed a techniques EcsEntityData
-    public static void markEcsEntityDirty(OriginSource source, Identifier technique) {
-        long id = random.nextLong();
-        source.startProcess("modified_ecs_entity" + id);
-        getEcsEntityHolder(source).markEcsEntityDirty(technique);
-        source.markDataSourceDirty(CoreDataSources.ECS_ENTITY_DATA_SOURCE.getId());
-        resolveProcess(source, "modified_ecs_entity" + id);
     }
 
     public static boolean broadcastEcsEntityRemovedAttempt(OriginSource source, EcsEntityInstance instance) {
@@ -252,7 +364,6 @@ public class AscensionOriginSourceHelper {
         }
         NeoForge.EVENT_BUS.post(new EcsEntityEvent.Removed.Post(source, instance));
     }
-
     // ──Physique Access────────────────────────────────────────────────────────
 
     public static @Nullable Identifier getPhysiqueId(OriginSource source) {
@@ -1002,10 +1113,6 @@ public class AscensionOriginSourceHelper {
             instance.applyToEntity(entity);
         }
         NeoForge.EVENT_BUS.post(new TechniqueEvent.Added.Post(source, instance));
-    }
-
-    public static boolean hasEcsEntity(OriginSource source, Identifier technique) {
-        return getEcsEntityHolder(source).hasEcsEntity(technique);
     }
 
     public static boolean broadcastTechniqueRemovedAttempt(OriginSource source, TechniqueInstance<?> instance) {

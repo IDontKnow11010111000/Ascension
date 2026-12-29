@@ -1,5 +1,8 @@
 package net.zic.ascension.datagen;
 
+import net.minecraft.client.renderer.item.properties.conditional.IsUsingItem;
+import net.minecraft.client.renderer.item.properties.numeric.UseDuration;
+import net.minecraft.client.renderer.item.properties.select.DisplayContext;
 import com.geckolib.renderer.internal.GeckolibItemSpecialRenderer;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
@@ -46,6 +49,7 @@ import net.zic.ascension.api.ascension.core.EcsRegistries;
 import net.zic.ascension.impl.core.system.ModelRegistrationSystem;
 import org.jspecify.annotations.NullMarked;
 
+import java.util.List;
 import java.util.Optional;
 
 @NullMarked
@@ -61,23 +65,27 @@ public class AscModelProvider extends ModelProvider {
 
         // Items
         Item tabletTexture = ModItems.TABLET_OF_DESTRUCTION_HUMAN.get();
-        itemModels.generateFlatItem(ModItems.TABLET_OF_DESTRUCTION_HUMAN.get(), tabletTexture, ModelTemplates.FLAT_ITEM);
-        itemModels.generateFlatItem(ModItems.TABLET_OF_DESTRUCTION_EARTH.get(), tabletTexture, ModelTemplates.FLAT_ITEM);
-        itemModels.generateFlatItem(ModItems.TABLET_OF_DESTRUCTION_HEAVEN.get(), tabletTexture, ModelTemplates.FLAT_ITEM);
-        itemModels.generateFlatItem(ModItems.TABLET_OF_DESTRUCTION_ASCENDANT.get(), tabletTexture, ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ModItems.TABLET_OF_DESTRUCTION_HUMAN.get(), tabletTexture,
+                ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ModItems.TABLET_OF_DESTRUCTION_EARTH.get(), tabletTexture,
+                ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ModItems.TABLET_OF_DESTRUCTION_HEAVEN.get(), tabletTexture,
+                ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ModItems.TABLET_OF_DESTRUCTION_ASCENDANT.get(), tabletTexture,
+                ModelTemplates.FLAT_ITEM);
 
         Item talismanTexture = ModItems.SPATIAL_RUPTURE_TALISMAN_T1.get();
-        itemModels.generateFlatItem(ModItems.SPATIAL_RUPTURE_TALISMAN_T1.get(), talismanTexture, ModelTemplates.FLAT_ITEM);
-        itemModels.generateFlatItem(ModItems.SPATIAL_RUPTURE_TALISMAN_T2.get(), talismanTexture, ModelTemplates.FLAT_ITEM);
-        itemModels.generateFlatItem(ModItems.SPATIAL_RUPTURE_TALISMAN_T3.get(), talismanTexture, ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ModItems.SPATIAL_RUPTURE_TALISMAN_T1.get(), talismanTexture,
+                ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ModItems.SPATIAL_RUPTURE_TALISMAN_T2.get(), talismanTexture,
+                ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ModItems.SPATIAL_RUPTURE_TALISMAN_T3.get(), talismanTexture,
+                ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.WORLD_AXIS_TALISMAN.get(), talismanTexture, ModelTemplates.FLAT_ITEM);
-        itemModels.generateFlatItem(ModItems.SOULSTEAD_RETURN_TALISMAN.get(), talismanTexture, ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ModItems.SOULSTEAD_RETURN_TALISMAN.get(), talismanTexture,
+                ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.VOID_MARKING_TALISMAN.get(), talismanTexture, ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.SOULBOUND_PACT_TALISMAN.get(), talismanTexture, ModelTemplates.FLAT_ITEM);
-
-
-
-
 
         itemModels.generateFlatItem(ModItems.DESOLATE_BONES.get(), ModelTemplates.FLAT_ITEM);
 
@@ -86,8 +94,7 @@ public class AscModelProvider extends ModelProvider {
         qiCompassModel(itemModels, ModItems.ADVANCED_QI_COMPASS.get());
         itemModels.generateFlatItem(ModItems.SPIRITUAL_STONE_UPGRADE_SMITHING_TEMPLATE.get(), ModelTemplates.FLAT_ITEM);
 
-
-        //Items Tools & Weapons
+        // Items Tools & Weapons
         itemModels.generateFlatItem(ModItems.BLACK_IRON_SWORD.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModels.generateFlatItem(ModItems.BLACK_IRON_BLADE.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModels.generateFlatItem(ModItems.BLACK_IRON_PICKAXE.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
@@ -104,7 +111,6 @@ public class AscModelProvider extends ModelProvider {
         itemModels.generateFlatItem(ModItems.FROST_SILVER_HOE.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModels.generateSpear(ModItems.FROST_SILVER_SPEAR.get());
 
-
         itemModels.generateFlatItem(ModItems.SPIRITUAL_STONE_SWORD.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModels.generateFlatItem(ModItems.SPIRITUAL_STONE_BLADE.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModels.generateFlatItem(ModItems.SPIRITUAL_STONE_PICKAXE.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
@@ -112,7 +118,6 @@ public class AscModelProvider extends ModelProvider {
         itemModels.generateFlatItem(ModItems.SPIRITUAL_STONE_AXE.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModels.generateFlatItem(ModItems.SPIRITUAL_STONE_HOE.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModels.generateSpear(ModItems.SPIRITUAL_STONE_SPEAR.get());
-
 
         itemModels.generateFlatItem(ModItems.WOODEN_BLADE.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModels.generateFlatItem(ModItems.STONE_BLADE.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
@@ -164,7 +169,7 @@ public class AscModelProvider extends ModelProvider {
         proceduralPillModel(itemModels, ModItems.PROCEDURAL_PILL.get());
         pillItemModel(itemModels, ModItems.PILL_RESIDUE.get(), "pill_residue");
 
-        //Key Items
+        // Key Items
         itemModels.generateFlatItem(ModItems.BLOODLINE_ESSENCE.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.PHYSIQUE_ESSENCE.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.TECHNIQUE_MANUAL.get(), ModelTemplates.FLAT_ITEM);
@@ -174,8 +179,7 @@ public class AscModelProvider extends ModelProvider {
         itemModels.generateFlatItem(ModItems.TECHNIQUE_BINDER.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.TECHNIQUE_PAGE.get(), ModelTemplates.FLAT_ITEM);
 
-
-        //Herb Items
+        // Herb Items
         herbItemModel(itemModels, ModItems.JADE_DEW_GRASS.get());
         itemModels.generateFlatItem(ModItems.JADE_DEW_GRASS_SEEDS.get(), ModelTemplates.FLAT_ITEM);
         herbItemModel(itemModels, ModItems.GINSENG.get(), "ginseng");
@@ -190,8 +194,7 @@ public class AscModelProvider extends ModelProvider {
         herbItemModel(itemModels, ModItems.HEAVENLY_THUNDER_PEACH.get());
         herbItemModel(itemModels, ModItems.NINE_SUN_FIRE_ROOT.get());
 
-
-        //Herb Blocks
+        // Herb Blocks
         herbBlockModelRotated(blockModels, ModBlocks.LINGZHI_MUSHROOM_B.get());
         herbBlockModelRotated(blockModels, ModBlocks.BLOOD_LINGZHI_MUSHROOM_B.get());
         cultivationSoilModel(blockModels);
@@ -200,16 +203,16 @@ public class AscModelProvider extends ModelProvider {
         herbCutoutCropModel(blockModels, ModBlocks.GINSENG_CROP.get(), "ginseng");
         herbCutoutCropModel(blockModels, ModBlocks.FIRE_GINSENG_CROP.get(), "hundred_year_fire_ginseng");
         herbCutoutCropModel(blockModels, ModBlocks.SNOW_GINSENG_CROP.get(), "hundred_year_snow_ginseng");
-        lilyPadHerbCropModel(blockModels, ModBlocks.MOONWELL_JADE_LOTUS_CROP.get(), "moonwell_jade_lotus", "frostglass_lotus");
+        lilyPadHerbCropModel(blockModels, ModBlocks.MOONWELL_JADE_LOTUS_CROP.get(), "moonwell_jade_lotus",
+                "frostglass_lotus");
 
         herbCutoutCropModel(blockModels, ModBlocks.NINE_SUN_FIRE_ROOT_CROP.get(), "nine_sun_root");
         herbCutoutCropModel(blockModels, ModBlocks.WHITE_JADE_ORCHID_CROP.get(), "white_jade_orchid");
 
-
         podHerbModel(blockModels, ModBlocks.PEACH_POD.get(), "peach");
         podHerbModel(blockModels, ModBlocks.HEAVENLY_THUNDER_PEACH_POD.get(), "heavenly_thunder_peach");
 
-        //Ore Models
+        // Ore Models
         itemModels.generateFlatItem(ModItems.JADE.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.RAW_FROST_SILVER.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.FROST_SILVER_NUGGET.get(), ModelTemplates.FLAT_ITEM);
@@ -218,7 +221,7 @@ public class AscModelProvider extends ModelProvider {
         itemModels.generateFlatItem(ModItems.BLACK_IRON_INGOT.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.BLACK_IRON_NUGGET.get(), ModelTemplates.FLAT_ITEM);
 
-        //Stack sized item models
+        // Stack sized item models
         stackCountItemModel(itemModels, ModItems.SPIRITUAL_STONE.get(), "_small",
                 new StackTier(16, "_medium"),
                 new StackTier(32, "_large"));
@@ -227,34 +230,30 @@ public class AscModelProvider extends ModelProvider {
                 new StackTier(16, "_medium"),
                 new StackTier(32, "_large"));
 
-
-
-        //Fluids
+        // Fluids
         itemModels.generateFlatItem(ModItems.LIQUIFIED_SPIRITUAL_QI_BUCKET.get(), ModelTemplates.FLAT_ITEM);
 
-
-
-
-        //Trees
+        // Trees
         blockModels.family(ModBlocks.PEACH_PLANKS.get()).generateFor(AscBlockFamilies.PEACH_PLANKS);
-        blockModels.woodProvider(ModBlocks.PEACH_LOG.get()).logWithHorizontal(ModBlocks.PEACH_LOG.get()).wood(ModBlocks.PEACH_WOOD.get());
-        blockModels.woodProvider(ModBlocks.STRIPPED_PEACH_LOG.get()).logWithHorizontal(ModBlocks.STRIPPED_PEACH_LOG.get()).wood(ModBlocks.STRIPPED_PEACH_WOOD.get());
+        blockModels.woodProvider(ModBlocks.PEACH_LOG.get()).logWithHorizontal(ModBlocks.PEACH_LOG.get())
+                .wood(ModBlocks.PEACH_WOOD.get());
+        blockModels.woodProvider(ModBlocks.STRIPPED_PEACH_LOG.get())
+                .logWithHorizontal(ModBlocks.STRIPPED_PEACH_LOG.get()).wood(ModBlocks.STRIPPED_PEACH_WOOD.get());
 
         blockModels.createTintedLeaves(ModBlocks.PEACH_LEAVES.get(), TexturedModel.LEAVES, -12012255);
-        blockModels.createPlantWithDefaultItem(ModBlocks.PEACH_SAPLING.get(), ModBlocks.POTTED_PEACH_SAPLING.get(), BlockModelGenerators.PlantType.TINTED);
+        blockModels.createPlantWithDefaultItem(ModBlocks.PEACH_SAPLING.get(), ModBlocks.POTTED_PEACH_SAPLING.get(),
+                BlockModelGenerators.PlantType.TINTED);
 
         blockModels.family(ModBlocks.IRONWOOD_PLANKS.get()).generateFor(AscBlockFamilies.IRONWOOD_PLANKS);
-        blockModels.woodProvider(ModBlocks.IRONWOOD_LOG.get()).logWithHorizontal(ModBlocks.IRONWOOD_LOG.get()).wood(ModBlocks.IRONWOOD_WOOD.get());
-        blockModels.woodProvider(ModBlocks.STRIPPED_IRONWOOD_LOG.get()).logWithHorizontal(ModBlocks.STRIPPED_IRONWOOD_LOG.get()).wood(ModBlocks.STRIPPED_IRONWOOD_WOOD.get());
+        blockModels.woodProvider(ModBlocks.IRONWOOD_LOG.get()).logWithHorizontal(ModBlocks.IRONWOOD_LOG.get())
+                .wood(ModBlocks.IRONWOOD_WOOD.get());
+        blockModels.woodProvider(ModBlocks.STRIPPED_IRONWOOD_LOG.get())
+                .logWithHorizontal(ModBlocks.STRIPPED_IRONWOOD_LOG.get()).wood(ModBlocks.STRIPPED_IRONWOOD_WOOD.get());
         blockModels.createTrivialBlock(ModBlocks.IRONWOOD_LEAVES.get(), TexturedModel.LEAVES);
-        blockModels.createCrossBlockWithDefaultItem(ModBlocks.IRONWOOD_SAPLING.get(), BlockModelGenerators.PlantType.NOT_TINTED);
+        blockModels.createCrossBlockWithDefaultItem(ModBlocks.IRONWOOD_SAPLING.get(),
+                BlockModelGenerators.PlantType.NOT_TINTED);
 
-
-
-
-
-
-        //Blocks
+        // Blocks
         blockModels.createTrivialCube(ModBlocks.JADE_ORE.get());
         blockModels.createTrivialCube(ModBlocks.JADE_BLOCK.get());
         blockModels.createTrivialCube(ModBlocks.FROST_SILVER_ORE.get());
@@ -265,26 +264,22 @@ public class AscModelProvider extends ModelProvider {
         vanillaBlockModel(blockModels, ModBlocks.AUCTION_BIDDER.get(), "block/polished_blackstone_bricks");
         blockModels.createTrivialCube(ModBlocks.SPIRIT_VEIN.get());
 
-        //Cushions
+        // Cushions
         ModBlocks.CUSHIONS.forEach(cushion -> blockModels.createNonTemplateModelBlock(cushion.get()));
-
 
         itemModels.itemModelOutput.accept(ModBlocks.ALCHEMY_FURNACE.get().asItem(),
                 new SpecialModelWrapper.Unbaked(
                         AscensionCraft.prefix("item/alchemy_furnace"),
                         Optional.empty(),
-                        new GeckolibItemSpecialRenderer.Unbaked<AlchemyFurnaceItem>()
-                ));
-
+                        new GeckolibItemSpecialRenderer.Unbaked<AlchemyFurnaceItem>()));
 
         itemModels.itemModelOutput.accept(ModBlocks.INSIGHT_ALCHEMY_FURNACE.get().asItem(),
                 new SpecialModelWrapper.Unbaked(
                         AscensionCraft.prefix("item/alchemy_furnace"),
                         Optional.empty(),
-                        new GeckolibItemSpecialRenderer.Unbaked<AlchemyFurnaceItem>()
-                ));
+                        new GeckolibItemSpecialRenderer.Unbaked<AlchemyFurnaceItem>()));
 
-        //Block Entities
+        // Block Entities
         fermentingBarrelModel(blockModels);
         spiritualStoneClusterModel(blockModels);
         spiritualStoneClusterModel2(blockModels);
@@ -297,10 +292,10 @@ public class AscModelProvider extends ModelProvider {
                         BlockModelGenerators.plainVariant(AscensionCraft.prefix("block/alchemy_furnace")))
                         .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
 
-        //Fluids
+        // Fluids
         blockModels.createNonTemplateModelBlock(ModBlocks.LIQUIFIED_SPIRITUAL_QI_BLOCK.get());
 
-        //Spawn Eggs
+        // Spawn Eggs
         itemModels.generateFlatItem(ModItems.TREASURE_RAT_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.MALE_CULTIVATOR_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.FEMALE_CULTIVATOR_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
@@ -308,8 +303,6 @@ public class AscModelProvider extends ModelProvider {
         itemModels.generateFlatItem(ModItems.SECT_MASTER_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.YOUNG_MASTER_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
     }
-
-
 
     private void qiCompassModel(ItemModelGenerators itemModels, Item item) {
         String itemPath = BuiltInRegistries.ITEM.getKey(item).getPath();
@@ -320,7 +313,8 @@ public class AscModelProvider extends ModelProvider {
             Identifier model = ModelTemplates.TWO_LAYERED_ITEM.create(
                     AscensionCraft.prefix("item/" + itemPath + "_" + suffix),
                     new TextureMapping().put(TextureSlot.LAYER0, face)
-                            .put(TextureSlot.LAYER1, new Material(AscensionCraft.prefix("item/compass/needle_" + suffix))),
+                            .put(TextureSlot.LAYER1,
+                                    new Material(AscensionCraft.prefix("item/compass/needle_" + suffix))),
                     itemModels.modelOutput);
             frames[frame] = ItemModelUtils.plainModel(model);
         }
@@ -336,7 +330,8 @@ public class AscModelProvider extends ModelProvider {
     }
 
     @SuppressWarnings("SameParameterValue")
-    private void stackCountItemModel(ItemModelGenerators itemModels, Item item, String fallbackSuffix, StackTier... tiers) {
+    private void stackCountItemModel(ItemModelGenerators itemModels, Item item, String fallbackSuffix,
+            StackTier... tiers) {
         String itemPath = BuiltInRegistries.ITEM.getKey(item).getPath();
         ItemModel.Unbaked fallback = flatTierModel(itemModels, itemPath, fallbackSuffix);
 
@@ -350,7 +345,6 @@ public class AscModelProvider extends ModelProvider {
                 ItemModelUtils.rangeSelect(new Count(false), 1.0f, fallback, overrides));
     }
 
-
     private ItemModel.Unbaked flatTierModel(ItemModelGenerators itemModels, String itemPath, String suffix) {
         Identifier model = ModelTemplates.FLAT_ITEM.create(
                 Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "item/" + itemPath + suffix),
@@ -360,8 +354,8 @@ public class AscModelProvider extends ModelProvider {
         return ItemModelUtils.plainModel(model);
     }
 
-
-    private record StackTier(float threshold, String suffix) {}
+    private record StackTier(float threshold, String suffix) {
+    }
 
     private void spiritualStoneClusterModel(BlockModelGenerators blockModels) {
         Block block = ModBlocks.SPIRITUAL_STONE_CLUSTER.get();
@@ -374,9 +368,12 @@ public class AscModelProvider extends ModelProvider {
                                 .select(Direction.UP, BlockModelGenerators.NOP)
                                 .select(Direction.DOWN, BlockModelGenerators.X_ROT_180)
                                 .select(Direction.NORTH, BlockModelGenerators.X_ROT_90)
-                                .select(Direction.SOUTH, BlockModelGenerators.X_ROT_90.then(BlockModelGenerators.Y_ROT_180))
-                                .select(Direction.EAST, BlockModelGenerators.X_ROT_90.then(BlockModelGenerators.Y_ROT_90))
-                                .select(Direction.WEST, BlockModelGenerators.X_ROT_90.then(BlockModelGenerators.Y_ROT_270))));
+                                .select(Direction.SOUTH,
+                                        BlockModelGenerators.X_ROT_90.then(BlockModelGenerators.Y_ROT_180))
+                                .select(Direction.EAST,
+                                        BlockModelGenerators.X_ROT_90.then(BlockModelGenerators.Y_ROT_90))
+                                .select(Direction.WEST,
+                                        BlockModelGenerators.X_ROT_90.then(BlockModelGenerators.Y_ROT_270))));
 
         blockModels.registerSimpleItemModel(block, model);
     }
@@ -392,9 +389,12 @@ public class AscModelProvider extends ModelProvider {
                                 .select(Direction.UP, BlockModelGenerators.NOP)
                                 .select(Direction.DOWN, BlockModelGenerators.X_ROT_180)
                                 .select(Direction.NORTH, BlockModelGenerators.X_ROT_90)
-                                .select(Direction.SOUTH, BlockModelGenerators.X_ROT_90.then(BlockModelGenerators.Y_ROT_180))
-                                .select(Direction.EAST, BlockModelGenerators.X_ROT_90.then(BlockModelGenerators.Y_ROT_90))
-                                .select(Direction.WEST, BlockModelGenerators.X_ROT_90.then(BlockModelGenerators.Y_ROT_270))));
+                                .select(Direction.SOUTH,
+                                        BlockModelGenerators.X_ROT_90.then(BlockModelGenerators.Y_ROT_180))
+                                .select(Direction.EAST,
+                                        BlockModelGenerators.X_ROT_90.then(BlockModelGenerators.Y_ROT_90))
+                                .select(Direction.WEST,
+                                        BlockModelGenerators.X_ROT_90.then(BlockModelGenerators.Y_ROT_270))));
 
         blockModels.registerSimpleItemModel(block, model);
     }
@@ -406,8 +406,7 @@ public class AscModelProvider extends ModelProvider {
         for (int visualStage = 0; visualStage < growthStages; visualStage++) {
             stageModels[visualStage] = Identifier.fromNamespaceAndPath(
                     AscensionCraft.MOD_ID,
-                    "block/herbs/" + texturePath + "_stage_" + visualStage
-            );
+                    "block/herbs/" + texturePath + "_stage_" + visualStage);
         }
 
         MultiPartGenerator blockState = MultiPartGenerator.multiPart(block);
@@ -469,26 +468,28 @@ public class AscModelProvider extends ModelProvider {
                                 .select(Direction.UP, BlockModelGenerators.NOP)
                                 .select(Direction.DOWN, BlockModelGenerators.X_ROT_180)
                                 .select(Direction.NORTH, BlockModelGenerators.X_ROT_90)
-                                .select(Direction.SOUTH, BlockModelGenerators.X_ROT_90.then(BlockModelGenerators.Y_ROT_180))
-                                .select(Direction.EAST, BlockModelGenerators.X_ROT_90.then(BlockModelGenerators.Y_ROT_90))
-                                .select(Direction.WEST, BlockModelGenerators.X_ROT_90.then(BlockModelGenerators.Y_ROT_270))));
+                                .select(Direction.SOUTH,
+                                        BlockModelGenerators.X_ROT_90.then(BlockModelGenerators.Y_ROT_180))
+                                .select(Direction.EAST,
+                                        BlockModelGenerators.X_ROT_90.then(BlockModelGenerators.Y_ROT_90))
+                                .select(Direction.WEST,
+                                        BlockModelGenerators.X_ROT_90.then(BlockModelGenerators.Y_ROT_270))));
 
         blockModels.registerSimpleItemModel(block, model);
     }
 
-
     private void vanillaBlockModel(BlockModelGenerators blockModels, Block block, String vanillaModelPath) {
         Identifier model = Identifier.fromNamespaceAndPath("minecraft", vanillaModelPath);
         blockModels.blockStateOutput.accept(
-                BlockModelGenerators.createSimpleBlock(block, BlockModelGenerators.plainVariant(model))
-        );
+                BlockModelGenerators.createSimpleBlock(block, BlockModelGenerators.plainVariant(model)));
         blockModels.registerSimpleItemModel(block, model);
     }
 
     private void cultivationSoilModel(BlockModelGenerators blockModels) {
         Block block = ModBlocks.CULTIVATION_SOIL.get();
         Identifier farmlandModel = Identifier.fromNamespaceAndPath("minecraft", "block/farmland");
-        blockModels.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(block, BlockModelGenerators.plainVariant(farmlandModel)));
+        blockModels.blockStateOutput.accept(
+                BlockModelGenerators.createSimpleBlock(block, BlockModelGenerators.plainVariant(farmlandModel)));
         blockModels.registerSimpleItemModel(block, farmlandModel);
     }
 
@@ -528,10 +529,11 @@ public class AscModelProvider extends ModelProvider {
                                 .tintindex(0)))
                 .build();
 
-        Identifier model = template.create(ModelLocationUtils.getModelLocation(block), TextureMapping.cube(lilyPadTexture), blockModels.modelOutput);
-        blockModels.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(block, BlockModelGenerators.plainVariant(model)));
+        Identifier model = template.create(ModelLocationUtils.getModelLocation(block),
+                TextureMapping.cube(lilyPadTexture), blockModels.modelOutput);
+        blockModels.blockStateOutput
+                .accept(BlockModelGenerators.createSimpleBlock(block, BlockModelGenerators.plainVariant(model)));
     }
-
 
     private void herbCutoutCropModel(BlockModelGenerators blockModels, HerbCropBlock block) {
         herbCutoutCropModel(blockModels, block, block.definition().id().getPath());
@@ -543,16 +545,15 @@ public class AscModelProvider extends ModelProvider {
         String herbPath = block.definition().id().getPath();
 
         for (int visualStage = 0; visualStage < growthStages; visualStage++) {
-            Identifier model = Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "block/herbs/" + herbPath + "_stage" + visualStage);
+            Identifier model = Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID,
+                    "block/herbs/" + herbPath + "_stage" + visualStage);
             Material texture = new Material(Identifier.fromNamespaceAndPath(
                     AscensionCraft.MOD_ID,
-                    "block/herbs/" + texturePath + "_stage" + visualStage
-            ));
+                    "block/herbs/" + texturePath + "_stage" + visualStage));
             stageModels[visualStage] = ModelTemplates.CROP.create(
                     model,
                     TextureMapping.crop(texture),
-                    blockModels.modelOutput
-            );
+                    blockModels.modelOutput);
         }
 
         MultiPartGenerator blockState = MultiPartGenerator.multiPart(block);
@@ -561,28 +562,33 @@ public class AscModelProvider extends ModelProvider {
             int visualStage = Math.min(stage, block.definition().maxGrowthStage());
             blockState.with(
                     BlockModelGenerators.condition().term(HerbCropBlock.STAGE, stage),
-                    BlockModelGenerators.plainVariant(stageModels[visualStage])
-            );
+                    BlockModelGenerators.plainVariant(stageModels[visualStage]));
         }
 
         blockModels.blockStateOutput.accept(blockState);
     }
 
     @SuppressWarnings("SameParameterValue")
-    private void lilyPadHerbCropModel(BlockModelGenerators blockModels, LilyPadHerbCropBlock block, String texturePath, String rareTexturePath) {
+    private void lilyPadHerbCropModel(BlockModelGenerators blockModels, LilyPadHerbCropBlock block, String texturePath,
+            String rareTexturePath) {
         int growthStages = block.definition().growthStages();
         Identifier[] stageModels = new Identifier[growthStages];
         String herbPath = block.definition().id().getPath();
 
         for (int visualStage = 0; visualStage < growthStages; visualStage++) {
-            Identifier model = Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "block/herbs/" + herbPath + "_stage" + visualStage);
-            Material texture = new Material(Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "block/herbs/" + texturePath + "_stage" + visualStage));
-            stageModels[visualStage] = ModelTemplates.CROSS.create(model, TextureMapping.cross(texture), blockModels.modelOutput);
+            Identifier model = Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID,
+                    "block/herbs/" + herbPath + "_stage" + visualStage);
+            Material texture = new Material(Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID,
+                    "block/herbs/" + texturePath + "_stage" + visualStage));
+            stageModels[visualStage] = ModelTemplates.CROSS.create(model, TextureMapping.cross(texture),
+                    blockModels.modelOutput);
         }
 
         int matureStage = block.definition().maxGrowthStage();
-        Identifier rareModel = Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "block/herbs/" + rareTexturePath + "_stage" + matureStage);
-        Material rareTexture = new Material(Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "block/herbs/" + rareTexturePath + "_stage" + matureStage));
+        Identifier rareModel = Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID,
+                "block/herbs/" + rareTexturePath + "_stage" + matureStage);
+        Material rareTexture = new Material(Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID,
+                "block/herbs/" + rareTexturePath + "_stage" + matureStage));
         ModelTemplates.CROSS.create(rareModel, TextureMapping.cross(rareTexture), blockModels.modelOutput);
 
         MultiPartGenerator blockState = MultiPartGenerator.multiPart(block);
@@ -591,22 +597,24 @@ public class AscModelProvider extends ModelProvider {
             int visualStage = Math.min(stage, matureStage);
 
             blockState.with(
-                    BlockModelGenerators.condition().term(HerbCropBlock.STAGE, stage).term(LilyPadHerbCropBlock.RARE_VARIANT, false),
-                    BlockModelGenerators.plainVariant(stageModels[visualStage])
-            );
+                    BlockModelGenerators.condition().term(HerbCropBlock.STAGE, stage)
+                            .term(LilyPadHerbCropBlock.RARE_VARIANT, false),
+                    BlockModelGenerators.plainVariant(stageModels[visualStage]));
             blockState.with(
-                    BlockModelGenerators.condition().term(HerbCropBlock.STAGE, stage).term(LilyPadHerbCropBlock.RARE_VARIANT, true),
-                    BlockModelGenerators.plainVariant(stage >= matureStage ? rareModel : stageModels[visualStage])
-            );
+                    BlockModelGenerators.condition().term(HerbCropBlock.STAGE, stage)
+                            .term(LilyPadHerbCropBlock.RARE_VARIANT, true),
+                    BlockModelGenerators.plainVariant(stage >= matureStage ? rareModel : stageModels[visualStage]));
         }
 
         blockModels.blockStateOutput.accept(blockState);
     }
 
-    // Imma be fr, this took a while to find 'cause I got lost in the neoforge documentation...
+    // Imma be fr, this took a while to find 'cause I got lost in the neoforge
+    // documentation...
     private void soulImplementModels(ItemModelGenerators itemModels) {
         for (String form : List.of("sword", "blade", "axe", "mace", "fist")) {
-            soulImplementItem(itemModels, form, soulImplementModel(itemModels, form, ModelTemplates.FLAT_HANDHELD_ITEM));
+            soulImplementItem(itemModels, form,
+                    soulImplementModel(itemModels, form, ModelTemplates.FLAT_HANDHELD_ITEM));
         }
 
         ModelTemplate scytheTemplate = ExtendedModelTemplateBuilder.builder()
@@ -635,7 +643,8 @@ public class AscModelProvider extends ModelProvider {
         ItemModel.Unbaked pulling2 = soulImplementModel(itemModels, "bow_pulling_2", bowTemplate);
         soulImplementItem(itemModels, "bow", ItemModelUtils.conditional(new IsUsingItem(),
                 ItemModelUtils.rangeSelect(new UseDuration(false), 0.05F, pulling0,
-                        ItemModelUtils.override(pulling1, 0.65F), ItemModelUtils.override(pulling2, 0.9F)), bow));
+                        ItemModelUtils.override(pulling1, 0.65F), ItemModelUtils.override(pulling2, 0.9F)),
+                bow));
     }
 
     private ItemModel.Unbaked soulImplementModel(ItemModelGenerators itemModels, String form, ModelTemplate template) {
@@ -688,7 +697,7 @@ public class AscModelProvider extends ModelProvider {
     }
 
     private void chakram3dModel(ItemModelGenerators itemModels, ChakramTier tier) {
-        String itemPath = tier.itemName();          // e.g. "copper_chakram"
+        String itemPath = tier.itemName(); // e.g. "copper_chakram"
         Identifier modelId = Identifier.fromNamespaceAndPath(
                 AscensionCraft.MOD_ID, "item/" + itemPath + "_3d");
         Identifier parentId = Identifier.fromNamespaceAndPath(
@@ -707,13 +716,14 @@ public class AscModelProvider extends ModelProvider {
                 itemModels.modelOutput);
     }
 
-
     private void proceduralPillModel(ItemModelGenerators itemModels, Item item) {
         Identifier model = ModelTemplates.TWO_LAYERED_ITEM.create(
                 ModelLocationUtils.getModelLocation(item),
                 new TextureMapping()
-                        .put(TextureSlot.LAYER0, new Material(AscensionCraft.prefix("item/pills/procedural_pill_paper")))
-                        .put(TextureSlot.LAYER1, new Material(AscensionCraft.prefix("item/pills/procedural_pill_overlay"))),
+                        .put(TextureSlot.LAYER0,
+                                new Material(AscensionCraft.prefix("item/pills/procedural_pill_paper")))
+                        .put(TextureSlot.LAYER1,
+                                new Material(AscensionCraft.prefix("item/pills/procedural_pill_overlay"))),
                 itemModels.modelOutput);
         itemModels.itemModelOutput.accept(item, ItemModelUtils.tintedModel(model,
                 new Constant(0xFFFFFF), new ProceduralPillTint()));
@@ -724,8 +734,7 @@ public class AscModelProvider extends ModelProvider {
                 ModelLocationUtils.getModelLocation(item),
                 TextureMapping.layer0(new Material(Identifier.fromNamespaceAndPath(
                         AscensionCraft.MOD_ID,
-                        "item/pills/" + texturePath
-                ))),
+                        "item/pills/" + texturePath))),
                 itemModels.modelOutput);
         itemModels.itemModelOutput.accept(item, ItemModelUtils.plainModel(model));
     }
@@ -739,8 +748,7 @@ public class AscModelProvider extends ModelProvider {
                 ModelLocationUtils.getModelLocation(item),
                 TextureMapping.layer0(new Material(Identifier.fromNamespaceAndPath(
                         AscensionCraft.MOD_ID,
-                        "item/herbs/" + texturePath
-                ))),
+                        "item/herbs/" + texturePath))),
                 itemModels.modelOutput);
         itemModels.itemModelOutput.accept(item, ItemModelUtils.plainModel(model));
     }

@@ -9,15 +9,13 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.network.codec.ByteBufCodecs;
 import com.mojang.serialization.DynamicOps;
 import net.minecraft.resources.Identifier;
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.MapCodec;
-import net.minecraft.network.codec.ByteBufCodecs;
-import com.mojang.serialization.DynamicOps;
 import net.zic.ascension.api.rpg_engine.source.data_source.util.SerializerHandler;
 import net.zic.ascension.api.rpg_engine.source.data_source.util.SyncHandler;
+import net.zic.ascension.api.rpg_engine.source.OriginSourceEvent;
 import net.zic.ascension.api.ascension.core.component.EcsComponent;
 import com.mojang.serialization.MapLike;
 
+import java.util.Set;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -92,4 +90,8 @@ public interface EcsComponent<D extends EcsComponentData> {
     }
 
     Identifier identifier();
+
+    default Set<Class<OriginSourceEvent>> recheckOn() {
+        return Set.of();
+    }
 }

@@ -1,6 +1,7 @@
 package net.zic.ascension.impl.core.component;
 
 import net.minecraft.network.codec.ByteBufCodecs;
+import com.google.gson.JsonElement;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import com.mojang.serialization.Codec;

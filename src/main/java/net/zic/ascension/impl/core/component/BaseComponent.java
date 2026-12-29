@@ -1,6 +1,7 @@
 package net.zic.ascension.impl.core.component;
 
 import net.minecraft.core.RegistryAccess;
+import com.google.gson.JsonElement;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.storage.ValueInput;

@@ -2,25 +2,20 @@ package net.zic.ascension.api.ascension.event.skill;
 
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.Identifier;
-import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.ICancellableEvent;
 import net.zic.ascension.api.ascension.core.skill.Skill;
 import net.zic.ascension.api.ascension.core.skill.SkillData;
 import net.zic.ascension.api.ascension.core.skill.SkillInstance;
 import net.zic.ascension.api.ascension.core.skill.SkillProgressionSnapshot;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
+import net.zic.ascension.api.rpg_engine.source.OriginSourceEvent;
 
-public abstract class SkillEvent extends Event {
-    private final OriginSource source;
+public abstract class SkillEvent extends OriginSourceEvent {
     private final SkillInstance<?> instance;
 
     protected SkillEvent(OriginSource source, SkillInstance<?> instance) {
-        this.source = source;
+        super(source);
         this.instance = instance;
-    }
-
-    public OriginSource getSource() {
-        return source;
     }
 
     public SkillInstance<?> getSkillInstance() {
@@ -85,8 +80,7 @@ public abstract class SkillEvent extends Event {
                 SkillInstance<?> instance,
                 SkillProgressionSnapshot previous,
                 SkillProgressionSnapshot current,
-                Reason reason
-        ) {
+                Reason reason) {
             super(source, instance);
             this.previous = previous;
             this.current = current;
@@ -124,8 +118,7 @@ public abstract class SkillEvent extends Event {
                 OriginSource source,
                 SkillInstance<?> instance,
                 int permanentProgression,
-                int maximumProgression
-        ) {
+                int maximumProgression) {
             super(source, instance);
             this.permanentProgression = permanentProgression;
             this.absoluteMaximumProgression = Math.max(1, maximumProgression);

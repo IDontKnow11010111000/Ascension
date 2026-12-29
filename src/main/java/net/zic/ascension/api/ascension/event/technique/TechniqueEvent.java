@@ -1,24 +1,19 @@
 package net.zic.ascension.api.ascension.event.technique;
 
 import net.minecraft.resources.Identifier;
-import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.ICancellableEvent;
 import net.zic.ascension.api.ascension.core.technique.Technique;
 import net.zic.ascension.api.ascension.core.technique.TechniqueData;
 import net.zic.ascension.api.ascension.core.technique.TechniqueInstance;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
+import net.zic.ascension.api.rpg_engine.source.OriginSourceEvent;
 
-public abstract class TechniqueEvent extends Event {
-    private final OriginSource source;
+public abstract class TechniqueEvent extends OriginSourceEvent {
     private final TechniqueInstance<?> instance;
 
     protected TechniqueEvent(OriginSource source, TechniqueInstance<?> instance) {
-        this.source = source;
+        super(source);
         this.instance = instance;
-    }
-
-    public OriginSource getSource() {
-        return source;
     }
 
     public TechniqueInstance<?> getTechniqueInstance() {

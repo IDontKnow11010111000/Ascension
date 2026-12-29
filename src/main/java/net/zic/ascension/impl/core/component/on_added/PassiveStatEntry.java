@@ -5,22 +5,22 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.Codec;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.ComponentSerialization;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.Identifier;
-import net.zic.zenithlib.stats.Stat;
 import net.zic.zenithlib.value_containers.typed.Modifier;
 
+import java.util.Optional;
+
 public class PassiveStatEntry {
-    private final Identifier id;
+    private final Optional<Identifier> id;
     private final Identifier group;
     private final Identifier stat;
     private final Double value;
     private final boolean flat;
     private final int opGroup;
 
-    public PassiveStatEntry(Identifier id, Identifier group, Identifier stat, int opGroup, Double value, boolean flat) {
+    public PassiveStatEntry(Optional<Identifier> id, Identifier group, Identifier stat, int opGroup, Double value,
+            boolean flat) {
         this.id = id;
         this.group = group;
         this.stat = stat;
@@ -29,7 +29,7 @@ public class PassiveStatEntry {
         this.flat = flat;
     }
 
-    public Identifier getId() {
+    public Optional<Identifier> getId() {
         return id;
     }
 
@@ -37,8 +37,13 @@ public class PassiveStatEntry {
         return group;
     }
 
-    public Modifier<Double> buildModifier() {
-        return flat ? Modifier.flat(id, opGroup, value) : Modifier.multiplier(id, group, opGroup, value);
+    public Modifier<Double> buildModifier(Identifier baseId) {
+        if (id.isEmpty()) {
+            return flat ? Modifier.flat(baseId, opGroup, value) : Modifier.multiplier(baseId, group, opGroup, value);
+        } else {
+            return flat ? Modifier.flat(id.get(), opGroup, value)
+                    : Modifier.multiplier(id.get(), group, opGroup, value);
+        }
     }
 
     public Identifier getStat() {
@@ -59,7 +64,7 @@ public class PassiveStatEntry {
 
     public static MapCodec<PassiveStatEntry> codec() {
         return RecordCodecBuilder.mapCodec(instance -> instance
-                .group(Identifier.CODEC.fieldOf("id").forGetter(PassiveStatEntry::getId),
+                .group(Identifier.CODEC.optionalFieldOf("id").forGetter(PassiveStatEntry::getId),
                         Identifier.CODEC.fieldOf("group").forGetter(PassiveStatEntry::getGroup),
                         Identifier.CODEC.fieldOf("stat").forGetter(PassiveStatEntry::getStat),
                         Codec.INT.fieldOf("op_group").forGetter(PassiveStatEntry::getOpGroup),
@@ -69,7 +74,8 @@ public class PassiveStatEntry {
     }
 
     public static StreamCodec<RegistryFriendlyByteBuf, PassiveStatEntry> streamCodec() {
-        return StreamCodec.composite(Identifier.STREAM_CODEC, PassiveStatEntry::getId, Identifier.STREAM_CODEC,
+        return StreamCodec.composite(ByteBufCodecs.optional(Identifier.STREAM_CODEC), PassiveStatEntry::getId,
+                Identifier.STREAM_CODEC,
                 PassiveStatEntry::getGroup,
                 Identifier.STREAM_CODEC, PassiveStatEntry::getStat, ByteBufCodecs.INT,
                 PassiveStatEntry::getOpGroup, ByteBufCodecs.DOUBLE, PassiveStatEntry::getValue, ByteBufCodecs.BOOL,

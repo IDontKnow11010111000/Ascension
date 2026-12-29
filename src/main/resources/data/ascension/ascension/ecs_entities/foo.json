@@ -15,7 +15,6 @@
         "type": "ascension:on_added/passive_stat_component",
         "stats": [
             {
-                "id": "ascension:ecs_entity/foo",
                 "stat": "ascension:spirit",
                 "group": "ascension:foo",
                 "op_group": 0,
@@ -23,7 +22,6 @@
                 "flat": true
             },
             {
-                "id": "ascension:ecs_entity/foo",
                 "stat": "ascension:spirit",
                 "group": "ascension:foo",
                 "op_group": 0,

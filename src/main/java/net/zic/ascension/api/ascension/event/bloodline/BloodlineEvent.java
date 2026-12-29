@@ -1,24 +1,19 @@
 package net.zic.ascension.api.ascension.event.bloodline;
 
 import net.minecraft.resources.Identifier;
-import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.ICancellableEvent;
 import net.zic.ascension.api.ascension.core.bloodline.Bloodline;
 import net.zic.ascension.api.ascension.core.bloodline.BloodlineData;
 import net.zic.ascension.api.ascension.core.bloodline.BloodlineInstance;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
+import net.zic.ascension.api.rpg_engine.source.OriginSourceEvent;
 
-public abstract class BloodlineEvent extends Event {
-    private final OriginSource source;
+public abstract class BloodlineEvent extends OriginSourceEvent {
     private final BloodlineInstance<?> instance;
 
     protected BloodlineEvent(OriginSource source, BloodlineInstance<?> instance) {
-        this.source = source;
+        super(source);
         this.instance = instance;
-    }
-
-    public OriginSource getSource() {
-        return source;
     }
 
     public BloodlineInstance<?> getBloodlineInstance() {

@@ -1,26 +1,21 @@
 package net.zic.ascension.api.ascension.event.golden_core;
 
 import net.minecraft.resources.Identifier;
-import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.ICancellableEvent;
 import net.zic.ascension.api.ascension.core.golden_core.GoldenCore;
 import net.zic.ascension.api.ascension.core.golden_core.GoldenCoreData;
 import net.zic.ascension.api.ascension.core.golden_core.GoldenCoreInstance;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
+import net.zic.ascension.api.rpg_engine.source.OriginSourceEvent;
 
 import java.util.UUID;
 
-public abstract class GoldenCoreEvent extends Event {
-    private final OriginSource source;
+public abstract class GoldenCoreEvent extends OriginSourceEvent {
     private final GoldenCoreInstance<?> instance;
 
     protected GoldenCoreEvent(OriginSource source, GoldenCoreInstance<?> instance) {
-        this.source = source;
+        super(source);
         this.instance = instance;
-    }
-
-    public OriginSource getSource() {
-        return source;
     }
 
     public GoldenCoreInstance<?> getGoldenCoreInstance() {

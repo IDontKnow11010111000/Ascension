@@ -4,16 +4,9 @@ import net.zic.ascension.api.ascension.core.system.OnAddedSystem;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.zenithlib.stats.Stat;
 import net.zic.zenithlib.stats.ZenithStatHelper;
-import net.zic.zenithlib.value_containers.typed.Modifier;
-import net.zic.zenithlib.value_containers.typed.ModifierHolder;
-import net.zic.zenithlib.value_containers.typed.ValueContainer;
 import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntityInstance;
 import net.zic.ascension.impl.core.component.on_added.PassiveStatComponent;
-import net.zic.ascension.AscensionCraft;
 
-import java.util.function.Consumer;
-import java.util.function.Supplier;
-import java.util.function.UnaryOperator;
 import java.util.Optional;
 
 /**
@@ -30,9 +23,9 @@ public class PassiveStatSystem implements OnAddedSystem {
                         Stat stat = ZenithStatHelper.stat(modifier.getStat());
 
                         if (modifier.getFlat()) {
-                            source.addFlatStatModifier(stat, modifier.buildModifier());
+                            source.addFlatStatModifier(stat, modifier.buildModifier(instance.getEcsEntityId()));
                         } else {
-                            source.addMultiplierStatModifier(stat, modifier.buildModifier());
+                            source.addMultiplierStatModifier(stat, modifier.buildModifier(instance.getEcsEntityId()));
                         }
                     });
             source.updateEntityStatHolder();
@@ -49,7 +42,11 @@ public class PassiveStatSystem implements OnAddedSystem {
             component.get().getStats()
                     .forEach(modifier -> {
                         Stat stat = ZenithStatHelper.stat(modifier.getStat());
-                        source.removeStatModifier(stat, modifier.getId());
+                        if (modifier.getId().isPresent()) {
+                            source.removeStatModifier(stat, modifier.getId().get());
+                        } else {
+                            source.removeStatModifier(stat, instance.getEcsEntityId());
+                        }
                     });
             source.updateEntityStatHolder();
         }

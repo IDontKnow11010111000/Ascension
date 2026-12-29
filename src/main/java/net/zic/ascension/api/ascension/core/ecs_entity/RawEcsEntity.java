@@ -3,19 +3,11 @@ package net.zic.ascension.api.ascension.core.ecs_entity;
 import com.mojang.serialization.Codec;
 import net.minecraft.util.ExtraCodecs;
 import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.DataResult;
-import net.minecraft.network.codec.ByteBufCodecs;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonParser;
-import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.LivingEntity;
-import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.api.ascension.core.component.EcsComponent;
-import net.zic.ascension.api.ascension.core.EcsRegistries;
 import net.zic.ascension.AscensionCraft;
-import net.zic.ascension.api.ascension.core.component.EcsComponentData;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.zic.ascension.api.ascension.core.RegisterEcsEntity;
 
@@ -24,7 +16,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Map;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.ArrayList;
 

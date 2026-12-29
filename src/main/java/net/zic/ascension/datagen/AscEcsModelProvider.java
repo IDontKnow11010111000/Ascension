@@ -1,12 +1,9 @@
 package net.zic.ascension.datagen;
 
 import net.neoforged.neoforge.registries.DeferredItem;
-import com.geckolib.renderer.internal.GeckolibItemSpecialRenderer;
 import net.minecraft.core.Registry;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
-import net.minecraft.client.color.item.Dye;
 import net.minecraft.client.color.item.Constant;
 import net.minecraft.client.data.models.ModelProvider;
 import net.minecraft.client.data.models.MultiVariant;
@@ -17,7 +14,6 @@ import net.minecraft.client.data.models.model.*;
 import net.minecraft.client.renderer.item.ClientItem;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.RangeSelectItemModel;
-import net.minecraft.client.renderer.item.SpecialModelWrapper;
 import net.minecraft.client.renderer.item.properties.numeric.Count;
 import net.minecraft.client.renderer.item.properties.numeric.CompassAngle;
 import net.minecraft.client.renderer.item.properties.numeric.CompassAngleState;
@@ -42,7 +38,6 @@ import net.zic.ascension.common.blocks.crops.herbs.HerbCropBlock;
 import net.zic.ascension.common.blocks.crops.herbs.LilyPadHerbCropBlock;
 import net.zic.ascension.common.blocks.crops.herbs.PodHerbBlock;
 import net.zic.ascension.common.blocks.custom.SpiritualStoneClusterBlock;
-import net.zic.ascension.common.item.ModItems;
 import net.zic.ascension.common.item.weapons.ChakramTier;
 import net.zic.ascension.impl.core.system.BaseItemSystem;
 import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntity;

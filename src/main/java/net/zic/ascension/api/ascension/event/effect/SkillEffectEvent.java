@@ -38,8 +38,7 @@ public abstract class SkillEffectEvent extends Event {
                 UUID sourceEntity,
                 Identifier sourceSkill,
                 int duration,
-                double potency
-        ) {
+                double potency) {
             super(entity, definition);
             this.sourceEntity = sourceEntity;
             this.sourceSkill = sourceSkill;

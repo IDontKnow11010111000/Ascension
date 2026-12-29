@@ -3,7 +3,6 @@ package net.zic.ascension.datagen;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 import net.zic.ascension.impl.core.system.TranslationSystem;
-import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntity;
 import net.zic.ascension.AscensionCraft;
 
 public class AscLangProvider extends LanguageProvider {
@@ -34,7 +33,7 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.config.showExactValues", "Show Values");
 
         add("ascension.configuration.section.ascension.ascension.world.protection.toml", "World Skill Protection");
-        add("ascension.configuration.section.ascension.ascension.world.protection.toml.title", "World Skill Protection Engine");
+        add("ascension.configuration.section.ascension.ascension.world.protection.toml.title",
                 "World Skill Protection Engine");
         add("ascension.configuration.general", "General");
         add("ascension.configuration.general.button", "Configure");
@@ -45,44 +44,59 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.configuration.restoration.button", "Configure");
         add("ascension.configuration.restoration.tooltip", "Controls how and when modified blocks are restored.");
         add("ascension.configuration.delay_ticks", "Restoration Delay");
-        add("ascension.configuration.delay_ticks.tooltip", "Default delay before a modified block becomes eligible for restoration, measured in server ticks. 20 ticks equals one second at normal server speed.");
+        add("ascension.configuration.delay_ticks.tooltip",
+                "Default delay before a modified block becomes eligible for restoration, measured in server ticks. 20 ticks equals one second at normal server speed.");
         add("ascension.configuration.allow_custom_delay", "Allow Custom Restoration Delays");
-        add("ascension.configuration.allow_custom_delay.tooltip", "Allows skills and other systems to specify their own restoration delays instead of using the server default.");
+        add("ascension.configuration.allow_custom_delay.tooltip",
+                "Allows skills and other systems to specify their own restoration delays instead of using the server default.");
         add("ascension.configuration.extend_on_repeated_damage", "Extend on Repeated Damage");
-        add("ascension.configuration.extend_on_repeated_damage.tooltip", "Extends the restoration timer when a pending block is modified again.");
+        add("ascension.configuration.extend_on_repeated_damage.tooltip",
+                "Extends the restoration timer when a pending block is modified again.");
         add("ascension.configuration.progressive_restoration", "Progressive Restoration");
-        add("ascension.configuration.progressive_restoration.tooltip", "Restores eligible blocks in bottom-up, twenty-tick waves within each chunk. Takes full effect after restarting the server. Gravity support checks remain active when disabled.");
+        add("ascension.configuration.progressive_restoration.tooltip",
+                "Restores eligible blocks in bottom-up, twenty-tick waves within each chunk. Takes full effect after restarting the server. Gravity support checks remain active when disabled.");
         add("ascension.configuration.restoration_layer_interval_ticks", "Restoration Layer Interval");
-        add("ascension.configuration.restoration_layer_interval_ticks.tooltip", "Minimum delay in server ticks between four-block-high layers of the same restoration wave. Set to 0 for no additional visual pacing. Only applies to progressive restoration.");
+        add("ascension.configuration.restoration_layer_interval_ticks.tooltip",
+                "Minimum delay in server ticks between four-block-high layers of the same restoration wave. Set to 0 for no additional visual pacing. Only applies to progressive restoration.");
         add("ascension.configuration.effects", "Restoration Effects");
         add("ascension.configuration.effects.button", "Configure");
         add("ascension.configuration.effects.tooltip", "Controls visual and audio effects for restored terrain.");
         add("ascension.configuration.restoration_visuals", "Restoration Visuals");
-        add("ascension.configuration.restoration_visuals.tooltip", "Shows animated material fragments converging on restored blocks. Density adjusts automatically to client performance.");
+        add("ascension.configuration.restoration_visuals.tooltip",
+                "Shows animated material fragments converging on restored blocks. Density adjusts automatically to client performance.");
         add("ascension.configuration.restoration_sounds", "Restoration Sounds");
-        add("ascension.configuration.restoration_sounds.tooltip", "Plays occasional local material-specific reconstruction sounds.");
+        add("ascension.configuration.restoration_sounds.tooltip",
+                "Plays occasional local material-specific reconstruction sounds.");
         add("ascension.configuration.protection", "Block Protection");
         add("ascension.configuration.protection.button", "Configure");
         add("ascension.configuration.protection.tooltip", "Controls which blocks may be temporarily modified.");
         add("ascension.configuration.protect_inventories", "Protect Inventories");
-        add("ascension.configuration.protect_inventories.tooltip", "Prevents temporary modification of blocks exposing an item inventory. Block entities remain protected independently of this setting.");
+        add("ascension.configuration.protect_inventories.tooltip",
+                "Prevents temporary modification of blocks exposing an item inventory. Block entities remain protected independently of this setting.");
         add("ascension.configuration.protect_unbreakable", "Protect Unbreakable Blocks");
-        add("ascension.configuration.protect_unbreakable.tooltip", "Prevents temporary modification of blocks with negative destruction hardness.");
+        add("ascension.configuration.protect_unbreakable.tooltip",
+                "Prevents temporary modification of blocks with negative destruction hardness.");
         add("ascension.configuration.protect_fluids", "Protect Fluids");
-        add("ascension.configuration.protect_fluids.tooltip", "Prevents temporary modification of blocks containing fluids, including waterlogged blocks.");
+        add("ascension.configuration.protect_fluids.tooltip",
+                "Prevents temporary modification of blocks containing fluids, including waterlogged blocks.");
         add("ascension.configuration.whitelist_only", "Whitelist Only");
-        add("ascension.configuration.whitelist_only.tooltip", "Restricts temporary modifications to blocks included in the whitelist. Other protection rules still apply.");
+        add("ascension.configuration.whitelist_only.tooltip",
+                "Restricts temporary modifications to blocks included in the whitelist. Other protection rules still apply.");
         add("ascension.configuration.whitelist", "Block Whitelist");
         add("ascension.configuration.whitelist.button", "Edit List");
-        add("ascension.configuration.whitelist.tooltip", "Blocks permitted when whitelist-only mode is enabled. Supports block identifiers and tags prefixed with #.");
+        add("ascension.configuration.whitelist.tooltip",
+                "Blocks permitted when whitelist-only mode is enabled. Supports block identifiers and tags prefixed with #.");
         add("ascension.configuration.blacklist", "Block Blacklist");
         add("ascension.configuration.blacklist.button", "Edit List");
-        add("ascension.configuration.blacklist.tooltip", "Blocks that cannot be temporarily modified. Supports block identifiers and tags prefixed with #. Takes precedence over the whitelist.");
+        add("ascension.configuration.blacklist.tooltip",
+                "Blocks that cannot be temporarily modified. Supports block identifiers and tags prefixed with #. Takes precedence over the whitelist.");
         add("ascension.configuration.anti_exploit", "Anti-Exploit Protection");
         add("ascension.configuration.anti_exploit.button", "Configure");
-        add("ascension.configuration.anti_exploit.tooltip", "Safeguards against item duplication and conflicting block modifications.");
+        add("ascension.configuration.anti_exploit.tooltip",
+                "Safeguards against item duplication and conflicting block modifications.");
         add("ascension.configuration.protect_pending_blocks", "Protect Pending Blocks");
-        add("ascension.configuration.protect_pending_blocks.tooltip", "Protects positions awaiting restoration against supported external block modifications, helping prevent item duplication and restoration conflicts.");
+        add("ascension.configuration.protect_pending_blocks.tooltip",
+                "Protects positions awaiting restoration against supported external block modifications, helping prevent item duplication and restoration conflicts.");
 
         // Attributes
         add("attributes.ascension.max_qi", "Maximum Qi");
@@ -91,7 +105,6 @@ public class AscLangProvider extends LanguageProvider {
         add("attributes.ascension.max_stamina", "Maximum Stamina");
         add("attributes.ascension.stamina_regen_rate", "Stamina Regeneration");
         add("attributes.ascension.stamina_regen_delay", "Stamina Regeneration Delay");
-
 
         // Creative Tabs
         add("creativetab.ascension.items", "Ascension Items");
@@ -102,16 +115,9 @@ public class AscLangProvider extends LanguageProvider {
         add("creativetab.ascension.technique_transfers", "Techniques");
         add("creativetab.ascension.technique_pages", "Technique Pages");
 
-
         // Creative Tab Sections
         add("creative_section.ascension.artifacts", "Ascension Artifacts");
         add("creative_section.ascension.materials", "Ascension Materials");
-
-
-
-
-
-
 
         // NPC Things
         add("entity.ascension.male_cultivator", "Male Cultivator");
@@ -133,7 +139,8 @@ public class AscLangProvider extends LanguageProvider {
         add("gui.ascension.npc.challenge_started", "Very well. Defend yourself!");
         add("gui.ascension.npc.withdraw", "Forfeit Challenge");
         add("gui.ascension.npc.challenge_ended", "The challenge has ended.");
-        add("gui.ascension.npc.survival_required", "Switch to Survival or Adventure mode before challenging a cultivator.");
+        add("gui.ascension.npc.survival_required",
+                "Switch to Survival or Adventure mode before challenging a cultivator.");
         add("gui.ascension.npc.too_far", "You must approach the cultivator.");
         add("gui.ascension.npc.guidance", "Request Guidance / Check Trial");
         add("gui.ascension.npc.enlightened", "Guidance Completed");
@@ -207,13 +214,15 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.voidmarking.tooltip.coords", "§7X: %s, Y: %s, Z: %s");
         add("ascension.voidmarking.tooltip.dimension", "§7Dimension: %s");
 
-        add("ascension.soulboundpact.no_linked_players", "§cNo linked players. Shift + Right-click near a player to link them.");
+        add("ascension.soulboundpact.no_linked_players",
+                "§cNo linked players. Shift + Right-click near a player to link them.");
         add("ascension.soulboundpact.target_offline", "§c%s is not online.");
         add("ascension.soulboundpact.request_pending", "§eYou already have a request waiting.");
         add("ascension.soulboundpact.target_no_talisman", "§c%s needs a Soulbound Pact talisman to accept.");
         add("ascension.soulboundpact.target_busy", "§e%s is already answering another request.");
         add("ascension.soulboundpact.request_sent", "§bRequest sent to %s. They have %s seconds to accept.");
-        add("ascension.soulboundpact.request_received", "§6%s wants to step through to you. Right-click your Soulbound Pact within %s seconds to accept.");
+        add("ascension.soulboundpact.request_received",
+                "§6%s wants to step through to you. Right-click your Soulbound Pact within %s seconds to accept.");
         add("ascension.soulboundpact.request_accepted", "§a%s accepted. A rift opens - step through it.");
         add("ascension.soulboundpact.accepted", "§aYou accepted %s's request.");
         add("ascension.soulboundpact.request_timed_out", "§cYour request timed out.");
@@ -227,7 +236,8 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.soulboundpact.target_offline_during_tp", "§cYour partner left. The rift collapses.");
         add("ascension.soulboundpact.teleported", "§aYou arrive at your partner's side.");
         add("ascension.soulboundpact.arrival_notice", "§e%s steps out of a rift beside you.");
-        add("ascension.soulboundpact.link_full", "§cYou can only link %s players. Shift + Right-click a linked player to unlink them.");
+        add("ascension.soulboundpact.link_full",
+                "§cYou can only link %s players. Shift + Right-click a linked player to unlink them.");
         add("ascension.soulboundpact.no_player_nearby", "§cNo player within %s blocks.");
         add("ascension.soulboundpact.linked", "§aLinked with %s.");
         add("ascension.soulboundpact.unlinked", "§eUnlinked %s.");
@@ -237,11 +247,8 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.soulboundpact.tooltip.hint_link", "Shift + Right-click a player to link or unlink them.");
         add("ascension.soulboundpact.tooltip.hint_cycle", "Shift + Right-click with nobody near to switch target.");
 
-
         add("item.ascension.storm_wind_scripture", "Storm God’s Dance: Wind Scripture");
         add("item.ascension.storm_lightning_scripture", "Storm God’s Dance: Lightning Scripture");
-
-
 
         // Pills and Pill Things
         add("item.ascension.jade_bottle", "Jade Bottle");
@@ -380,8 +387,7 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.alchemy_furnace.cleared", "Alchemy batch cleared.");
         add("ascension.alchemy_furnace.empty", "The alchemy furnace is empty.");
 
-
-        //Item Ores
+        // Item Ores
         add("item.ascension.raw_black_iron", "Raw Black Iron");
         add("item.ascension.black_iron_ingot", "Black Iron Ingot");
         add("item.ascension.black_iron_nugget", "Black Iron Nugget");
@@ -392,9 +398,7 @@ public class AscLangProvider extends LanguageProvider {
         add("item.ascension.spiritual_stone", "Spiritual Stone");
         add("item.ascension.spiritual_stone_upgrade_smithing_template", "Spiritual Stone Upgrade");
 
-
-
-        //Item Tools & Weapons
+        // Item Tools & Weapons
         add("item.ascension.black_iron_sword", "Black Iron Sword");
         add("item.ascension.black_iron_blade", "Black Iron Blade");
         add("item.ascension.black_iron_pickaxe", "Black Iron Pickaxe");
@@ -447,9 +451,7 @@ public class AscLangProvider extends LanguageProvider {
         add("item.ascension.frost_silver_chakram", "Frost Silver Chakram");
         add("item.ascension.spiritual_stone_chakram", "Spiritual Stone Chakram");
 
-
-
-        //Enchantments
+        // Enchantments
         add("enchantment.ascension.ricochet", "Ricochet");
         add("enchantment.ascension.razor_edge", "Razor Edge");
         add("enchantment.ascension.swift_return", "Swift Return");
@@ -457,9 +459,7 @@ public class AscLangProvider extends LanguageProvider {
         add("enchantment.ascension.penetrating_strike", "Penetrating Strike");
         add("enchantment.ascension.impact", "Impact");
 
-
-
-        //Sounds
+        // Sounds
         add("subtitles.ascension.chakram.throw", "Chakram whooshes");
         add("subtitles.ascension.chakram.ricochet", "Chakram ricochets");
         add("subtitles.ascension.chakram.hit", "Chakram slices");
@@ -467,10 +467,7 @@ public class AscLangProvider extends LanguageProvider {
         add("subtitles.ascension.chakram.catch", "Chakram caught");
         add("subtitles.ascension.chakram.thud", "Chakram thuds");
 
-
-
-
-        //Herb Items
+        // Herb Items
         add("item.ascension.jade_dew_grass", "Jade Dew Grass");
         add("item.ascension.jade_dew_grass_seeds", "Jade Dew Grass Seed");
         add("item.ascension.ginseng", "Ginseng");
@@ -506,23 +503,26 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.herb.related.seed.target", "Grows Into");
         add("ascension.herb.related.plant.target", "Produces");
 
-
         // Herb descriptions for Tooltips
         add("ascension.herb.jade_dew_grass.description", "A delicate herb whose leaves gather cool beads of dew.");
         add("ascension.herb.ginseng.description", "A medicinal root prized for the strength it gathers with age.");
         add("ascension.herb.fire_ginseng.description", "A blazing ginseng root that carries a distinct fiery nature.");
         add("ascension.herb.snow_ginseng.description", "A frozen ginseng root adapted to cold and snowy lands.");
-        add("ascension.herb.nine_sun_fire_root.description", "A sun-fed root that thrives in scorching lands and holds heat within its flesh.");
-        add("ascension.herb.moonwell_jade_lotus.description", "A pale jade lotus nourished by water Qi, rain, and the cold radiance of the night sky.");
-        add("ascension.herb.frostglass_lotus.description", "A Moonwell Lotus transformed into translucent frostglass by an exceptionally rare convergence of moonlight and spiritual Qi.");
-        add("ascension.herb.heavenly_thunder_peach.description", "A rare peach whose flesh ripens slowly until storms and thunder drive its spiritual nature awake.");
+        add("ascension.herb.nine_sun_fire_root.description",
+                "A sun-fed root that thrives in scorching lands and holds heat within its flesh.");
+        add("ascension.herb.moonwell_jade_lotus.description",
+                "A pale jade lotus nourished by water Qi, rain, and the cold radiance of the night sky.");
+        add("ascension.herb.frostglass_lotus.description",
+                "A Moonwell Lotus transformed into translucent frostglass by an exceptionally rare convergence of moonlight and spiritual Qi.");
+        add("ascension.herb.heavenly_thunder_peach.description",
+                "A rare peach whose flesh ripens slowly until storms and thunder drive its spiritual nature awake.");
         add("ascension.herb.lingzhi_mushroom.description", "A medicinal fungus that grows from old wood.");
-        add("ascension.herb.blood_lingzhi_mushroom.description", "A crimson Lingzhi that devoured the blood from dead Ghast rending it nothing but bones.");
+        add("ascension.herb.blood_lingzhi_mushroom.description",
+                "A crimson Lingzhi that devoured the blood from dead Ghast rending it nothing but bones.");
         add("ascension.herb.peach.description", "W.I.P");
         add("ascension.herb.white_jade_orchid.description", "W.I.P");
 
-
-        //Block Ores
+        // Block Ores
         add("block.ascension.black_iron_ore", "Black Iron Ore");
         add("block.ascension.black_iron_block", "Black Iron Block");
         add("block.ascension.frost_silver_ore", "Frost Silver Ore");
@@ -536,13 +536,11 @@ public class AscLangProvider extends LanguageProvider {
         add("block.ascension.spirit_vein", "Spirit Vein");
         add("block.ascension.spiritual_stone_cluster", "Spiritual Stone Cluster");
 
-
-        //Fluids
+        // Fluids
         add("item.ascension.liquified_spiritual_qi_bucket", "Liquified Spiritual Qi Bucket");
         add("block.ascension.liquified_spiritual_qi_block", "Liquified Spiritual Qi");
 
-
-        //Wood Blocks
+        // Wood Blocks
         add("block.ascension.peach_log", "Peach Log");
         add("block.ascension.peach_wood", "Peach Wood");
         add("block.ascension.stripped_peach_log", "Stripped Peach Log");
@@ -576,11 +574,10 @@ public class AscLangProvider extends LanguageProvider {
         add("block.ascension.ironwood_leaves", "Ironwood Leaves");
         add("block.ascension.ironwood_sapling", "Ironwood Sapling");
 
-        //Block Entity
+        // Block Entity
         add("block.ascension.fermenting_barrel", "Fermenting Barrel");
 
-
-        //Herb Blocks
+        // Herb Blocks
         add("block.ascension.cultivation_soil", "Cultivation Soil");
         add("block.ascension.jade_dew_grass_crop", "Jade Dew Grass");
         add("block.ascension.ginseng_crop", "Ginseng");
@@ -593,8 +590,6 @@ public class AscLangProvider extends LanguageProvider {
         add("block.ascension.blood_lingzhi_mushroom_b", "Blood Lingzhi Mushroom");
         add("block.ascension.peach_pod", "Peach Pod");
         add("block.ascension.white_jade_orchid_crop", "White Jade Orchid");
-
-
 
         // Auction GUI / messages
         add("gui.ascension.auction.title", "Auction House");
@@ -646,21 +641,26 @@ public class AscLangProvider extends LanguageProvider {
         add("auction.ascension.outbid", "You were outbid on %s.");
         add("auction.ascension.ended_no_bid", "%s received no bids and was returned to your Auction Inbox.");
         add("auction.ascension.won", "You won %s. It is waiting in your Auction Inbox.");
-        add("auction.ascension.sold", "%s sold for %s Spiritual Stones. Your payment is waiting in your Auction Inbox.");
-        add("auction.ascension.inbox_waiting", "You have unclaimed auction contents. Use /auction inbox to collect them.");
-        add("auction.ascension.core_has_active", "This Auction House Core cannot be broken while it has active auctions.");
+        add("auction.ascension.sold",
+                "%s sold for %s Spiritual Stones. Your payment is waiting in your Auction Inbox.");
+        add("auction.ascension.inbox_waiting",
+                "You have unclaimed auction contents. Use /auction inbox to collect them.");
+        add("auction.ascension.core_has_active",
+                "This Auction House Core cannot be broken while it has active auctions.");
         add("auction.ascension.claimed_stones", "Claimed %s Spiritual Stones.");
         add("auction.ascension.cancel_success", "Auction cancelled. The item was returned to your Auction Inbox.");
         add("auction.ascension.cancel_has_bids", "You cannot cancel an auction after a bid has been placed.");
         add("auction.ascension.notifications_enabled", "Auction notifications enabled.");
         add("auction.ascension.notifications_disabled", "Auction notifications disabled.");
         add("auction.ascension.five_minutes", "%s ends in 5 minutes or less.");
-        add("auction.ascension.lost", "You lost the auction for %s. Your %s Spiritual Stones were returned to your Auction Inbox.");
+        add("auction.ascension.lost",
+                "You lost the auction for %s. Your %s Spiritual Stones were returned to your Auction Inbox.");
         add("auction.ascension.ended_watching", "The auction for %s has ended.");
         add("auction.ascension.cancelled_watching", "The auction for %s was cancelled.");
-        add("auction.ascension.admin_cancelled_bidder", "An administrator cancelled the auction for %s. Your %s Spiritual Stones were returned to your Auction Inbox.");
-        add("auction.ascension.admin_cancelled_seller", "An administrator cancelled your auction for %s. The item was returned to your Auction Inbox.");
-
+        add("auction.ascension.admin_cancelled_bidder",
+                "An administrator cancelled the auction for %s. Your %s Spiritual Stones were returned to your Auction Inbox.");
+        add("auction.ascension.admin_cancelled_seller",
+                "An administrator cancelled your auction for %s. The item was returned to your Auction Inbox.");
 
         // GUI
         add("gui.ascension.introspection.title", "Introspection");
@@ -694,9 +694,11 @@ public class AscLangProvider extends LanguageProvider {
         add("gui.ascension.introspection.search_skills", "Search skills...");
         add("gui.ascension.introspection.no_stats", "No Ascension stats are currently available.");
         add("gui.ascension.introspection.data_unavailable", "Synchronized Ascension data is temporarily unavailable.");
-        add("gui.ascension.introspection.missing_registry_entry", "The synchronized identifier is not present in the client registry.");
+        add("gui.ascension.introspection.missing_registry_entry",
+                "The synchronized identifier is not present in the client registry.");
         add("gui.ascension.introspection.empty_slot", "Empty");
-        add("gui.ascension.introspection.castable_skill", "Castable skill. Select it, then click a hotbar slot below to assign or remove it.");
+        add("gui.ascension.introspection.castable_skill",
+                "Castable skill. Select it, then click a hotbar slot below to assign or remove it.");
         add("gui.ascension.introspection.toggle_passive.enable", "Enable passive");
         add("gui.ascension.introspection.toggle_passive.disable", "Disable passive");
         add("gui.ascension.introspection.back", "Back");
@@ -732,8 +734,6 @@ public class AscLangProvider extends LanguageProvider {
         add("gui.ascension.introspection.stat_tooltip.realm_effectiveness", "Realm Effectiveness: ×%s");
         add("gui.ascension.introspection.stat_tooltip.effective", "Effective: %s");
 
-
-
         // Toasts
         add("toast.ascension.physique_changed", "Physique Changed");
         add("toast.ascension.bloodline_gained", "Bloodline Gained");
@@ -754,20 +754,18 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.evolution.success", "Ascended into %s");
         add("ascension.evolution.fail.unknown_target", "The ascension target does not exist");
         add("ascension.evolution.fail.cannot_add", "The ascension could not be applied");
-        add("ascension.evolution.requires.additional", "The inheritance has not met its additional evolution requirements");
+        add("ascension.evolution.requires.additional",
+                "The inheritance has not met its additional evolution requirements");
         add("ascension.evolution.requires.path", "Requires the path: %s");
-
-
 
         // Starter Screen Lang
         add("gui.ascension.starter.title", "Starting Selection");
         add("gui.ascension.starter.choose_bloodline", "Choose Your Bloodline");
         add("gui.ascension.starter.choose_physique", "Choose Your Physique");
         add("gui.ascension.starter.physique_paths", "Paths: %s");
-        add("gui.ascension.starter.incomplete_notice", "Starter selection incomplete. It will reopen when you rejoin or respawn.");
+        add("gui.ascension.starter.incomplete_notice",
+                "Starter selection incomplete. It will reopen when you rejoin or respawn.");
         add("gui.ascension.path_progress.tooltip", "%s (%s%%)");
-
-
 
         // Stats
         add("stat.ascension.vitality", "Vitality");
@@ -796,9 +794,7 @@ public class AscLangProvider extends LanguageProvider {
         add("biome.ascension.floating_realm.jungle", "Floating Jungle");
         add("biome.ascension.floating_realm.bamboo_grove", "Floating Bamboo Grove");
 
-
-
-        //Key Items
+        // Key Items
         add("item.ascension.physique_essence", "Physique Essence");
         add("item.ascension.physique_essence.named", "Physique Essence: %s");
         add("item.ascension.bloodline_essence", "Bloodline Essence");
@@ -808,7 +804,6 @@ public class AscLangProvider extends LanguageProvider {
         add("item.ascension.technique_manual.battle_style", "Battle Style");
         add("item.ascension.technique_manual.cultivation_technique", "Cultivation Technique");
         add("item.ascension.technique_manual.alchemy_technique", "Alchemy Technique");
-
 
         add("item.ascension.desolate_bones", "Desolate Bones");
 
@@ -854,7 +849,7 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.tooltip.progression.condition.minor_realms", "Minor Realms %s");
         add("ascension.tooltip.progression.condition.selected_realms", "Selected Realms");
 
-        //Artifacts Tooltips
+        // Artifacts Tooltips
         add("ascension.tooltip.jade_bottle.page", "Jade Bottle");
         add("ascension.tooltip.jade_bottle", "Jade Bottle");
         add("ascension.tooltip.jade_bottle.contained", "Contained");
@@ -864,18 +859,14 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.tooltip.jade_bottle.expired", "Expired");
         add("ascension.tooltip.jade_bottle.not_applicable", "X");
 
-
-
-        //Keybinds
+        // Keybinds
         add("key.category.minecraft.ascension", "Ascension");
         add("key.ascension.cycle_mode", "Cycle Modes");
         add("key.ascension.open_introspection", "Open Introspection");
         add("key.ascension.open_skill_wheel", "Open Skill Wheel");
         add("key.ascension.skill.skill_cast", "Cast Skill");
 
-
-
-        //Classifications
+        // Classifications
         add("zenith.ascension.category.bloodline", "Bloodline");
         add("zenith.ascension.category.physique", "Physique");
         add("zenith.ascension.category.technique", "Technique");
@@ -890,13 +881,11 @@ public class AscLangProvider extends LanguageProvider {
         add("zenith.ascension.tier.god", "God");
         add("zenith.ascension.tier.heavens_path", "Heaven's Path");
 
-
-
         // DATAPACK LANG STUFF
 
         // Paths
 
-        //Paths - Foundation
+        // Paths - Foundation
         add("ascension.path.foundation.essence.name", "Essence");
         add("ascension.path.foundation.essence.desc", "cultivate the essence that permeates existence");
         add("ascension.path.foundation.body.name", "Body");
@@ -904,7 +893,7 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.path.foundation.soul.name", "Soul");
         add("ascension.path.foundation.soul.desc", "awaken the spirit within and forge it into an unyielding will");
 
-        //Paths - Elemental
+        // Paths - Elemental
         add("ascension.path.elemental.water.name", "Water");
         add("ascension.path.elemental.water.desc", "cultivate the essence of life");
         add("ascension.path.elemental.ice.name", "Ice");
@@ -964,7 +953,7 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.path.elemental.reincarnation.name", "Reincarnation");
         add("ascension.path.elemental.reincarnation.desc", "cultivate the endless wheel of death and rebirth");
 
-        //Paths - Weapon
+        // Paths - Weapon
         add("ascension.path.weapon.sword.name", "Sword");
         add("ascension.path.weapon.sword.desc", "Slice the heavens");
         add("ascension.path.weapon.blade.name", "Blade");
@@ -994,7 +983,8 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.path.weapon.fan.name", "Fan");
         add("ascension.path.weapon.fan.desc", "cultivate the elegant, deceptive art of the folding fan");
         add("ascension.path.weapon.umbrella.name", "Umbrella");
-        add("ascension.path.weapon.umbrella.desc", "cultivate the deceptive grace of the warding canopy, sheltering blow and blade alike");
+        add("ascension.path.weapon.umbrella.desc",
+                "cultivate the deceptive grace of the warding canopy, sheltering blow and blade alike");
 
         add("ascension.skill.sword_cultivation.name", "Sword Cultivation");
         add("ascension.skill.sword_cultivation.desc", "Practice with sword weapons to cultivate the Sword Path.");
@@ -1011,289 +1001,405 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.mace_cultivation.name", "Mace Cultivation");
         add("ascension.skill.mace_cultivation.desc", "Practice with mace weapons to cultivate the Mace Path.");
         add("ascension.skill.fist_cultivation.name", "Fist Cultivation");
-        add("ascension.skill.fist_cultivation.desc", "Practice unarmed strikes or fist weapons to cultivate the Fist Path.");
+        add("ascension.skill.fist_cultivation.desc",
+                "Practice unarmed strikes or fist weapons to cultivate the Fist Path.");
 
-        //Golden Cores
+        // Golden Cores
         add("ascension.golden_core.test_core.name", "Test Golden Core");
-        add("ascension.golden_core.test_core.desc", "A plain golden core used for testing. It strengthens the body, and grows stronger with every realm its path reaches.");
+        add("ascension.golden_core.test_core.desc",
+                "A plain golden core used for testing. It strengthens the body, and grows stronger with every realm its path reaches.");
         add("ascension.skill.test_golden_core_forming.name", "Test Golden Core Forming");
-        add("ascension.skill.test_golden_core_forming.desc", "Condense your essence into a golden core, calling down the tribulation that tempers it.");
+        add("ascension.skill.test_golden_core_forming.desc",
+                "Condense your essence into a golden core, calling down the tribulation that tempers it.");
         add("ascension.skill.golden_core_forming.fail.no_path", "You do not cultivate the required path");
         add("ascension.skill.golden_core_forming.fail.wrong_realm", "You are not at the required realm");
         add("ascension.skill.golden_core_forming.fail.no_tribulation", "This realm has no golden core tribulation");
         add("ascension.skill.golden_core_forming.fail.not_ready", "You are not ready to form a golden core");
 
+        // Physiques
 
-
-        //Physiques
-
-        //Ordinary Physiques
+        // Ordinary Physiques
         add("ascension.physique.test.name", "Test Physique");
         add("ascension.physique.test.desc", "Flip property for testing things easily.");
         add("ascension.physique.five_elements_imbalance.name", "Five Elements Imbalance");
-        add("ascension.physique.five_elements_imbalance.desc", "The five elements within the body are in chaos, causing cultivation instability and frequent qi deviations. Those who persevere with this may be surprised.");
+        add("ascension.physique.five_elements_imbalance.desc",
+                "The five elements within the body are in chaos, causing cultivation instability and frequent qi deviations. Those who persevere with this may be surprised.");
         add("ascension.physique.brittle_bone_body.name", "Brittle Bone Body");
-        add("ascension.physique.brittle_bone_body.desc", "Bones are fragile and prone to breaking under stress, severely limiting physical combat and body cultivation. Those born with this physique can only cultivate Soul.");
+        add("ascension.physique.brittle_bone_body.desc",
+                "Bones are fragile and prone to breaking under stress, severely limiting physical combat and body cultivation. Those born with this physique can only cultivate Soul.");
         add("ascension.physique.heavy_bone_physique.name", "Heavy Bone Physique");
-        add("ascension.physique.heavy_bone_physique.desc", "Bones are abnormally heavy, making the user slow and lumbering, though slightly resistant to physical force. Those who cultivate Body with this physique will achieve success.");
+        add("ascension.physique.heavy_bone_physique.desc",
+                "Bones are abnormally heavy, making the user slow and lumbering, though slightly resistant to physical force. Those who cultivate Body with this physique will achieve success.");
         add("ascension.physique.iron_blossom_body.name", "Iron Blossom Body");
-        add("ascension.physique.iron_blossom_body.desc", "A body as unyielding as stone yet still capable of growth, standing firm behind a shield like a flower rooted in bedrock.");
+        add("ascension.physique.iron_blossom_body.desc",
+                "A body as unyielding as stone yet still capable of growth, standing firm behind a shield like a flower rooted in bedrock.");
         add("ascension.physique.cursed_body_physique.name", "Cursed Body Physique");
-        add("ascension.physique.cursed_body_physique.desc", "A body afflicted by a powerful curse that weakens normal cultivation and attracts misfortune. The Curse may only be mitigated with Demonic Techniques.");
+        add("ascension.physique.cursed_body_physique.desc",
+                "A body afflicted by a powerful curse that weakens normal cultivation and attracts misfortune. The Curse may only be mitigated with Demonic Techniques.");
         add("ascension.physique.dampened_fire_body_physique.name", "Dampened Fire Body");
-        add("ascension.physique.dampened_fire_body_physique.desc", "A body with a natural dampness that extinguishes fire, making fire techniques unusable.");
+        add("ascension.physique.dampened_fire_body_physique.desc",
+                "A body with a natural dampness that extinguishes fire, making fire techniques unusable.");
         add("ascension.physique.sword_body_flawed_physique.name", "Sword Body (Flawed)");
-        add("ascension.physique.sword_body_flawed_physique.desc", "Natural affinity for swords but with a flaw that causes instability in the user's qi and sword intent.");
+        add("ascension.physique.sword_body_flawed_physique.desc",
+                "Natural affinity for swords but with a flaw that causes instability in the user's qi and sword intent.");
         add("ascension.physique.ice_soul_body_flawed_physique.name", "Ice Soul Body (Flawed)");
-        add("ascension.physique.ice_soul_body_flawed_physique.desc", "Strong ice affinity but the cold energy damages the body over time, causing frostbite and organ decay.");
+        add("ascension.physique.ice_soul_body_flawed_physique.desc",
+                "Strong ice affinity but the cold energy damages the body over time, causing frostbite and organ decay.");
         add("ascension.physique.fire_spirit_body_unstable_physique.name", "Fire Spirit Body (Unstable)");
-        add("ascension.physique.fire_spirit_body_unstable_physique.desc", "Strong fire affinity but the fire energy is volatile and hard to control, often burning the user from within.");
+        add("ascension.physique.fire_spirit_body_unstable_physique.desc",
+                "Strong fire affinity but the fire energy is volatile and hard to control, often burning the user from within.");
         add("ascension.physique.thunder_body_unstable_physique.name", "Thunder Body (Unstable)");
-        add("ascension.physique.thunder_body_unstable_physique.desc", "Lightning affinity but the electricity damages the body's meridians and nerves with each use.");
+        add("ascension.physique.thunder_body_unstable_physique.desc",
+                "Lightning affinity but the electricity damages the body's meridians and nerves with each use.");
         add("ascension.physique.trembling_earth_body_unstable_physique.name", "Trembling Earth Body (Unstable)");
-        add("ascension.physique.trembling_earth_body_unstable_physique.desc", "Earth affinity but the user's body trembles uncontrollably, making fine movements and precise techniques difficult. The tremors also destabilize the ground around them.");
+        add("ascension.physique.trembling_earth_body_unstable_physique.desc",
+                "Earth affinity but the user's body trembles uncontrollably, making fine movements and precise techniques difficult. The tremors also destabilize the ground around them.");
         add("ascension.physique.shallow_core_body_physique.name", "Shallow Core Body");
-        add("ascension.physique.shallow_core_body_physique.desc", "The dantian is shallow and cannot hold much qi, severely limiting combat endurance.");
+        add("ascension.physique.shallow_core_body_physique.desc",
+                "The dantian is shallow and cannot hold much qi, severely limiting combat endurance.");
         add("ascension.physique.frostbitten_vein_body_physique.name", "Frostbitten Vein Body");
-        add("ascension.physique.frostbitten_vein_body_physique.desc", "Veins are permanently frostbitten, causing pain when qi circulates and reducing overall flow.");
+        add("ascension.physique.frostbitten_vein_body_physique.desc",
+                "Veins are permanently frostbitten, causing pain when qi circulates and reducing overall flow.");
         add("ascension.physique.miasma_lungs_body_physique.name", "Miasma Lungs Body");
-        add("ascension.physique.miasma_lungs_body_physique.desc", "Lungs are filled with miasma, making breathing difficult and qi circulation weak and tainted.");
+        add("ascension.physique.miasma_lungs_body_physique.desc",
+                "Lungs are filled with miasma, making breathing difficult and qi circulation weak and tainted.");
         add("ascension.physique.weak_spirit_body_physique.name", "Weak Spirit Body");
-        add("ascension.physique.weak_spirit_body_physique.desc", "A body with weak spiritual roots, making it difficult to absorb and cultivate qi. Progress is excruciatingly slow.");
+        add("ascension.physique.weak_spirit_body_physique.desc",
+                "A body with weak spiritual roots, making it difficult to absorb and cultivate qi. Progress is excruciatingly slow.");
         add("ascension.physique.sword_bone.name", "Sword Bone");
-        add("ascension.physique.sword_bone.desc", "Your bones are forged into blades, letting out a hum as they resonate with your blade");
+        add("ascension.physique.sword_bone.desc",
+                "Your bones are forged into blades, letting out a hum as they resonate with your blade");
         add("ascension.physique.starlit_meridians.name", "Starlit Meridians");
-        add("ascension.physique.starlit_meridians.desc", "Fine meridians branch close to the skin, gathering faint star qi more readily than ordinary channels.");
+        add("ascension.physique.starlit_meridians.desc",
+                "Fine meridians branch close to the skin, gathering faint star qi more readily than ordinary channels.");
         add("ascension.physique.iron_ant_bones.name", "Iron Ant Bones");
-        add("ascension.physique.iron_ant_bones.desc", "The bones are compact and dark, bearing weight with ease and lending the limbs significant force.");
+        add("ascension.physique.iron_ant_bones.desc",
+                "The bones are compact and dark, bearing weight with ease and lending the limbs significant force.");
         add("ascension.physique.tiger_marrow.name", "Tiger Marrow");
-        add("ascension.physique.tiger_marrow.desc", "The marrow is dense and vigorous, continually nourishing the bones and lending the body a tiger's force.");
+        add("ascension.physique.tiger_marrow.desc",
+                "The marrow is dense and vigorous, continually nourishing the bones and lending the body a tiger's force.");
         add("ascension.physique.ember_touched_meridians.name", "Ember-Touched Meridians");
-        add("ascension.physique.ember_touched_meridians.desc", "The meridians remain naturally warm, allowing fire qi to circulate with less strain and making lesser flame spirits easier to accommodate.");
+        add("ascension.physique.ember_touched_meridians.desc",
+                "The meridians remain naturally warm, allowing fire qi to circulate with less strain and making lesser flame spirits easier to accommodate.");
 
-        //Profound Physiques
+        // Profound Physiques
         add("ascension.physique.jade_furnace.name", "Jade Furnace Physique");
-        add("ascension.physique.jade_furnace.desc", "The flesh tempers qi like a living furnace, drawing fire through the body and tempering them like volcanic channels.");
+        add("ascension.physique.jade_furnace.desc",
+                "The flesh tempers qi like a living furnace, drawing fire through the body and tempering them like volcanic channels.");
         add("ascension.physique.thousand_edge_meridians.name", "Thousand Edge Meridians");
-        add("ascension.physique.thousand_edge_meridians.desc", "Meridians branch through the limbs like sharpened blades, carrying metal qi cleanly into swords, sabres, and knives.");
+        add("ascension.physique.thousand_edge_meridians.desc",
+                "Meridians branch through the limbs like sharpened blades, carrying metal qi cleanly into swords, sabres, and knives.");
         add("ascension.physique.moonjade_marrow.name", "Moonjade Marrow");
         add("ascension.physique.moonjade_marrow.desc", "The marrow carries a cool jade lustre.");
         add("ascension.physique.golden_sun_heart.name", "Golden Sun Heart");
-        add("ascension.physique.golden_sun_heart.desc", "A dense knot of yang qi rests around the heart, emblazing your blood.");
+        add("ascension.physique.golden_sun_heart.desc",
+                "A dense knot of yang qi rests around the heart, emblazing your blood.");
         add("ascension.physique.firefly_spirit_eyes.name", "Firefly Spirit Eyes");
-        add("ascension.physique.firefly_spirit_eyes.desc", "Faint lights gather behind the pupils, making wandering spiritual qi easier to perceive and follow.");
+        add("ascension.physique.firefly_spirit_eyes.desc",
+                "Faint lights gather behind the pupils, making wandering spiritual qi easier to perceive and follow.");
         add("ascension.physique.hundred_venom_dantian.name", "Hundred Venom Dantian");
-        add("ascension.physique.hundred_venom_dantian.desc", "The dantian tolerates poisonous and impure qi that would cripple ordinary cultivators, refining it without easily fouling the meridians.");
+        add("ascension.physique.hundred_venom_dantian.desc",
+                "The dantian tolerates poisonous and impure qi that would cripple ordinary cultivators, refining it without easily fouling the meridians.");
         add("ascension.physique.gale_cheetah_meridians.name", "Gale Cheetah Meridians");
-        add("ascension.physique.gale_cheetah_meridians.desc", "Broad, springing meridians carry qi cleanly through the legs and hips.");
+        add("ascension.physique.gale_cheetah_meridians.desc",
+                "Broad, springing meridians carry qi cleanly through the legs and hips.");
         add("ascension.physique.lion_roar_chest.name", "Lion-Roar Chest");
-        add("ascension.physique.lion_roar_chest.desc", "The chest and lungs form a deep resonant chamber. Breath carries qi with force, giving sound cultivation a firm foundation.");
+        add("ascension.physique.lion_roar_chest.desc",
+                "The chest and lungs form a deep resonant chamber. Breath carries qi with force, giving sound cultivation a firm foundation.");
         add("ascension.physique.cold_spring_dantian.name", "Cold Spring Dantian");
-        add("ascension.physique.cold_spring_dantian.desc", "The dantian resembles a clear, cold spring. Water qi settles easily within it, while colder currents can condense without disrupting circulation.");
+        add("ascension.physique.cold_spring_dantian.desc",
+                "The dantian resembles a clear, cold spring. Water qi settles easily within it, while colder currents can condense without disrupting circulation.");
         add("ascension.physique.thunder_spirit_veins.name", "Thunder Spirit Veins");
-        add("ascension.physique.thunder_spirit_veins.desc", "Fine channels run through the limbs like branching lightning, letting violent thunder qi pass through flesh with unusual speed.");
+        add("ascension.physique.thunder_spirit_veins.desc",
+                "Fine channels run through the limbs like branching lightning, letting violent thunder qi pass through flesh with unusual speed.");
 
         add("ascension.physique.god_envied_physique.name", "God Envied Physique");
-        add("ascension.physique.god_envied_physique.desc", "A body the heavens themselves begrudge. It's Qi Refining Stage has no ceiling, boasting god-slaying capabilities and immortality from the extremely pure and dense Qi!");
+        add("ascension.physique.god_envied_physique.desc",
+                "A body the heavens themselves begrudge. It's Qi Refining Stage has no ceiling, boasting god-slaying capabilities and immortality from the extremely pure and dense Qi!");
 
-        //Heaven Physiques
+        // Heaven Physiques
         add("ascension.physique.lunar_dream_eyes.name", "Lunar Dream Eyes");
-        add("ascension.physique.lunar_dream_eyes.desc", "Eyes born beneath an unachievable moon perceive the seam between waking thought and dream.");
+        add("ascension.physique.lunar_dream_eyes.desc",
+                "Eyes born beneath an unachievable moon perceive the seam between waking thought and dream.");
         add("ascension.physique.seven_star_bones.name", "Seven-Star Bones");
-        add("ascension.physique.seven_star_bones.desc", "Seven points of star qi are sealed within the skeleton, tempering the bones over time.");
+        add("ascension.physique.seven_star_bones.desc",
+                "Seven points of star qi are sealed within the skeleton, tempering the bones over time.");
         add("ascension.physique.heavenly_river_dantian.name", "Heavenly River Dantian");
-        add("ascension.physique.heavenly_river_dantian.desc", "The dantian forms a broad, tranquil sea where star qi drifts in a slow current.");
+        add("ascension.physique.heavenly_river_dantian.desc",
+                "The dantian forms a broad, tranquil sea where star qi drifts in a slow current.");
         add("ascension.physique.mantis_blade.name", "Mantis Blade Physique");
-        add("ascension.physique.mantis_blade.desc", "The tendons and forearms naturally align with short cutting motions, making blade arts unnervingly quick and precise.");
+        add("ascension.physique.mantis_blade.desc",
+                "The tendons and forearms naturally align with short cutting motions, making blade arts unnervingly quick and precise.");
         add("ascension.physique.jade_cocoon_body.name", "Jade Cocoon Body");
-        add("ascension.physique.jade_cocoon_body.desc", "When qi is circulated inward, the flesh settles into a cocoon-like state that promotes recovery.");
+        add("ascension.physique.jade_cocoon_body.desc",
+                "When qi is circulated inward, the flesh settles into a cocoon-like state that promotes recovery.");
         add("ascension.physique.nine_life_demon_cat_body.name", "Nine-Life Demon Cat Body");
-        add("ascension.physique.nine_life_demon_cat_body.desc", "A rare demon-cat constitution whose souls clings stubbornly to life.");
+        add("ascension.physique.nine_life_demon_cat_body.desc",
+                "A rare demon-cat constitution whose souls clings stubbornly to life.");
         add("ascension.physique.shadow_leopard_veins.name", "Shadow Leopard Veins");
-        add("ascension.physique.shadow_leopard_veins.desc", "Dark qi settles naturally within meridians running through the limbs.");
+        add("ascension.physique.shadow_leopard_veins.desc",
+                "Dark qi settles naturally within meridians running through the limbs.");
         add("ascension.physique.five_element_spirit_vessel.name", "Five-Element Spirit Vessel");
-        add("ascension.physique.five_element_spirit_vessel.desc", "An unusually balanced vessel whose essence can nourish spirits of wood, fire, earth, metal, and water without strongly rejecting any one of them.");
+        add("ascension.physique.five_element_spirit_vessel.desc",
+                "An unusually balanced vessel whose essence can nourish spirits of wood, fire, earth, metal, and water without strongly rejecting any one of them.");
         add("ascension.physique.spirit_furnace_dantian.name", "Spirit Furnace Dantian");
-        add("ascension.physique.spirit_furnace_dantian.desc", "A furnace-like chamber forms within the dantian, giving living flame qi a place to settle and be nurtured without scorching its host.");
+        add("ascension.physique.spirit_furnace_dantian.desc",
+                "A furnace-like chamber forms within the dantian, giving living flame qi a place to settle and be nurtured without scorching its host.");
 
         // Saint Physiques
         add("ascension.physique.great_sun_sacred_body.name", "Great Sun Sacred Body");
-        add("ascension.physique.great_sun_sacred_body.desc", "A constitution whose blood, marrow, and meridians carry the heat of a rising sun. Yang qi gathers without urging, cold struggle to take root, and every circulation tempers the body as though beneath blistering light.");
+        add("ascension.physique.great_sun_sacred_body.desc",
+                "A constitution whose blood, marrow, and meridians carry the heat of a rising sun. Yang qi gathers without urging, cold struggle to take root, and every circulation tempers the body as though beneath blistering light.");
 
         // God Physiques
         add("ascension.physique.primordial_chaos_dao_body.name", "Primordial Chaos Dao Body");
-        add("ascension.physique.primordial_chaos_dao_body.desc", "A constitution born with an essence sea that accepts both chaos and order. Opposing forces settle within the same circulation without immediate collapse, while space, time, and fate find unusually little resistance within its meridians.");
+        add("ascension.physique.primordial_chaos_dao_body.desc",
+                "A constitution born with an essence sea that accepts both chaos and order. Opposing forces settle within the same circulation without immediate collapse, while space, time, and fate find unusually little resistance within its meridians.");
         add("ascension.physique.ethereal_grandmist_connate_physique.name", "Ethereal Grandmist Connate Physique");
-        add("ascension.physique.ethereal_grandmist_connate_physique.desc", "A connate soul constitution filled with pale grandmist. Starlight sinks into the mist while gravity gathers around the spirit like a tide, making vast and weighty soul arts simple to cultivate.");
+        add("ascension.physique.ethereal_grandmist_connate_physique.desc",
+                "A connate soul constitution filled with pale grandmist. Starlight sinks into the mist while gravity gathers around the spirit like a tide, making vast and weighty soul arts simple to cultivate.");
         add("ascension.physique.azure_ashura_divine_general_form.name", "Azure Ashura Divine General Form");
-        add("ascension.physique.azure_ashura_divine_general_form.desc", "A divine war-form whose blood moves like an azure tide through a resilient frame. Water qi tempers its violence, blood qi feeds its recovery, and every fist carries the momentum of a general.");
+        add("ascension.physique.azure_ashura_divine_general_form.desc",
+                "A divine war-form whose blood moves like an azure tide through a resilient frame. Water qi tempers its violence, blood qi feeds its recovery, and every fist carries the momentum of a general.");
 
         // Heavens Path Physiques
         add("ascension.physique.nine_heavens_myriad_worlds_dao_body.name", "Nine Heavens Myriad Worlds Dao Body");
-        add("ascension.physique.nine_heavens_myriad_worlds_dao_body.desc", "An unimaginable physique said to mirror the structure of the heavens themselves. Qi turns through flesh, marrow, and acupoints in eonic cycles, as though every point of the body holds the shadow of a world. Spatio-temporal rivers nourish the body, flooding the hidden shadows and letting them flourish. Laws and Daos seek out the worlds within the folds of this body, fighting for acceptance.");
+        add("ascension.physique.nine_heavens_myriad_worlds_dao_body.desc",
+                "An unimaginable physique said to mirror the structure of the heavens themselves. Qi turns through flesh, marrow, and acupoints in eonic cycles, as though every point of the body holds the shadow of a world. Spatio-temporal rivers nourish the body, flooding the hidden shadows and letting them flourish. Laws and Daos seek out the worlds within the folds of this body, fighting for acceptance.");
         add("ascension.physique.soul_sovereignty_revolution_throne_trinity.name", "Threefold Soul Sovereignty Throne");
-        add("ascension.physique.soul_sovereignty_revolution_throne_trinity.desc", "Three sovereign thrones revolve within the soul, each presiding over thought, dreams, and the pull of fate. The body is merely their heavenly court; the spirit is the divine kingdom, and lesser souls struggle to shake its rule.");
-        add("ascension.physique.thirty_three_divines_chaotic_vessel_meridians.name", "Thirty Three Divines Chaotic Vessel Meridians");
-        add("ascension.physique.thirty_three_divines_chaotic_vessel_meridians.desc", "Thirty-three impossible vessel meridians overlap the ordinary channels, each carrying a different current through the essence sea. Chaos rushes between them without tearing the body apart, while divine light threads the disorder into patterns of sheer purity.");
+        add("ascension.physique.soul_sovereignty_revolution_throne_trinity.desc",
+                "Three sovereign thrones revolve within the soul, each presiding over thought, dreams, and the pull of fate. The body is merely their heavenly court; the spirit is the divine kingdom, and lesser souls struggle to shake its rule.");
+        add("ascension.physique.thirty_three_divines_chaotic_vessel_meridians.name",
+                "Thirty Three Divines Chaotic Vessel Meridians");
+        add("ascension.physique.thirty_three_divines_chaotic_vessel_meridians.desc",
+                "Thirty-three impossible vessel meridians overlap the ordinary channels, each carrying a different current through the essence sea. Chaos rushes between them without tearing the body apart, while divine light threads the disorder into patterns of sheer purity.");
 
-
-
-        //Bloodlines
+        // Bloodlines
         add("ascension.bloodline.human.name", "Human");
-        add("ascension.bloodline.human.desc", "The most common and adaptable of mortal bloodlines, balanced in body and spirit");
+        add("ascension.bloodline.human.desc",
+                "The most common and adaptable of mortal bloodlines, balanced in body and spirit");
         add("ascension.bloodline.barbarian.name", "Barbarian");
-        add("ascension.bloodline.barbarian.desc", "Descendants of the untamed tribes beyond the sect lands, their bodies honed by hardship into raw, unyielding power");
+        add("ascension.bloodline.barbarian.desc",
+                "Descendants of the untamed tribes beyond the sect lands, their bodies honed by hardship into raw, unyielding power");
         add("ascension.bloodline.beastkin.name", "Beastkin");
-        add("ascension.bloodline.beastkin.desc", "Mortals born with a trace of ancient spirit beast blood in their veins, granting fierce vitality and primal instinct");
+        add("ascension.bloodline.beastkin.desc",
+                "Mortals born with a trace of ancient spirit beast blood in their veins, granting fierce vitality and primal instinct");
         add("ascension.bloodline.scalekin.name", "Scalekin");
-        add("ascension.bloodline.scalekin.desc", "Descendants of the deep-water jiao, their skin bears faint scales and their bodies endure where lesser mortals would drown");
+        add("ascension.bloodline.scalekin.desc",
+                "Descendants of the deep-water jiao, their skin bears faint scales and their bodies endure where lesser mortals would drown");
         add("ascension.bloodline.frostkin.name", "Frostkin");
-        add("ascension.bloodline.frostkin.desc", "Descendants of the tribes that endured the frozen wastes for generations, their blood carries an innate resistance to the cold and a body built to endure");
+        add("ascension.bloodline.frostkin.desc",
+                "Descendants of the tribes that endured the frozen wastes for generations, their blood carries an innate resistance to the cold and a body built to endure");
         add("ascension.bloodline.verdantblood.name", "Verdantblood");
-        add("ascension.bloodline.verdantblood.desc", "A mortal lineage steeped in old forest qi, whose blood recovers stubbornly and takes to wood cultivation with ease.");
+        add("ascension.bloodline.verdantblood.desc",
+                "A mortal lineage steeped in old forest qi, whose blood recovers stubbornly and takes to wood cultivation with ease.");
         add("ascension.bloodline.moonveil_fox.name", "Moonveil Fox Bloodline");
         add("ascension.bloodline.moonveil_fox.desc", "A spirit-beast lineage carrying the blood of moon foxes.");
         add("ascension.bloodline.azure_thunder_dragon.name", "Azure Thunder Dragon Bloodline");
-        add("ascension.bloodline.azure_thunder_dragon.desc", "A rare draconic inheritance in which storm and deep water mingle in the blood.");
+        add("ascension.bloodline.azure_thunder_dragon.desc",
+                "A rare draconic inheritance in which storm and deep water mingle in the blood.");
         add("ascension.bloodline.falling_star.name", "Falling Star Bloodline");
         add("ascension.bloodline.falling_star.desc", "A mortal lineage born of those living within meteor fields.");
         add("ascension.bloodline.moon_white_crane.name", "Moon-White Crane Bloodline");
-        add("ascension.bloodline.moon_white_crane.desc", "A spirit-beast lineage descended from glimmering cranes that nest above moonlit cloud seas.");
+        add("ascension.bloodline.moon_white_crane.desc",
+                "A spirit-beast lineage descended from glimmering cranes that nest above moonlit cloud seas.");
         add("ascension.bloodline.purple_star_qilin.name", "Purple Star Qilin Bloodline");
-        add("ascension.bloodline.purple_star_qilin.desc", "An auspicious qilin lineage tied to the purple sovereign star.");
+        add("ascension.bloodline.purple_star_qilin.desc",
+                "An auspicious qilin lineage tied to the purple sovereign star.");
         add("ascension.bloodline.black_iron_ant.name", "Black-Iron Ant Bloodline");
-        add("ascension.bloodline.black_iron_ant.desc", "A low-grade demonic insect lineage descended from black-iron ants, prized for dense flesh and strength far beyond their size.");
+        add("ascension.bloodline.black_iron_ant.desc",
+                "A low-grade demonic insect lineage descended from black-iron ants, prized for dense flesh and strength far beyond their size.");
         add("ascension.bloodline.jade_cicada.name", "Jade Cicada Bloodline");
-        add("ascension.bloodline.jade_cicada.desc", "A spirit-insect lineage known for shedding its shell as it matures.");
+        add("ascension.bloodline.jade_cicada.desc",
+                "A spirit-insect lineage known for shedding its shell as it matures.");
         add("ascension.bloodline.golden_silkworm.name", "Golden Silkworm Bloodline");
-        add("ascension.bloodline.golden_silkworm.desc", "A rare gu lineage descended from golden silkworms raised on medicinal poisons. Its qi is dense and venomous, and its threads harden like metal.");
+        add("ascension.bloodline.golden_silkworm.desc",
+                "A rare gu lineage descended from golden silkworms raised on medicinal poisons. Its qi is dense and venomous, and its threads harden like metal.");
         add("ascension.bloodline.wind_chasing_leopard.name", "Wind-Chasing Leopard Bloodline");
-        add("ascension.bloodline.wind_chasing_leopard.desc", "A minor spirit-beast lineage descended from mountain leopards that hunt along windy ridges.");
+        add("ascension.bloodline.wind_chasing_leopard.desc",
+                "A minor spirit-beast lineage descended from mountain leopards that hunt along windy ridges.");
         add("ascension.bloodline.golden_maned_lion.name", "Golden-Maned Lion Bloodline");
-        add("ascension.bloodline.golden_maned_lion.desc", "A proud spirit-beast lineage whose warm yang blood strengthens the body and gives the voice a natural resonance with qi.");
+        add("ascension.bloodline.golden_maned_lion.desc",
+                "A proud spirit-beast lineage whose warm yang blood strengthens the body and gives the voice a natural resonance with qi.");
         add("ascension.bloodline.white_tiger.name", "White Tiger Bloodline");
-        add("ascension.bloodline.white_tiger.desc", "A rare lineage carrying a trace of the White Tiger, sacred beast of the western heavens.");
+        add("ascension.bloodline.white_tiger.desc",
+                "A rare lineage carrying a trace of the White Tiger, sacred beast of the western heavens.");
         add("ascension.bloodline.ember_spirit.name", "Ember Spirit Bloodline");
-        add("ascension.bloodline.ember_spirit.desc", "A minor lineage altered by generations spent beside small fire spirits. Its qi runs warm and answers readily to flame.");
+        add("ascension.bloodline.ember_spirit.desc",
+                "A minor lineage altered by generations spent beside small fire spirits. Its qi runs warm and answers readily to flame.");
         add("ascension.bloodline.qi_coatings_dev.name", "Qi Coatings Dev Bloodline");
         add("ascension.bloodline.qi_coatings_dev.desc", "Flip property for testing things easily.");
         add("ascension.bloodline.deep_spring_spirit.name", "Deep Spring Spirit Bloodline");
-        add("ascension.bloodline.deep_spring_spirit.desc", "A spirit-blooded lineage descended from beings born in old mountain springs. Its qi is cool, patient, and difficult to exhaust.");
+        add("ascension.bloodline.deep_spring_spirit.desc",
+                "A spirit-blooded lineage descended from beings born in old mountain springs. Its qi is cool, patient, and difficult to exhaust.");
         add("ascension.bloodline.spiritual_dryad.name", "Spiritual Dryad Bloodline");
-        add("ascension.bloodline.spiritual_dryad.desc", "A lineage of ancient woodland spirits whose vital essence nourishes life and resonates with spiritual flora.");
+        add("ascension.bloodline.spiritual_dryad.desc",
+                "A lineage of ancient woodland spirits whose vital essence nourishes life and resonates with spiritual flora.");
         add("ascension.bloodline.verdant_flame_spirit.name", "Verdant Flame Spirit Bloodline");
-        add("ascension.bloodline.verdant_flame_spirit.desc", "A rare lineage carrying the nature of a living green flame that feeds upon spiritual herbs. Its fire burns cleanly and is highly prized by refiners.");
+        add("ascension.bloodline.verdant_flame_spirit.desc",
+                "A rare lineage carrying the nature of a living green flame that feeds upon spiritual herbs. Its fire burns cleanly and is highly prized by refiners.");
         add("ascension.bloodline.sun_crowned_phoenix.name", "Sun-Crowned Phoenix Bloodline");
-        add("ascension.bloodline.sun_crowned_phoenix.desc", "A phoenix lineage whose blood burns with a clear solar flame. Wounds close beneath its heat, exhausted qi rekindles readily, and each rise in purity strengthens the faint cycle of death and renewal hidden within the blood.");
+        add("ascension.bloodline.sun_crowned_phoenix.desc",
+                "A phoenix lineage whose blood burns with a clear solar flame. Wounds close beneath its heat, exhausted qi rekindles readily, and each rise in purity strengthens the faint cycle of death and renewal hidden within the blood.");
         add("ascension.bloodline.void_devouring_kunpeng.name", "Void-Devouring Kunpeng Bloodline");
-        add("ascension.bloodline.void_devouring_kunpeng.desc", "A lineage carrying a trace of the Kunpeng, the vast spirit beast said to cross sea and sky in a single transformation. Its blood hungers for distance itself, causing storms of wind and space with every beat.");
-        add("ascension.bloodline.eternal_tribulation_ancestral_dragon.name", "Eternal Tribulation Ancestral Dragon Bloodline");
-        add("ascension.bloodline.eternal_tribulation_ancestral_dragon.desc", "An impossible draconic inheritance said to descend from an ancestral dragon that tempered itself beneath heavenly tribulation before the laws of the world had fully settled. Lightning strengthened its blood, chaos fed its marrow, and every drop contains an immeasurable tyranny.");
+        add("ascension.bloodline.void_devouring_kunpeng.desc",
+                "A lineage carrying a trace of the Kunpeng, the vast spirit beast said to cross sea and sky in a single transformation. Its blood hungers for distance itself, causing storms of wind and space with every beat.");
+        add("ascension.bloodline.eternal_tribulation_ancestral_dragon.name",
+                "Eternal Tribulation Ancestral Dragon Bloodline");
+        add("ascension.bloodline.eternal_tribulation_ancestral_dragon.desc",
+                "An impossible draconic inheritance said to descend from an ancestral dragon that tempered itself beneath heavenly tribulation before the laws of the world had fully settled. Lightning strengthened its blood, chaos fed its marrow, and every drop contains an immeasurable tyranny.");
         add("ascension.bloodline.celestial_war_tiger.name", "Celestial War Tiger Bloodline");
-        add("ascension.bloodline.celestial_war_tiger.desc", "A tiger lineage descended from beasts that prowled ancient celestial battlefields, bringing ruin to all in their way.");
+        add("ascension.bloodline.celestial_war_tiger.desc",
+                "A tiger lineage descended from beasts that prowled ancient celestial battlefields, bringing ruin to all in their way.");
         add("ascension.bloodline.formless_river_dragon.name", "Formless River Dragon Bloodline");
-        add("ascension.bloodline.formless_river_dragon.desc", "A river-dragon lineage whose blood refuses a fixed shape.");
+        add("ascension.bloodline.formless_river_dragon.desc",
+                "A river-dragon lineage whose blood refuses a fixed shape.");
         add("ascension.bloodline.dreamless_sovereign_turtle.name", "Dreamless Sovereign Turtle Bloodline");
-        add("ascension.bloodline.dreamless_sovereign_turtle.desc", "An ancient sovereign-turtle lineage whose spirit rests in absolute silence.");
+        add("ascension.bloodline.dreamless_sovereign_turtle.desc",
+                "An ancient sovereign-turtle lineage whose spirit rests in absolute silence.");
         add("ascension.bloodline.wilderness_stalker_dragon_turtle.name", "Wilderness Stalker Dragon Turtle Bloodline");
-        add("ascension.bloodline.wilderness_stalker_dragon_turtle.desc", "A divine dragon-turtle lineage born in untamed continents beyond known lands. Its presence sinks into earth and ancient growth, masking immense strength beneath patience, erupting the moment it strikes.");
+        add("ascension.bloodline.wilderness_stalker_dragon_turtle.desc",
+                "A divine dragon-turtle lineage born in untamed continents beyond known lands. Its presence sinks into earth and ancient growth, masking immense strength beneath patience, erupting the moment it strikes.");
         add("ascension.bloodline.stargazing_virtuous_roc.name", "Stargazing Virtuous Roc Bloodline");
-        add("ascension.bloodline.stargazing_virtuous_roc.desc", "A mythical roc lineage said to navigate by the sovereign stars rather than the horizon. Auspicious winds gather beneath its wings, causing swirls in fate with each beat.");
-        add("ascension.bloodline.eighteen_winged_three_legged_glass_crow.name", "Eighteen-Winged Three-Legged Glass Crow Bloodline");
-        add("ascension.bloodline.eighteen_winged_three_legged_glass_crow.desc", "An impossible solar-crow lineage bearing eighteen crystalline wings and three radiant legs. Its transparent blood refracts heavenly fire into searing light, as though a fragment of the true sun had learned to fly.");
+        add("ascension.bloodline.stargazing_virtuous_roc.desc",
+                "A mythical roc lineage said to navigate by the sovereign stars rather than the horizon. Auspicious winds gather beneath its wings, causing swirls in fate with each beat.");
+        add("ascension.bloodline.eighteen_winged_three_legged_glass_crow.name",
+                "Eighteen-Winged Three-Legged Glass Crow Bloodline");
+        add("ascension.bloodline.eighteen_winged_three_legged_glass_crow.desc",
+                "An impossible solar-crow lineage bearing eighteen crystalline wings and three radiant legs. Its transparent blood refracts heavenly fire into searing light, as though a fragment of the true sun had learned to fly.");
         add("ascension.bloodline.virtuous_freedom_grand_immortal.name", "Virtuous Freedom Grand Immortal Bloodline");
-        add("ascension.bloodline.virtuous_freedom_grand_immortal.desc", "A transcendent immortal lineage said to have cast off every worldly shackle without abandoning virtue.");
+        add("ascension.bloodline.virtuous_freedom_grand_immortal.desc",
+                "A transcendent immortal lineage said to have cast off every worldly shackle without abandoning virtue.");
 
-
-        //Techniques
+        // Techniques
         add("ascension.technique.eagle_claw_palm_technique.name", "Eagle Claw Palm Technique");
-        add("ascension.technique.eagle_claw_palm_technique.desc", "A body art modeled on the hooked talons of mountain eagles, conditioning grip, forearms, and striking lines for sudden tearing palms.");
+        add("ascension.technique.eagle_claw_palm_technique.desc",
+                "A body art modeled on the hooked talons of mountain eagles, conditioning grip, forearms, and striking lines for sudden tearing palms.");
         add("ascension.technique.grasping_sand_technique.name", "Grasping Sand Technique");
-        add("ascension.technique.grasping_sand_technique.desc", "An ordinary palm art built around rooted footing and crushing hand control, training the practitioner to seize what would normally slip through the fingers.");
+        add("ascension.technique.grasping_sand_technique.desc",
+                "An ordinary palm art built around rooted footing and crushing hand control, training the practitioner to seize what would normally slip through the fingers.");
         add("ascension.technique.iron_fist_tempering_manual.name", "Iron Fist Tempering Manual");
-        add("ascension.technique.iron_fist_tempering_manual.desc", "A rough body-tempering manual that hardens knuckles, wrists, and forearms through repeated circulation and impact until the hands strike with the weight of iron.");
+        add("ascension.technique.iron_fist_tempering_manual.desc",
+                "A rough body-tempering manual that hardens knuckles, wrists, and forearms through repeated circulation and impact until the hands strike with the weight of iron.");
         add("ascension.technique.lightness_technique.name", "Lightness Technique");
-        add("ascension.technique.lightness_technique.desc", "A common body art of weight transfer and explosive footwork, allowing short bursts of speed and daring leaps.");
+        add("ascension.technique.lightness_technique.desc",
+                "A common body art of weight transfer and explosive footwork, allowing short bursts of speed and daring leaps.");
         add("ascension.technique.martial_transcendence_vol_1.name", "Martial Transcendence, Volume I");
-        add("ascension.technique.martial_transcendence_vol_1.desc", "The first volume of a progressive body scripture, stripping weakness from the mortal frame and establishing the foundation required for transcendence. Later volumes replace this one.");
+        add("ascension.technique.martial_transcendence_vol_1.desc",
+                "The first volume of a progressive body scripture, stripping weakness from the mortal frame and establishing the foundation required for transcendence. Later volumes replace this one.");
         add("ascension.technique.nine_paths_of_truth.name", "Nine Paths of Truth");
-        add("ascension.technique.nine_paths_of_truth.desc", "An eccentric essence scripture that pursues truth through nine stages of Qi Gathering, refining and widening its practitioner's cultivation pathways before advancing to the 27 stages of Foundation Building.");
+        add("ascension.technique.nine_paths_of_truth.desc",
+                "An eccentric essence scripture that pursues truth through nine stages of Qi Gathering, refining and widening its practitioner's cultivation pathways before advancing to the 27 stages of Foundation Building.");
         add("ascension.technique.shadowless_art.name", "Shadowless Art");
-        add("ascension.technique.shadowless_art.desc", "A qigong essence art that threads qi through each step until motion seems to outrun its own shadow.");
+        add("ascension.technique.shadowless_art.desc",
+                "A qigong essence art that threads qi through each step until motion seems to outrun its own shadow.");
         add("ascension.technique.sword_draw_manual.name", "Sword Draw Manual");
-        add("ascension.technique.sword_draw_manual.desc", "A plain sword manual devoted to the instant between stillness and steel, cultivating the sword through a single decisive draw.");
+        add("ascension.technique.sword_draw_manual.desc",
+                "A plain sword manual devoted to the instant between stillness and steel, cultivating the sword through a single decisive draw.");
         add("ascension.technique.twin_sword_manual.name", "Twin Sword Manual");
-        add("ascension.technique.twin_sword_manual.desc", "A sword art that divides the practitioner's attention between two blades, refining coordinated control through disciplined practice.");
+        add("ascension.technique.twin_sword_manual.desc",
+                "A sword art that divides the practitioner's attention between two blades, refining coordinated control through disciplined practice.");
         add("ascension.technique.burning_bones_technique.name", "Burning Bones Technique");
-        add("ascension.technique.burning_bones_technique.desc", "A profound body technique that kindles fire within the marrow and uses the heat to temper bone from the inside out.");
+        add("ascension.technique.burning_bones_technique.desc",
+                "A profound body technique that kindles fire within the marrow and uses the heat to temper bone from the inside out.");
         add("ascension.technique.martial_transcendence_vol_2.name", "Martial Transcendence, Volume II");
-        add("ascension.technique.martial_transcendence_vol_2.desc", "The second volume reforges bone, blood and tendon as one body.");
+        add("ascension.technique.martial_transcendence_vol_2.desc",
+                "The second volume reforges bone, blood and tendon as one body.");
         add("ascension.technique.rigid_stance_summation_technique.name", "Rigid Stance Summation Technique");
-        add("ascension.technique.rigid_stance_summation_technique.desc", "A profound defensive body art that collects dozens of bracing principles into one immovable stance, turning endurance and structure into a shield.");
+        add("ascension.technique.rigid_stance_summation_technique.desc",
+                "A profound defensive body art that collects dozens of bracing principles into one immovable stance, turning endurance and structure into a shield.");
         add("ascension.technique.martial_transcendence_vol_3.name", "Martial Transcendence, Volume III");
-        add("ascension.technique.martial_transcendence_vol_3.desc", "The third volume makes flesh, bone, breath and will a single heaven-defying weapon.");
-        add("ascension.technique.evolution.requirements", "You have not met the requirements to evolve this technique.");
-        add("ascension.technique.evolution.missing_previous", "You must learn the preceding technique before evolving it.");
-        add("ascension.technique.martial_transcendence_vol_4.desc", "The fourth volume tempers an undying martial vessel, capable of breaking the world with sheer physical force.");
+        add("ascension.technique.martial_transcendence_vol_3.desc",
+                "The third volume makes flesh, bone, breath and will a single heaven-defying weapon.");
+        add("ascension.technique.evolution.requirements",
+                "You have not met the requirements to evolve this technique.");
+        add("ascension.technique.evolution.missing_previous",
+                "You must learn the preceding technique before evolving it.");
+        add("ascension.technique.martial_transcendence_vol_4.desc",
+                "The fourth volume tempers an undying martial vessel, capable of breaking the world with sheer physical force.");
         add("ascension.technique.martial_transcendence_vol_4.name", "Martial Transcendence, Volume IV");
         add("ascension.technique.mount_hua_sword_manual.name", "Plum Blossom Sword Manual");
-        add("ascension.technique.mount_hua_sword_manual.desc", "A sword manual of Mount Hua that binds breath and sword as one, its gentle, falling-petal forms hiding a killing edge just a heartbeat behind");
+        add("ascension.technique.mount_hua_sword_manual.desc",
+                "A sword manual of Mount Hua that binds breath and sword as one, its gentle, falling-petal forms hiding a killing edge just a heartbeat behind");
         add("ascension.technique.sustained_spirit_art.name", "Sustained Spirit Art");
-        add("ascension.technique.sustained_spirit_art.desc", "An ordinary soul art that draws cold spiritual energy inward, quieting needless bodily activity to preserve nourishment and endurance");
+        add("ascension.technique.sustained_spirit_art.desc",
+                "An ordinary soul art that draws cold spiritual energy inward, quieting needless bodily activity to preserve nourishment and endurance");
         add("ascension.technique.qi_coatings_leftovers.name", "Qi Coatings Leftovers");
-        add("ascension.technique.qi_coatings_leftovers.desc", "Leftover and extra skills and coatings with no home yet, kept here until we decide what to do with them.");
+        add("ascension.technique.qi_coatings_leftovers.desc",
+                "Leftover and extra skills and coatings with no home yet, kept here until we decide what to do with them.");
         add("ascension.technique.qi_coatings_dev.name", "Qi Coatings Dev");
-        add("ascension.technique.qi_coatings_dev.desc", "A test art granting Qi Coating, External Qi Coating and every qi layer. Pair it with the Qi Coatings Dev Bloodline to unlock every element.");
+        add("ascension.technique.qi_coatings_dev.desc",
+                "A test art granting Qi Coating, External Qi Coating and every qi layer. Pair it with the Qi Coatings Dev Bloodline to unlock every element.");
         add("ascension.technique.imperial_seven_stances.name", "Seven Stance Imperial Army Art");
-        add("ascension.technique.imperial_seven_stances.desc", "Seven practical sword stances drilled into the mortal armies of the Yonmeng Empire; modest alone, dependable in formation.");
+        add("ascension.technique.imperial_seven_stances.desc",
+                "Seven practical sword stances drilled into the mortal armies of the Yonmeng Empire; modest alone, dependable in formation.");
         add("ascension.technique.celestial_constellation_circulation.name", "Celestial Constellation Circulation");
-        add("ascension.technique.celestial_constellation_circulation.desc", "A soul inheritance that maps the night sky within the spirit and expresses its constellations through celestial archery");
+        add("ascension.technique.celestial_constellation_circulation.desc",
+                "A soul inheritance that maps the night sky within the spirit and expresses its constellations through celestial archery");
         add("ascension.technique.guardian_dharma_manual.name", "Guardian Dharma Manual");
-        add("ascension.technique.guardian_dharma_manual.desc", "A guardian manual that orders soul, life, and fist into endurance and a projected Dharma");
+        add("ascension.technique.guardian_dharma_manual.desc",
+                "A guardian manual that orders soul, life, and fist into endurance and a projected Dharma");
         add("ascension.technique.reapers_calling.name", "Reaper's Calling");
-        add("ascension.technique.reapers_calling.desc", "Walk beside death, understand the burdens of the fallen, and guide each departing soul toward the turning river of samsara");
+        add("ascension.technique.reapers_calling.desc",
+                "Walk beside death, understand the burdens of the fallen, and guide each departing soul toward the turning river of samsara");
         add("ascension.technique.locust_bleeding_manual.name", "Locust Bleeding Manual");
-        add("ascension.technique.locust_bleeding_manual.desc", "A cruel essence manual that nests blood-feeding locust qi inside a victim and lets the weakening swarm seek nearby flesh.");
+        add("ascension.technique.locust_bleeding_manual.desc",
+                "A cruel essence manual that nests blood-feeding locust qi inside a victim and lets the weakening swarm seek nearby flesh.");
         add("ascension.technique.nine_revolutions_slaughter_wheel.name", "Nine Revolutions Slaughter Wheel Technique");
-        add("ascension.technique.nine_revolutions_slaughter_wheel.desc", "Carve nine interlocking revolutions into the essence sea, condensing a slaughter wheel that grows with each cycle.");
+        add("ascension.technique.nine_revolutions_slaughter_wheel.desc",
+                "Carve nine interlocking revolutions into the essence sea, condensing a slaughter wheel that grows with each cycle.");
         add("ascension.technique.slaughter_wheel_battle_manual.name", "Slaughter Wheel Battle Manual");
-        add("ascension.technique.slaughter_wheel_battle_manual.desc", "A combat scripture that teaches applications of the Slaughter Wheel.");
+        add("ascension.technique.slaughter_wheel_battle_manual.desc",
+                "A combat scripture that teaches applications of the Slaughter Wheel.");
         add("ascension.technique.sanguine_abyss_technique.name", "Sanguine Abyss Technique");
-        add("ascension.technique.sanguine_abyss_technique.desc", "A forbidden scripture that trades the cultivator's own blood and vitality for a swifter, crueler path through Essence, Blood, and Dark.");
+        add("ascension.technique.sanguine_abyss_technique.desc",
+                "A forbidden scripture that trades the cultivator's own blood and vitality for a swifter, crueler path through Essence, Blood, and Dark.");
 
         add("ascension.technique.mountain_root_bone_scripture.name", "Mountain-Root Bone Scripture");
-        add("ascension.technique.mountain_root_bone_scripture.desc", "A body scripture that tempers bones through endurance and stable footing.");
+        add("ascension.technique.mountain_root_bone_scripture.desc",
+                "A body scripture that tempers bones through endurance and stable footing.");
         add("ascension.technique.emberblood_dragon_sutra.name", "Emberblood Dragon Sutra");
-        add("ascension.technique.emberblood_dragon_sutra.desc", "A body-tempering sutra that burns away weakness through circulation of heated blood.");
+        add("ascension.technique.emberblood_dragon_sutra.desc",
+                "A body-tempering sutra that burns away weakness through circulation of heated blood.");
         add("ascension.technique.ninefold_thunder_meridian_scripture.name", "Ninefold Thunder Meridian Scripture");
-        add("ascension.technique.ninefold_thunder_meridian_scripture.desc", "Nine successive meridian cycles refine lightning qi into a fierce essence foundation.");
+        add("ascension.technique.ninefold_thunder_meridian_scripture.desc",
+                "Nine successive meridian cycles refine lightning qi into a fierce essence foundation.");
         add("ascension.technique.groveheart_endless_spring_art.name", "Groveheart Endless Spring Art");
-        add("ascension.technique.groveheart_endless_spring_art.desc", "A wood-elemental essence art that prizes growth and resilience.");
+        add("ascension.technique.groveheart_endless_spring_art.desc",
+                "A wood-elemental essence art that prizes growth and resilience.");
         add("ascension.technique.stillwinter_mirror_visualization.name", "Stillwinter Mirror Visualization");
-        add("ascension.technique.stillwinter_mirror_visualization.desc", "An soul scripture that cultivates by mirroring a winter lake within the mind.");
+        add("ascension.technique.stillwinter_mirror_visualization.desc",
+                "An soul scripture that cultivates by mirroring a winter lake within the mind.");
         add("ascension.technique.inner_cosmos_visualization_scripture.name", "Inner Cosmos Visualization Scripture");
-        add("ascension.technique.inner_cosmos_visualization_scripture.desc", "Visualise stars without end and temper the soul through the vastness of the heavens.");
+        add("ascension.technique.inner_cosmos_visualization_scripture.desc",
+                "Visualise stars without end and temper the soul through the vastness of the heavens.");
         add("ascension.technique.piercing_dawn_spear_manual.name", "Piercing Dawn Spear Manual");
-        add("ascension.technique.piercing_dawn_spear_manual.desc", "A spear school built around reach, thrusts and seizing an opening before it closes.");
+        add("ascension.technique.piercing_dawn_spear_manual.desc",
+                "A spear school built around reach, thrusts and seizing an opening before it closes.");
         add("ascension.technique.windstring_hunting_canon.name", "Windstring Hunting Canon");
-        add("ascension.technique.windstring_hunting_canon.desc", "A bow manual that teaches controlled breathing, swift volleys and the end of distant prey.");
+        add("ascension.technique.windstring_hunting_canon.desc",
+                "A bow manual that teaches controlled breathing, swift volleys and the end of distant prey.");
         add("ascension.technique.mountain_splitting_axe_art.name", "Mountain-Splitting Axe Art");
-        add("ascension.technique.mountain_splitting_axe_art.desc", "A heavy weapon tradition that cuts the earth with deliberate swings.");
+        add("ascension.technique.mountain_splitting_axe_art.desc",
+                "A heavy weapon tradition that cuts the earth with deliberate swings.");
         add("ascension.technique.crescent_severance_blade_canon.name", "Crescent Severance Blade Canon");
-        add("ascension.technique.crescent_severance_blade_canon.desc", "A blade canon that joins long sweeping moves into a single decisive crescent strike.");
+        add("ascension.technique.crescent_severance_blade_canon.desc",
+                "A blade canon that joins long sweeping moves into a single decisive crescent strike.");
         add("ascension.technique.cinderveil_flame_battle_art.name", "Cinderveil Flame Battle Art");
-        add("ascension.technique.cinderveil_flame_battle_art.desc", "A fire manual that overwhelms opponents with ignition, combustion and blazing qi.");
+        add("ascension.technique.cinderveil_flame_battle_art.desc",
+                "A fire manual that overwhelms opponents with ignition, combustion and blazing qi.");
         add("ascension.technique.moonlit_current_combat_scripture.name", "Moonlit Current Combat Scripture");
-        add("ascension.technique.moonlit_current_combat_scripture.desc", "A fluid combat style whose steps and waves change course before an opponents very eyes.");
+        add("ascension.technique.moonlit_current_combat_scripture.desc",
+                "A fluid combat style whose steps and waves change course before an opponents very eyes.");
 
         add("ascension.technique.boundless_qi_scripture.name", "Boundless Qi Scripture");
-        add("ascension.technique.boundless_qi_scripture.desc", "A Qingming Sword Sect breathing technique with no limit and no ceiling. Condense the same breath ten thousand times and the qi within grows without end.");
+        add("ascension.technique.boundless_qi_scripture.desc",
+                "A Qingming Sword Sect breathing technique with no limit and no ceiling. Condense the same breath ten thousand times and the qi within grows without end.");
         add("ascension.technique.storm_gods_dance.name", "Storm God's Dance");
-        add("ascension.technique.storm_gods_dance.desc", "Temper the body through swift movement, walking the paths of wind and lightning. Trade resilience for speed, evasion and power.");
+        add("ascension.technique.storm_gods_dance.desc",
+                "Temper the body through swift movement, walking the paths of wind and lightning. Trade resilience for speed, evasion and power.");
 
-
-
-        //Technique Items
+        // Technique Items
         add("ascension.technique.page_number", "Page %s");
         add("ascension.technique.technique_page", "Technique Page");
         add("item.ascension.technique_binder", "Technique Binder");
@@ -1307,238 +1413,329 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.page.added", "%s added (%s/%s)");
         add("ascension.page.complete", "%s manual complete");
 
-
-
-        //Pages
+        // Pages
         add("ascension.technique.cinderveil_flame_battle_art.page.0", "Page One: Kindling the Cinder");
         add("ascension.technique.cinderveil_flame_battle_art.page.1", "Page Two: Veil of Ash");
         add("ascension.technique.cinderveil_flame_battle_art.page.2", "Page Three: The Burning Touch");
         add("ascension.technique.cinderveil_flame_battle_art.page.3", "Page Four: Cinderburst");
 
-
-
-        //Skills
+        // Skills
         add("ascension.skill.divine_sense.name", "Divine Sense");
-        add("ascension.skill.divine_sense.desc", "Release a pulse of spiritual perception that reveals nearby beings and items through obstacles.");
+        add("ascension.skill.divine_sense.desc",
+                "Release a pulse of spiritual perception that reveals nearby beings and items through obstacles.");
 
         add("ascension.skill.skyward_blink.name", "Skyward Blink");
-        add("ascension.skill.skyward_blink.desc", "Hold to rise high into the air and hover there. A white wave marks the top, then a light falls slowly ahead of you and you blink to where it lands, again and again, always at the same height and always the way you face. Realm and mastery raise you higher, lengthen each blink and give you more of them. Release to let go.");
+        add("ascension.skill.skyward_blink.desc",
+                "Hold to rise high into the air and hover there. A white wave marks the top, then a light falls slowly ahead of you and you blink to where it lands, again and again, always at the same height and always the way you face. Realm and mastery raise you higher, lengthen each blink and give you more of them. Release to let go.");
         add("ascension.skill.bloodfeast_banquet.name", "Bloodfeast Banquet");
-        add("ascension.skill.bloodfeast_banquet.desc", "Hold to drain the life of everything around you and feed it into your cultivation. The red field marks how far your hunger reaches.");
+        add("ascension.skill.bloodfeast_banquet.desc",
+                "Hold to drain the life of everything around you and feed it into your cultivation. The red field marks how far your hunger reaches.");
         add("ascension.skill.foxfire_manipulation.name", "Foxfire Manipulation");
-        add("ascension.skill.foxfire_manipulation.desc", "Summon foxfire orbs that circle you and burn nearby enemies.");
+        add("ascension.skill.foxfire_manipulation.desc",
+                "Summon foxfire orbs that circle you and burn nearby enemies.");
         add("ascension.skill.indestructible_vajra.name", "Indestructible Vajra");
-        add("ascension.skill.indestructible_vajra.desc", "Wrap yourself in a golden bell that absorbs all damage, then shatters and returns it as a shockwave.");
+        add("ascension.skill.indestructible_vajra.desc",
+                "Wrap yourself in a golden bell that absorbs all damage, then shatters and returns it as a shockwave.");
         add("ascension.skill.sword_slash.name", "Heaven and Earth Slash");
-        add("ascension.skill.sword_slash.desc", "Cut the air with your sword and send an upright crescent of sword qi flying the way you look, up or down as well as forward. It tears a deep crevasse through everything it meets. Realm and mastery lengthen the cut, widen and deepen the crevasse, and make it hit harder.");
+        add("ascension.skill.sword_slash.desc",
+                "Cut the air with your sword and send an upright crescent of sword qi flying the way you look, up or down as well as forward. It tears a deep crevasse through everything it meets. Realm and mastery lengthen the cut, widen and deepen the crevasse, and make it hit harder.");
 
         add("ascension.skill.tremor_sense.name", "Tremor Sense");
-        add("ascension.skill.tremor_sense.desc", "Send a tremor through the earth to feel the ores and herbs buried around you. Mastery widens the reach, lengthens the sense, and attunes it to rarer finds.");
-
-
+        add("ascension.skill.tremor_sense.desc",
+                "Send a tremor through the earth to feel the ores and herbs buried around you. Mastery widens the reach, lengthens the sense, and attunes it to rarer finds.");
 
         add("ascension.skill.boundless_cultivation.name", "Boundless Cultivation");
-        add("ascension.skill.boundless_cultivation.desc", "A breathing skill with no upper limit nor does it have a ceiling.");
+        add("ascension.skill.boundless_cultivation.desc",
+                "A breathing skill with no upper limit nor does it have a ceiling.");
 
         add("ascension.skill.eagle_claw_rending_palm.name", "Eagle-Claw Rending Palm");
-        add("ascension.skill.eagle_claw_rending_palm.desc", "Hook the hand like a talon and drive a short tearing palm through the opponent's guard.");
+        add("ascension.skill.eagle_claw_rending_palm.desc",
+                "Hook the hand like a talon and drive a short tearing palm through the opponent's guard.");
         add("ascension.skill.hooked_talon_grip.name", "Hooked Talon Grip");
-        add("ascension.skill.hooked_talon_grip.desc", "Conditioned fingers and wrists lend greater force to empty-hand and fist-weapon strikes.");
+        add("ascension.skill.hooked_talon_grip.desc",
+                "Conditioned fingers and wrists lend greater force to empty-hand and fist-weapon strikes.");
         add("ascension.skill.grasping_sand_palm.name", "Grasping Sand Palm");
-        add("ascension.skill.grasping_sand_palm.desc", "Drive a compact palm through the space ahead, catching several nearby opponents in the same crushing motion.");
+        add("ascension.skill.grasping_sand_palm.desc",
+                "Drive a compact palm through the space ahead, catching several nearby opponents in the same crushing motion.");
         add("ascension.skill.rooted_grip.name", "Rooted Grip");
-        add("ascension.skill.rooted_grip.desc", "A low, settled stance makes the body harder to shift and slightly softens incoming blows.");
+        add("ascension.skill.rooted_grip.desc",
+                "A low, settled stance makes the body harder to shift and slightly softens incoming blows.");
         add("ascension.skill.iron_fist_tempering.name", "Iron Fist Tempering");
-        add("ascension.skill.iron_fist_tempering.desc", "Circulate body qi through hand, wrist, and forearm, tempering the striking frame through repeated pressure.");
+        add("ascension.skill.iron_fist_tempering.desc",
+                "Circulate body qi through hand, wrist, and forearm, tempering the striking frame through repeated pressure.");
         add("ascension.skill.tempered_knuckles.name", "Tempered Knuckles");
-        add("ascension.skill.tempered_knuckles.desc", "Hardened hands transfer more force through unarmed and fist-weapon attacks.");
+        add("ascension.skill.tempered_knuckles.desc",
+                "Hardened hands transfer more force through unarmed and fist-weapon attacks.");
         add("ascension.skill.iron_breaking_fist.name", "Iron-Breaking Fist");
-        add("ascension.skill.iron_breaking_fist.desc", "Commit the tempered arm to a heavy forward punch capable of knocking an opponent off balance.");
+        add("ascension.skill.iron_breaking_fist.desc",
+                "Commit the tempered arm to a heavy forward punch capable of knocking an opponent off balance.");
         add("ascension.skill.featherstep.name", "Featherstep");
-        add("ascension.skill.featherstep.desc", "Shift the body's weight in an instant and skim rapidly across the ground.");
+        add("ascension.skill.featherstep.desc",
+                "Shift the body's weight in an instant and skim rapidly across the ground.");
         add("ascension.skill.cloud_leaping_step.name", "Cloud-Leaping Step");
-        add("ascension.skill.cloud_leaping_step.desc", "Carry the principles of lightness into the air, bursting along the direction of your gaze.");
+        add("ascension.skill.cloud_leaping_step.desc",
+                "Carry the principles of lightness into the air, bursting along the direction of your gaze.");
         add("ascension.skill.skimming_stride.name", "Skimming Stride");
-        add("ascension.skill.skimming_stride.desc", "Habitual lightness training makes every ordinary movement quicker and less burdened.");
+        add("ascension.skill.skimming_stride.desc",
+                "Habitual lightness training makes every ordinary movement quicker and less burdened.");
         add("ascension.skill.martial_transcendence_vol_1_circulation.name", "First Transcendence Circulation");
-        add("ascension.skill.martial_transcendence_vol_1_circulation.desc", "Run body qi through the major muscle groups to refine the mortal frame without wasting motion.");
+        add("ascension.skill.martial_transcendence_vol_1_circulation.desc",
+                "Run body qi through the major muscle groups to refine the mortal frame without wasting motion.");
         add("ascension.skill.refined_mortal_frame.name", "Refined Mortal Frame");
-        add("ascension.skill.refined_mortal_frame.desc", "The first stage of transcendence leaves flesh and musculature denser, stronger, and harder to exhaust.");
+        add("ascension.skill.refined_mortal_frame.desc",
+                "The first stage of transcendence leaves flesh and musculature denser, stronger, and harder to exhaust.");
         add("ascension.skill.transcendent_impact.name", "Transcendent Impact");
-        add("ascension.skill.transcendent_impact.desc", "Release the force gathered through the refined frame in one short, direct body strike.");
+        add("ascension.skill.transcendent_impact.desc",
+                "Release the force gathered through the refined frame in one short, direct body strike.");
         add("ascension.skill.nine_paths_circulation.name", "Nine Paths Circulation");
-        add("ascension.skill.nine_paths_circulation.desc", "Guide essence through repeated internal routes, polishing the same foundation from a different angle with every cycle.");
+        add("ascension.skill.nine_paths_circulation.desc",
+                "Guide essence through repeated internal routes, polishing the same foundation from a different angle with every cycle.");
         add("ascension.skill.truth_seeking_channels.name", "Truth-Seeking Channels");
-        add("ascension.skill.truth_seeking_channels.desc", "Repeated refinement steadies the essence channels, strengthening both spiritual clarity and bodily endurance.");
+        add("ascension.skill.truth_seeking_channels.desc",
+                "Repeated refinement steadies the essence channels, strengthening both spiritual clarity and bodily endurance.");
         add("ascension.skill.shadowless_step.name", "Shadowless Step");
-        add("ascension.skill.shadowless_step.desc", "Push essence through the legs in a single pulse and cross the ground before the trailing shadow seems to catch up.");
+        add("ascension.skill.shadowless_step.desc",
+                "Push essence through the legs in a single pulse and cross the ground before the trailing shadow seems to catch up.");
         add("ascension.skill.unseen_circulation.name", "Unseen Circulation");
-        add("ascension.skill.unseen_circulation.desc", "A quiet, economical circulation keeps the body light and the spirit alert even outside deliberate movement.");
+        add("ascension.skill.unseen_circulation.desc",
+                "A quiet, economical circulation keeps the body light and the spirit alert even outside deliberate movement.");
         add("ascension.skill.sword_draw_meditation.name", "Sheathed Sword Meditation");
-        add("ascension.skill.sword_draw_meditation.desc", "Cultivate the sword while it remains sheathed, binding breath and intent to the moment before the draw.");
+        add("ascension.skill.sword_draw_meditation.desc",
+                "Cultivate the sword while it remains sheathed, binding breath and intent to the moment before the draw.");
         add("ascension.skill.one_breath_draw.name", "One-Breath Draw");
-        add("ascension.skill.one_breath_draw.desc", "Release sword, breath, and forward momentum in one clean cut before returning to stillness.");
+        add("ascension.skill.one_breath_draw.desc",
+                "Release sword, breath, and forward momentum in one clean cut before returning to stillness.");
         add("ascension.skill.sheathed_edge.name", "Sheathed Edge");
-        add("ascension.skill.sheathed_edge.desc", "Long practice at the draw sharpens ordinary sword attacks with a small but constant edge.");
+        add("ascension.skill.sheathed_edge.desc",
+                "Long practice at the draw sharpens ordinary sword attacks with a small but constant edge.");
         add("ascension.skill.burning_bone_tempering.name", "Burning Bone Tempering");
-        add("ascension.skill.burning_bone_tempering.desc", "Draw fire through the marrow and let its heat temper the skeleton while body cultivation advances.");
+        add("ascension.skill.burning_bone_tempering.desc",
+                "Draw fire through the marrow and let its heat temper the skeleton while body cultivation advances.");
         add("ascension.skill.cinder_bones.name", "Cinder Bones");
-        add("ascension.skill.cinder_bones.desc", "Fire-tempered bones endure impact with greater stubbornness and resist being staggered.");
+        add("ascension.skill.cinder_bones.desc",
+                "Fire-tempered bones endure impact with greater stubbornness and resist being staggered.");
         add("ascension.skill.marrow_flame_fist.name", "Marrow-Flame Fist");
-        add("ascension.skill.marrow_flame_fist.desc", "Drive heat from the marrow into a close-range strike that scorches the target from the point of impact.");
+        add("ascension.skill.marrow_flame_fist.desc",
+                "Drive heat from the marrow into a close-range strike that scorches the target from the point of impact.");
         add("ascension.skill.martial_transcendence_vol_2_circulation.name", "Second Transcendence Circulation");
-        add("ascension.skill.martial_transcendence_vol_2_circulation.desc", "Force body qi through bone and tendon in a harsher circuit, reforging the frame established by the first volume.");
+        add("ascension.skill.martial_transcendence_vol_2_circulation.desc",
+                "Force body qi through bone and tendon in a harsher circuit, reforging the frame established by the first volume.");
         add("ascension.skill.reforged_mortal_frame.name", "Reforged Mortal Frame");
-        add("ascension.skill.reforged_mortal_frame.desc", "The second stage of transcendence binds strength, endurance, and speed into a sturdier whole.");
+        add("ascension.skill.reforged_mortal_frame.desc",
+                "The second stage of transcendence binds strength, endurance, and speed into a sturdier whole.");
         add("ascension.skill.bone_resonance_strike.name", "Bone-Resonance Strike");
-        add("ascension.skill.bone_resonance_strike.desc", "Set the skeleton ringing with gathered body qi and discharge that resonance through a compact blow.");
+        add("ascension.skill.bone_resonance_strike.desc",
+                "Set the skeleton ringing with gathered body qi and discharge that resonance through a compact blow.");
         add("ascension.skill.rigid_stance_breathing.name", "Rigid Stance Breathing");
-        add("ascension.skill.rigid_stance_breathing.desc", "Root the feet, slow the breath, and cultivate while holding the body's structure against imagined pressure.");
+        add("ascension.skill.rigid_stance_breathing.desc",
+                "Root the feet, slow the breath, and cultivate while holding the body's structure against imagined pressure.");
         add("ascension.skill.summated_guard.name", "Summated Guard");
-        add("ascension.skill.summated_guard.desc", "Layered stance principles reduce incoming force and make the body increasingly difficult to stagger.");
+        add("ascension.skill.summated_guard.desc",
+                "Layered stance principles reduce incoming force and make the body increasingly difficult to stagger.");
         add("ascension.skill.mountain_receives_strike.name", "Mountain Receives the Strike");
-        add("ascension.skill.mountain_receives_strike.desc", "Brace every joint into one structure and raise a short-lived guard whose durability follows your Vitality.");
+        add("ascension.skill.mountain_receives_strike.desc",
+                "Brace every joint into one structure and raise a short-lived guard whose durability follows your Vitality.");
         add("ascension.skill.martial_transcendence_vol_3_circulation.name", "Third Transcendence Circulation");
-        add("ascension.skill.martial_transcendence_vol_3_circulation.desc", "Circulate body qi through the entire frame as one system, refining flesh and spirit toward a genuinely transcendent body.");
+        add("ascension.skill.martial_transcendence_vol_3_circulation.desc",
+                "Circulate body qi through the entire frame as one system, refining flesh and spirit toward a genuinely transcendent body.");
         add("ascension.skill.body_beyond_mortal_limits.name", "Body Beyond Mortal Limits");
-        add("ascension.skill.body_beyond_mortal_limits.desc", "A transcendent frame multiplies the body's core qualities while hardening it against damage and stagger.");
+        add("ascension.skill.body_beyond_mortal_limits.desc",
+                "A transcendent frame multiplies the body's core qualities while hardening it against damage and stagger.");
         add("ascension.skill.transcendent_body_shockwave.name", "Transcendent Body Shockwave");
-        add("ascension.skill.transcendent_body_shockwave.desc", "Stamp and release the body's gathered force outward, battering every nearby opponent with a physical shockwave.");
+        add("ascension.skill.transcendent_body_shockwave.desc",
+                "Stamp and release the body's gathered force outward, battering every nearby opponent with a physical shockwave.");
         add("ascension.skill.heaven_breaking_fist.name", "Heaven-Breaking Fist");
-        add("ascension.skill.heaven_breaking_fist.desc", "Hold the whole body behind one fist, charge its force, and release a blow whose power rises with the gathered moment.");
-        add("ascension.skill.world_shaking_shockwave.desc", "Release a wide pulse of bodily force, damaging and staggering nearby opponents.");
+        add("ascension.skill.heaven_breaking_fist.desc",
+                "Hold the whole body behind one fist, charge its force, and release a blow whose power rises with the gathered moment.");
+        add("ascension.skill.world_shaking_shockwave.desc",
+                "Release a wide pulse of bodily force, damaging and staggering nearby opponents.");
         add("ascension.skill.world_shaking_shockwave.name", "World-Shaking Shockwave");
-        add("ascension.skill.world_shattering_fist.desc", "Gather the force of the martial vessel into a single charged strike, battering the target.");
+        add("ascension.skill.world_shattering_fist.desc",
+                "Gather the force of the martial vessel into a single charged strike, battering the target.");
         add("ascension.skill.world_shattering_fist.name", "World-Shattering Fist");
-        add("ascension.skill.undying_martial_vessel.desc", "A tempered frame strengthens body and spirit, softens incoming blows and resists stagger.");
+        add("ascension.skill.undying_martial_vessel.desc",
+                "A tempered frame strengthens body and spirit, softens incoming blows and resists stagger.");
         add("ascension.skill.undying_martial_vessel.name", "Undying Martial Vessel");
-        add("ascension.skill.martial_transcendence_vol_4_circulation.desc", "Temper the entire martial vessel in a single, unbroken circulation, converting bodily exertion into cultivation more efficiently.");
+        add("ascension.skill.martial_transcendence_vol_4_circulation.desc",
+                "Temper the entire martial vessel in a single, unbroken circulation, converting bodily exertion into cultivation more efficiently.");
         add("ascension.skill.martial_transcendence_vol_4_circulation.name", "Fourth Transcendence Circulation");
         add("ascension.skill.plum_blossom_breathing.name", "Plum Blossom Breathing");
-        add("ascension.skill.plum_blossom_breathing.desc", "The first breathing method taught at Mount Hua, circulating qi until it flows naturally into the sword, letting sword and essence grow together as one");
+        add("ascension.skill.plum_blossom_breathing.desc",
+                "The first breathing method taught at Mount Hua, circulating qi until it flows naturally into the sword, letting sword and essence grow together as one");
         add("ascension.skill.stillfrost_breathing.name", "Stillfrost Breathing");
-        add("ascension.skill.stillfrost_breathing.desc", "Breathe slowly and draw frost into the soul, cultivating inner stillness while refining Soul through Ice");
+        add("ascension.skill.stillfrost_breathing.desc",
+                "Breathe slowly and draw frost into the soul, cultivating inner stillness while refining Soul through Ice");
         add("ascension.skill.dual_wield_modifier.name", "Dual Wielding");
         add("ascension.skill.dual_wield_modifier.desc", "Dual wield your goofy Fists or Blades (more to come)");
         add("ascension.skill.sustained_spirit.name", "Sustained Spirit");
-        add("ascension.skill.sustained_spirit.desc", "Cold spiritual stillness suppresses wasteful movement, reducing exhaustion and stamina spent through travel");
+        add("ascension.skill.sustained_spirit.desc",
+                "Cold spiritual stillness suppresses wasteful movement, reducing exhaustion and stamina spent through travel");
         add("ascension.skill.frostbound_stillness.name", "Frostbound Stillness");
-        add("ascension.skill.frostbound_stillness.desc", "Gather cold spiritual stillness before releasing it across nearby creatures, building frost and imposing Frozen Form.");
+        add("ascension.skill.frostbound_stillness.desc",
+                "Gather cold spiritual stillness before releasing it across nearby creatures, building frost and imposing Frozen Form.");
         add("ascension.skill.imperial_first_stance.name", "First Stance: Measured Draw");
-        add("ascension.skill.imperial_first_stance.desc", "A disciplined opening cut taught to every recruit; quick, cheap, and deliberately unremarkable.");
+        add("ascension.skill.imperial_first_stance.desc",
+                "A disciplined opening cut taught to every recruit; quick, cheap, and deliberately unremarkable.");
         add("ascension.skill.imperial_second_stance.name", "Second Stance: Guarded Advance");
-        add("ascension.skill.imperial_second_stance.desc", "Advance behind the blade before releasing a short, cautious cut.");
+        add("ascension.skill.imperial_second_stance.desc",
+                "Advance behind the blade before releasing a short, cautious cut.");
         add("ascension.skill.imperial_third_stance.name", "Third Stance: Banner Sweep");
-        add("ascension.skill.imperial_third_stance.desc", "A broad waist-high sweep intended to clear space around a marching standard.");
+        add("ascension.skill.imperial_third_stance.desc",
+                "A broad waist-high sweep intended to clear space around a marching standard.");
         add("ascension.skill.imperial_fourth_stance.name", "Fourth Stance: Spearhead Thrust");
-        add("ascension.skill.imperial_fourth_stance.desc", "Compress the sword line into a narrow thrust patterned after an infantry spearhead.");
+        add("ascension.skill.imperial_fourth_stance.desc",
+                "Compress the sword line into a narrow thrust patterned after an infantry spearhead.");
         add("ascension.skill.imperial_fifth_stance.name", "Fifth Stance: Formation Guard");
-        add("ascension.skill.imperial_fifth_stance.desc", "Brace for a moment and form a thin defensive screen barely strong enough to blunt a clean hit.");
+        add("ascension.skill.imperial_fifth_stance.desc",
+                "Brace for a moment and form a thin defensive screen barely strong enough to blunt a clean hit.");
         add("ascension.skill.imperial_sixth_stance.name", "Sixth Stance: Encircling Cut");
-        add("ascension.skill.imperial_sixth_stance.desc", "Turn through a compact circular cut designed for enemies pressing from several sides.");
+        add("ascension.skill.imperial_sixth_stance.desc",
+                "Turn through a compact circular cut designed for enemies pressing from several sides.");
         add("ascension.skill.imperial_seventh_stance.name", "Seventh Stance: Imperial Execution");
-        add("ascension.skill.imperial_seventh_stance.desc", "Commit to the art's strongest finishing thrust, formidable only by ordinary mortal standards.");
+        add("ascension.skill.imperial_seventh_stance.desc",
+                "Commit to the art's strongest finishing thrust, formidable only by ordinary mortal standards.");
         add("ascension.skill.bleeding_locust_swarm.name", "Bleeding Locust Swarm");
-        add("ascension.skill.bleeding_locust_swarm.desc", "Seed a victim with short-lived locust qi that deals light damage and rarely leaps to nearby creatures.");
+        add("ascension.skill.bleeding_locust_swarm.desc",
+                "Seed a victim with short-lived locust qi that deals light damage and rarely leaps to nearby creatures.");
         add("ascension.skill.celestial_constellation_circulation.name", "Draco's Coiling Star Circulation");
-        add("ascension.skill.celestial_constellation_circulation.desc", "Circulate Soul through Star and Bow, drawing seven points of the inner night sky into a single spiritual map");
+        add("ascension.skill.celestial_constellation_circulation.desc",
+                "Circulate Soul through Star and Bow, drawing seven points of the inner night sky into a single spiritual map");
         add("ascension.skill.orions_celestial_draw.name", "Orion's Celestial Draw");
-        add("ascension.skill.orions_celestial_draw.desc", "Strengthen ranged projectiles with Agility and Spirit, guiding them toward targets marked by Hound-Star Pursuit");
+        add("ascension.skill.orions_celestial_draw.desc",
+                "Strengthen ranged projectiles with Agility and Spirit, guiding them toward targets marked by Hound-Star Pursuit");
         add("ascension.skill.hound_star_pursuit.name", "Canis Major: Hound-Star Pursuit");
-        add("ascension.skill.hound_star_pursuit.desc", "Fix a Hound-Star mark upon a quarry; repeated marks make evasive movement increasingly demanding");
+        add("ascension.skill.hound_star_pursuit.desc",
+                "Fix a Hound-Star mark upon a quarry; repeated marks make evasive movement increasingly demanding");
         add("ascension.skill.aquila_crossing.name", "Aquila Crossing");
-        add("ascension.skill.aquila_crossing.desc", "Follow a projected celestial line and cross rapidly toward the point held in your sight");
+        add("ascension.skill.aquila_crossing.desc",
+                "Follow a projected celestial line and cross rapidly toward the point held in your sight");
         add("ascension.skill.scorpius_star_nail_formation.name", "Scorpius Star-Nail Formation");
         add("ascension.skill.scorpius_star_nail_formation.desc", "Plant three stellar anchors around a chosen point.");
         add("ascension.skill.sagittarius_heaven_piercing_arc.name", "Sagittarius Heaven-Piercing Arc");
-        add("ascension.skill.sagittarius_heaven_piercing_arc.desc", "Condense a homing spectral arrow who grows with charge.");
+        add("ascension.skill.sagittarius_heaven_piercing_arc.desc",
+                "Condense a homing spectral arrow who grows with charge.");
         add("ascension.skill.sevenfold_celestial_hunt.name", "Ursa Major: Sevenfold Celestial Hunt");
-        add("ascension.skill.sevenfold_celestial_hunt.desc", "Project Ursa Major into the battlefield, creating a seven-node domain.");
+        add("ascension.skill.sevenfold_celestial_hunt.desc",
+                "Project Ursa Major into the battlefield, creating a seven-node domain.");
         add("ascension.skill.fourfold_dharma_circulation.name", "Fourfold Dharma Circulation");
-        add("ascension.skill.fourfold_dharma_circulation.desc", "Cycle Soul, Life, Order, and Fist through one disciplined circuit, strengthening the foundation of the guardian path");
+        add("ascension.skill.fourfold_dharma_circulation.desc",
+                "Cycle Soul, Life, Order, and Fist through one disciplined circuit, strengthening the foundation of the guardian path");
         add("ascension.skill.ordered_vajra_body.name", "Ordered Vajra Body");
-        add("ascension.skill.ordered_vajra_body.desc", "Forge body and spirit into a disciplined Vajra, increasing Vitality, Spirit, and Strength");
+        add("ascension.skill.ordered_vajra_body.desc",
+                "Forge body and spirit into a disciplined Vajra, increasing Vitality, Spirit, and Strength");
         add("ascension.skill.golden_bell_of_living_law.name", "Golden Bell of Living Law");
-        add("ascension.skill.golden_bell_of_living_law.desc", "Manifest a durable Golden Bell that absorbs incoming damage.");
+        add("ascension.skill.golden_bell_of_living_law.desc",
+                "Manifest a durable Golden Bell that absorbs incoming damage.");
         add("ascension.skill.guardian_dharma_idol.name", "Guardian Dharma Idol");
         add("ascension.skill.guardian_dharma_idol.desc", "Manifest a guardian Dharma.");
         add("ascension.skill.samsaras_witness.name", "Samsara's Witness");
-        add("ascension.skill.samsaras_witness.desc", "The burdens witnessed along the six roads settle into an clarity of soul and body");
+        add("ascension.skill.samsaras_witness.desc",
+                "The burdens witnessed along the six roads settle into an clarity of soul and body");
         add("ascension.skill.soul_reaping.name", "Soul Reaping");
-        add("ascension.skill.soul_reaping.desc", "Each life extinguished and absorbed tempers the practiser's Soul, giving them glimpses into the Death Dao itself.");
+        add("ascension.skill.soul_reaping.desc",
+                "Each life extinguished and absorbed tempers the practiser's Soul, giving them glimpses into the Death Dao itself.");
         add("ascension.skill.soul_absorption_manual.name", "Soul Absorption Manual");
-        add("ascension.skill.soul_absorption_manual.desc", "Manual that Guides Reapers along their Path, Reaping souls and Gaining insight into Death.");
+        add("ascension.skill.soul_absorption_manual.desc",
+                "Manual that Guides Reapers along their Path, Reaping souls and Gaining insight into Death.");
         add("ascension.skill.reapers_veil.name", "Reaper's Veil");
-        add("ascension.skill.reapers_veil.desc", "Those you reap never knew what was coming; your name is concealed from the world.");
+        add("ascension.skill.reapers_veil.desc",
+                "Those you reap never knew what was coming; your name is concealed from the world.");
         add("ascension.skill.nine_revolutions_circulation.name", "Nine Revolutions Circulation");
-        add("ascension.skill.nine_revolutions_circulation.desc", "Circulates essence through nine meridian routes, grinding into fuel for the forming Slaughter Wheel.");
+        add("ascension.skill.nine_revolutions_circulation.desc",
+                "Circulates essence through nine meridian routes, grinding into fuel for the forming Slaughter Wheel.");
         add("ascension.skill.unending_revolution.name", "Unending Revolution");
         add("ascension.skill.unending_revolution.desc", "The internal wheel never truly stills.");
         add("ascension.skill.slaughter_wheel_manifestation.name", "Slaughter Wheel Manifestation");
-        add("ascension.skill.slaughter_wheel_manifestation.desc", "Launches a spinning essence wheel that bores through multiple enemies.");
+        add("ascension.skill.slaughter_wheel_manifestation.desc",
+                "Launches a spinning essence wheel that bores through multiple enemies.");
         add("ascension.skill.revolving_butchers_guard.name", "Revolving Butcher's Guard");
-        add("ascension.skill.revolving_butchers_guard.desc", "Manifests a rotating wheel around the cultivator that protects the cultivator.");
+        add("ascension.skill.revolving_butchers_guard.desc",
+                "Manifests a rotating wheel around the cultivator that protects the cultivator.");
         add("ascension.skill.ninefold_carnage_circuit.name", "Ninefold Carnage Circuit");
-        add("ascension.skill.ninefold_carnage_circuit.desc", "Pins a revolving slaughter circuit to the ground, grinding any enemies caught within it.");
+        add("ascension.skill.ninefold_carnage_circuit.desc",
+                "Pins a revolving slaughter circuit to the ground, grinding any enemies caught within it.");
         add("ascension.skill.heaven_grinding_slaughter_wheel.name", "Heaven-Grinding Slaughter Wheel");
-        add("ascension.skill.heaven_grinding_slaughter_wheel.desc", "Charge the completed wheel and release it through the surrounding space, crushing nearby enemies beneath your revolutions.");
+        add("ascension.skill.heaven_grinding_slaughter_wheel.desc",
+                "Charge the completed wheel and release it through the surrounding space, crushing nearby enemies beneath your revolutions.");
         add("ascension.skill.sanguine_circulation.name", "Sanguine Circulation");
-        add("ascension.skill.sanguine_circulation.desc", "Open the veins and let cultivation drink directly from the blood, converting vitality into swift, unstable progress for as long as the wound is held open.");
+        add("ascension.skill.sanguine_circulation.desc",
+                "Open the veins and let cultivation drink directly from the blood, converting vitality into swift, unstable progress for as long as the wound is held open.");
         add("ascension.skill.malefic_sense.name", "Malefic Sense");
-        add("ascension.skill.malefic_sense.desc", "Cast a hungry, crimson-black awareness outward, hunting the heartbeat and fear of every living thing within reach.");
+        add("ascension.skill.malefic_sense.desc",
+                "Cast a hungry, crimson-black awareness outward, hunting the heartbeat and fear of every living thing within reach.");
         add("ascension.skill.blood_thirst.name", "Blood Thirst");
-        add("ascension.skill.blood_thirst.desc", "Killing and wounding feed a rising thirst, each fresh spill of blood lending the cultivator a fleeting, compounding savagery.");
+        add("ascension.skill.blood_thirst.desc",
+                "Killing and wounding feed a rising thirst, each fresh spill of blood lending the cultivator a fleeting, compounding savagery.");
         add("ascension.skill.blood_frenzy.name", "Blood Frenzy");
         add("ascension.skill.blood_frenzy.desc", "W.I.P");
         add("ascension.skill.abyssal_culling.name", "Abyssal Culling");
-        add("ascension.skill.abyssal_culling.desc", "Charge the abyss behind a single blade and release it as one culling stroke, paid for in the cultivator's own held-back blood.");
+        add("ascension.skill.abyssal_culling.desc",
+                "Charge the abyss behind a single blade and release it as one culling stroke, paid for in the cultivator's own held-back blood.");
         add("ascension.skill.sword_control.name", "Sword Control");
-        add("ascension.skill.sword_control.desc", "Hold to guide your sword through the air, striking foes as it flies. Release to recall it.");
+        add("ascension.skill.sword_control.desc",
+                "Hold to guide your sword through the air, striking foes as it flies. Release to recall it.");
         add("ascension.skill.sword_control.requires_sword", "Hold a sword to use Sword Control");
         add("ascension.skill.sword_control.returning", "Your sword is still returning");
         add("ascension.skill.twin_sword_control.name", "Twin Sword Control");
-        add("ascension.skill.twin_sword_control.desc", "Hold to guide a sword from each hand in parallel. Release to recall both.");
-        add("ascension.skill.twin_sword_control.requires_swords", "Hold a controllable sword in each hand to use Twin Sword Control");
+        add("ascension.skill.twin_sword_control.desc",
+                "Hold to guide a sword from each hand in parallel. Release to recall both.");
+        add("ascension.skill.twin_sword_control.requires_swords",
+                "Hold a controllable sword in each hand to use Twin Sword Control");
         add("ascension.skill.sword_flight.name", "Sword Flight");
-        add("ascension.skill.sword_flight.desc", "Bind spirit to steel and ride the blade itself through the sky, steering with nothing but where the eyes fall.");
+        add("ascension.skill.sword_flight.desc",
+                "Bind spirit to steel and ride the blade itself through the sky, steering with nothing but where the eyes fall.");
         add("ascension.skill.spherical_devastation.name", "Spherical Devastation");
-        add("ascension.skill.spherical_devastation.desc", "Unleash a rotating sphere of annihilating force, scouring everything caught within it and shaking the ground for all who stand nearby.");
+        add("ascension.skill.spherical_devastation.desc",
+                "Unleash a rotating sphere of annihilating force, scouring everything caught within it and shaking the ground for all who stand nearby.");
         add("ascension.skill.void_pocket.name", "Void Pocket");
-        add("ascension.skill.void_pocket.desc", "Unravel the space before you and reach into the void to carve out a space to store your personal valuables.");
+        add("ascension.skill.void_pocket.desc",
+                "Unravel the space before you and reach into the void to carve out a space to store your personal valuables.");
         add("ascension.skill.verdant_physiology.name", "Verdant Physiology");
-        add("ascension.skill.verdant_physiology.desc", "Increases maximum health by 20%, health regeneration by 25%, Qi regeneration by 20%, and beneficial pill effectiveness and duration by 15% and 25%, respectively.");
+        add("ascension.skill.verdant_physiology.desc",
+                "Increases maximum health by 20%, health regeneration by 25%, Qi regeneration by 20%, and beneficial pill effectiveness and duration by 15% and 25%, respectively.");
         add("ascension.skill.natures_communion.name", "Nature's Communion");
-        add("ascension.skill.natures_communion.desc", "Channel Qi into nearby growing plants to accelerate their natural growth.");
+        add("ascension.skill.natures_communion.desc",
+                "Channel Qi into nearby growing plants to accelerate their natural growth.");
         add("ascension.skill.speed_is_everything.name", "Speed is Everything");
-        add("ascension.skill.speed_is_everything.desc", "Accumulate tempering by moving on foot or in flight. Greater speed yields more tempering, which is converted into cultivation across your eligible Body, Wind and Lightning paths.");
+        add("ascension.skill.speed_is_everything.desc",
+                "Accumulate tempering by moving on foot or in flight. Greater speed yields more tempering, which is converted into cultivation across your eligible Body, Wind and Lightning paths.");
         add("ascension.skill.speed_is_everything_damage.name", "Speed is Everything: Momentum");
-        add("ascension.skill.speed_is_everything_damage.desc", "Move and fly faster, and deal up to 25% more damage based on your measured movement speed.");
+        add("ascension.skill.speed_is_everything_damage.desc",
+                "Move and fly faster, and deal up to 25% more damage based on your measured movement speed.");
         add("ascension.skill.storms_blessing.name", "Storm's Blessing");
-        add("ascension.skill.storms_blessing.desc", "Gain a chance to evade attacks, especially projectiles, at the cost of maximum health and armour.");
+        add("ascension.skill.storms_blessing.desc",
+                "Gain a chance to evade attacks, especially projectiles, at the cost of maximum health and armour.");
         add("ascension.skill.storm_overdrive.name", "Overdrive");
-        add("ascension.skill.storm_overdrive.desc", "Toggle a heightened state that increases movement, flight and attack speed and damage.");
+        add("ascension.skill.storm_overdrive.desc",
+                "Toggle a heightened state that increases movement, flight and attack speed and damage.");
 
-
-        // Dao Foundations: one dao foundation path per base path, its tiers scale what each major realm gave.
+        // Dao Foundations: one dao foundation path per base path, its tiers scale what
+        // each major realm gave.
         add("ascension.dao_foundation.tier.weak", "Weak");
         add("ascension.dao_foundation.tier.flawed", "Flawed");
         add("ascension.dao_foundation.tier.normal", "Normal");
         add("ascension.dao_foundation.tier.strong", "Strong");
         add("ascension.dao_foundation.tier.peerless", "Peerless");
         add("ascension.path.dao_foundation.body.name", "Body Dao Foundation");
-        add("ascension.path.dao_foundation.body.desc", "The Dao Foundation laid under each realm of the body. The firmer it is built before moving on, the more that realm gives.");
+        add("ascension.path.dao_foundation.body.desc",
+                "The Dao Foundation laid under each realm of the body. The firmer it is built before moving on, the more that realm gives.");
         add("ascension.path.dao_foundation.essence.name", "Essence Dao Foundation");
-        add("ascension.path.dao_foundation.essence.desc", "The Dao Foundation laid under each realm of essence. The firmer it is built before moving on, the more that realm gives.");
+        add("ascension.path.dao_foundation.essence.desc",
+                "The Dao Foundation laid under each realm of essence. The firmer it is built before moving on, the more that realm gives.");
         add("ascension.path.dao_foundation.soul.name", "Soul Dao Foundation");
-        add("ascension.path.dao_foundation.soul.desc", "The Dao Foundation laid under each realm of the soul. The firmer it is built before moving on, the more that realm gives.");
-        add("ascension.dao_foundation.blocked.realm", "A Peerless Dao Foundation can only be completed at the low stage of a realm");
-        add("ascension.dao_foundation.blocked.impurities", "Medicinal impurities stop your Dao Foundation from becoming Peerless");
+        add("ascension.path.dao_foundation.soul.desc",
+                "The Dao Foundation laid under each realm of the soul. The firmer it is built before moving on, the more that realm gives.");
+        add("ascension.dao_foundation.blocked.realm",
+                "A Peerless Dao Foundation can only be completed at the low stage of a realm");
+        add("ascension.dao_foundation.blocked.impurities",
+                "Medicinal impurities stop your Dao Foundation from becoming Peerless");
         add("ascension.progression.realm_stats.total_at_first_low", "%s (total at first Low)");
         add("commands.ascension.cultivation.suppressed", "%s cultivation suppressed: %s");
         add("commands.ascension.authority.stages", "Bonus stages (minor realms): Body %s | Essence %s | Soul %s");
         add("ascension.tooltip.progression.authority", "%s Authority");
         add("ascension.tooltip.progression.bloodline_authority", "%s Bloodline Authority");
-        // Cultivation manual modes: picked on the mode wheel (Shift + skill wheel key over a manual).
+        // Cultivation manual modes: picked on the mode wheel (Shift + skill wheel key
+        // over a manual).
         add("ascension.mode.cultivation", "Cultivation");
         add("ascension.mode.tempering", "Tempering");
         add("ascension.mode.breakthrough", "Breakthrough");
@@ -1549,20 +1746,27 @@ public class AscLangProvider extends LanguageProvider {
         add("gui.ascension.mode_wheel.empty", "No modes");
         add("ascension.mode.breakthrough.not_ready", "Your cultivation bar must be full to break through");
         add("ascension.skill.mode.breakthrough.name", "Breakthrough");
-        add("ascension.skill.mode.breakthrough.desc", "Hold to gather everything you have cultivated and break through to the next realm. Only works with a full cultivation bar.");
+        add("ascension.skill.mode.breakthrough.desc",
+                "Hold to gather everything you have cultivated and break through to the next realm. Only works with a full cultivation bar.");
         add("ascension.skill.mode.dao_foundation.name", "Dao Foundation");
-        add("ascension.skill.mode.dao_foundation.desc", "Press to turn Dao Foundation building on or off. While on, your cultivation builds your Dao Foundation instead of your realm.");
+        add("ascension.skill.mode.dao_foundation.desc",
+                "Press to turn Dao Foundation building on or off. While on, your cultivation builds your Dao Foundation instead of your realm.");
         add("ascension.skill.mode.meditation.name", "Meditation");
-        add("ascension.skill.mode.meditation.desc", "Hold to sit in stillness. While you meditate your qi and health regenerate twice as fast, but you cannot move.");
+        add("ascension.skill.mode.meditation.desc",
+                "Hold to sit in stillness. While you meditate your qi and health regenerate twice as fast, but you cannot move.");
         add("ascension.skill.mode.meditation_state.name", "Meditating");
-        add("ascension.skill.mode.meditation_state.desc", "Qi and health regenerate twice as fast. You cannot move or jump.");
+        add("ascension.skill.mode.meditation_state.desc",
+                "Qi and health regenerate twice as fast. You cannot move or jump.");
         add("gui.ascension.introspection.cultivation_suppression.on", "[ Toggle Dao Foundation in Manual ]");
         add("gui.ascension.introspection.cultivation_suppression.off", "[ Toggle Dao Foundation in Manual ]");
-        // Qi Coating skills: the element is picked in the coating wheel (Shift + skill wheel key).
+        // Qi Coating skills: the element is picked in the coating wheel (Shift + skill
+        // wheel key).
         add("ascension.skill.qi_coating.name", "Qi Coating");
-        add("ascension.skill.qi_coating.desc", "Control innate elemental qi and coat your body. Press Shift + %s to change mode.");
+        add("ascension.skill.qi_coating.desc",
+                "Control innate elemental qi and coat your body. Press Shift + %s to change mode.");
         add("ascension.skill.external_qi_coating.name", "External Qi Coating");
-        add("ascension.skill.external_qi_coating.desc", "Control innate elemental qi and coat your weapon. Press Shift + %s to change mode.");
+        add("ascension.skill.external_qi_coating.desc",
+                "Control innate elemental qi and coat your weapon. Press Shift + %s to change mode.");
         add("ascension.qi_coating.element.fire.name", "Fire");
         add("ascension.qi_coating.element.earth.name", "Earth");
         add("ascension.qi_coating.element.water.name", "Water");
@@ -1579,7 +1783,8 @@ public class AscLangProvider extends LanguageProvider {
         add("death.attack.pill_residue", "%1$s discovered why pill residue isn't edible");
         add("death.attack.pill_residue.player", "%1$s discovered why pill residue isn't edible");
 
-        // Qi damage types (data/ascension/damage_type), one per elemental path (plus pure qi)
+        // Qi damage types (data/ascension/damage_type), one per elemental path (plus
+        // pure qi)
         add("death.attack.ascension.blood_qi", "%1$s was turned into a husk by blood qi");
         add("death.attack.ascension.blood_qi.player", "%1$s was turned into a husk by %2$s's blood qi");
         add("death.attack.ascension.chaos_qi", "%1$s was unmade by chaos qi");
@@ -1642,62 +1847,85 @@ public class AscLangProvider extends LanguageProvider {
         add("death.attack.ascension.temporal_qi.player", "%1$s ran out of time to %2$s's temporal qi");
         add("gui.ascension.qi_coating_wheel.empty", "No Dao unlocked");
         add("ascension.skill.qi_step.name", "Qi Steps");
-        add("ascension.skill.qi_step.desc", "Use your qi to coat your feet and step on the air to explore beyond the clouds.");
+        add("ascension.skill.qi_step.desc",
+                "Use your qi to coat your feet and step on the air to explore beyond the clouds.");
         add("ascension.skill.qi_barrier.name", "Qi Barrier");
         add("ascension.skill.qi_barrier.desc", "Shape qi into a barrier to block damage using the accumulated qi.");
         // Leftover coating skills (Qi Coatings Leftovers test technique).
         add("ascension.skill.water_serpent_qi_layer.name", "Water Qi Layer: Serpent Coil");
-        add("ascension.skill.water_serpent_qi_layer.desc", "Shape water qi into a qi coating imitating coiling serpents. Drains 1 qi per second; cast again to release it.");
+        add("ascension.skill.water_serpent_qi_layer.desc",
+                "Shape water qi into a qi coating imitating coiling serpents. Drains 1 qi per second; cast again to release it.");
         add("ascension.skill.ice_mantle_qi_layer.name", "Ice Qi Layer: Glacial Mantle");
-        add("ascension.skill.ice_mantle_qi_layer.desc", "Control ice qi to coat yourself in a layer of ice. Drains 1 qi per second; cast again to release it.");
+        add("ascension.skill.ice_mantle_qi_layer.desc",
+                "Control ice qi to coat yourself in a layer of ice. Drains 1 qi per second; cast again to release it.");
         add("ascension.skill.metal_golden_body_qi_layer.name", "Metal Qi Layer: Golden Body");
-        add("ascension.skill.metal_golden_body_qi_layer.desc", "Control metal qi to coat yourself with golden metal, reinforcing yourself and becoming as sturdy as a bronze bell. Drains 1 qi per second; cast again to release it.");
+        add("ascension.skill.metal_golden_body_qi_layer.desc",
+                "Control metal qi to coat yourself with golden metal, reinforcing yourself and becoming as sturdy as a bronze bell. Drains 1 qi per second; cast again to release it.");
         add("ascension.skill.space_starfield_qi_layer.name", "Space Qi Layer: Starfield");
-        add("ascension.skill.space_starfield_qi_layer.desc", "Control spatial qi and weave the void between space into a protective garment. Drains 1 qi per second; cast again to release it.");
+        add("ascension.skill.space_starfield_qi_layer.desc",
+                "Control spatial qi and weave the void between space into a protective garment. Drains 1 qi per second; cast again to release it.");
         add("ascension.skill.lightning_step_qi_layer.name", "Lightning Qi Layer: Step");
-        add("ascension.skill.lightning_step_qi_layer.desc", "Control lightning qi and imbue it into your feet to become faster; hold a spear charge to flash forward in a streak of lightning (3 qi). Drains 1 qi per second; cast again to release it.");
+        add("ascension.skill.lightning_step_qi_layer.desc",
+                "Control lightning qi and imbue it into your feet to become faster; hold a spear charge to flash forward in a streak of lightning (3 qi). Drains 1 qi per second; cast again to release it.");
         add("ascension.skill.lightning_limb_arcs_qi_layer.name", "Lightning Qi Layer: Crackling Limbs");
-        add("ascension.skill.lightning_limb_arcs_qi_layer.desc", "Control lightning qi to imbue yourself with an electric field. Drains 1 qi per second; cast again to release it.");
-        // Shelved coating, kept for later (its JSON is in src/main/resources-disabled). The Echo layer is kept for a whole-body Time coating.
+        add("ascension.skill.lightning_limb_arcs_qi_layer.desc",
+                "Control lightning qi to imbue yourself with an electric field. Drains 1 qi per second; cast again to release it.");
+        // Shelved coating, kept for later (its JSON is in src/main/resources-disabled).
+        // The Echo layer is kept for a whole-body Time coating.
         // add("ascension.skill.void_echo_qi_layer.name", "Void Qi Layer: Echo");
-        // add("ascension.skill.void_echo_qi_layer.desc", "Space cannot hold your whole body in one place, leaving flickering echoes. Drains 1 qi per second; cast again to release it.");
+        // add("ascension.skill.void_echo_qi_layer.desc", "Space cannot hold your whole
+        // body in one place, leaving flickering echoes. Drains 1 qi per second; cast
+        // again to release it.");
         add("ascension.skill.inner_world.name", "Inner World");
-        add("ascension.skill.inner_world.desc", "Withdraw into a private inner world, leaving your body behind. If your body is destroyed you are dragged back, badly weakened.");
+        add("ascension.skill.inner_world.desc",
+                "Withdraw into a private inner world, leaving your body behind. If your body is destroyed you are dragged back, badly weakened.");
 
         add("ascension.skill.lifeforce_perception.name", "Lifeforce Perception");
-        add("ascension.skill.lifeforce_perception.desc", "Extend awareness to perceive nearby living beings, beyond ordinary sight.");
+        add("ascension.skill.lifeforce_perception.desc",
+                "Extend awareness to perceive nearby living beings, beyond ordinary sight.");
         add("ascension.skill.essence_perception.name", "Essence Perception");
-        add("ascension.skill.essence_perception.desc", "Project a field of qi to reveal nearby beings and objects through obstacles.");
+        add("ascension.skill.essence_perception.desc",
+                "Project a field of qi to reveal nearby beings and objects through obstacles.");
         add("ascension.skill.thunder_sphere.name", "Thunderfall Sphere");
-        add("ascension.skill.thunder_sphere.desc", "Hurl a violet globe of compressed thunder qi that detonates on contact.");
+        add("ascension.skill.thunder_sphere.desc",
+                "Hurl a violet globe of compressed thunder qi that detonates on contact.");
         add("ascension.skill.cinder_sphere.name", "Cinderheart Sphere");
         add("ascension.skill.cinder_sphere.desc", "Launch a searing ember sphere of concentrated qi.");
         add("ascension.skill.tide_sphere.name", "Mooncurrent Sphere");
-        add("ascension.skill.tide_sphere.desc", "Release a sphere of condensed water qi that bursts across the impact site.");
+        add("ascension.skill.tide_sphere.desc",
+                "Release a sphere of condensed water qi that bursts across the impact site.");
         add("ascension.skill.mountain_root_tempering.name", "Mountain-Root Tempering");
         add("ascension.skill.mountain_root_tempering.desc", "Temper the bones through rooted stance.");
         add("ascension.skill.emberblood_tempering.name", "Emberblood Tempering");
         add("ascension.skill.emberblood_tempering.desc", "Temper flesh by mixing exertion with the heat of blood.");
         add("ascension.skill.ninefold_thunder_circulation.name", "Ninefold Thunder Circulation");
-        add("ascension.skill.ninefold_thunder_circulation.desc", "Cycle lightning qi through meridian loops to cultivate Essence.");
+        add("ascension.skill.ninefold_thunder_circulation.desc",
+                "Cycle lightning qi through meridian loops to cultivate Essence.");
         add("ascension.skill.groveheart_circulation.name", "Groveheart Circulation");
-        add("ascension.skill.groveheart_circulation.desc", "Draw the strength of wood into the essence sea and nurture growth.");
+        add("ascension.skill.groveheart_circulation.desc",
+                "Draw the strength of wood into the essence sea and nurture growth.");
         add("ascension.skill.stillwinter_visualization.name", "Stillwinter Visualization");
-        add("ascension.skill.stillwinter_visualization.desc", "Still the spirit like a mirrored winter lake, nourishing Soul through peace and quiet.");
+        add("ascension.skill.stillwinter_visualization.desc",
+                "Still the spirit like a mirrored winter lake, nourishing Soul through peace and quiet.");
         add("ascension.skill.inner_cosmos_visualization.name", "Inner Cosmos Visualization");
-        add("ascension.skill.inner_cosmos_visualization.desc", "Visualize the boundless heavens within the soul to accumulate stellar bodies.");
+        add("ascension.skill.inner_cosmos_visualization.desc",
+                "Visualize the boundless heavens within the soul to accumulate stellar bodies.");
         add("ascension.skill.mountain_root_foundation.name", "Mountain-Root Foundation");
-        add("ascension.skill.mountain_root_foundation.desc", "Rooted bones resist injury and support a steadier physical foundation.");
+        add("ascension.skill.mountain_root_foundation.desc",
+                "Rooted bones resist injury and support a steadier physical foundation.");
         add("ascension.skill.emberblood_vigor.name", "Emberblood Vigor");
-        add("ascension.skill.emberblood_vigor.desc", "Refined inner blood sharpens the body and lends strength to its blows.");
+        add("ascension.skill.emberblood_vigor.desc",
+                "Refined inner blood sharpens the body and lends strength to its blows.");
         add("ascension.skill.thunder_meridians.name", "Thunder Meridians");
         add("ascension.skill.thunder_meridians.desc", "Rapidly cycling qi heightens bodily speed and responsiveness.");
         add("ascension.skill.springwell_reserve.name", "Springwell Reserve");
-        add("ascension.skill.springwell_reserve.desc", "Slow circulation reinforces the cultivator's vitality and spirit.");
+        add("ascension.skill.springwell_reserve.desc",
+                "Slow circulation reinforces the cultivator's vitality and spirit.");
         add("ascension.skill.winter_mirror_soul.name", "Winter-Mirror Soul");
         add("ascension.skill.winter_mirror_soul.desc", "A quieted mind develops a stronger spiritual foundation.");
         add("ascension.skill.boundless_star_mind.name", "Boundless Star Mind");
-        add("ascension.skill.boundless_star_mind.desc", "Visualising innumerable distant lights expands the reach of focus.");
+        add("ascension.skill.boundless_star_mind.desc",
+                "Visualising innumerable distant lights expands the reach of focus.");
         add("ascension.skill.stoneward_impact.name", "Stoneward Impact");
         add("ascension.skill.stoneward_impact.desc", "Drive a stone fist into the enemy with force.");
         add("ascension.skill.emberfang_strike.name", "Emberfang Strike");
@@ -1711,13 +1939,16 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.starfield_pulse.name", "Starfield Pulse");
         add("ascension.skill.starfield_pulse.desc", "Release a concentrated thread of stellar spiritual force.");
         add("ascension.skill.dawnline_thrust.name", "Dawnline Thrust");
-        add("ascension.skill.dawnline_thrust.desc", "Project a straight spear-line of condensed qi towards a distant target.");
+        add("ascension.skill.dawnline_thrust.desc",
+                "Project a straight spear-line of condensed qi towards a distant target.");
         add("ascension.skill.windstring_volley.name", "Windstring Volley");
         add("ascension.skill.windstring_volley.desc", "Sweep a fan of wind qi through several opponents.");
         add("ascension.skill.faultline_cleave.name", "Faultline Cleave");
-        add("ascension.skill.faultline_cleave.desc", "Sweep the axe through the earth, driving a shock of force through enemies.");
+        add("ascension.skill.faultline_cleave.desc",
+                "Sweep the axe through the earth, driving a shock of force through enemies.");
         add("ascension.skill.crescent_severance.name", "Crescent Severance");
-        add("ascension.skill.crescent_severance.desc", "Cut a wide arc with the blade to strike several enemies in a single move.");
+        add("ascension.skill.crescent_severance.desc",
+                "Cut a wide arc with the blade to strike several enemies in a single move.");
         add("ascension.skill.cinderburst.name", "Cinderburst");
         add("ascension.skill.cinderburst.desc", "Ignite a burst of flame across nearby enemies.");
         add("ascension.skill.mooncurrent_surge.name", "Mooncurrent Surge");
@@ -1725,30 +1956,36 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.tidal_retreat.name", "Tidal Retreat");
         add("ascension.skill.tidal_retreat.desc", "Flow rapidly across the ground to reposition out of danger.");
         add("ascension.skill.thunder_skip.name", "Thunder Skip");
-        add("ascension.skill.thunder_skip.desc", "Accelerate along the direction of sight in a sudden flash of lightning.");
+        add("ascension.skill.thunder_skip.desc",
+                "Accelerate along the direction of sight in a sudden flash of lightning.");
         add("ascension.skill.stoneward_guard.name", "Stoneward Guard");
-        add("ascension.skill.stoneward_guard.desc", "Condense body qi into a temporary barrier that absorbs incoming blows.");
-        add("ascension.skill.fourfold_resonance.desc", "Release a spiritual shockwave that damages nearby enemies and disturbs their stance.");
+        add("ascension.skill.stoneward_guard.desc",
+                "Condense body qi into a temporary barrier that absorbs incoming blows.");
+        add("ascension.skill.fourfold_resonance.desc",
+                "Release a spiritual shockwave that damages nearby enemies and disturbs their stance.");
         add("ascension.skill.fourfold_resonance.name", "Fourfold Resonance");
-        add("ascension.skill.golden_stone_mantle.desc", "Gather golden martial essence into a temporary mantle that absorbs a portion of incoming damage.");
+        add("ascension.skill.golden_stone_mantle.desc",
+                "Gather golden martial essence into a temporary mantle that absorbs a portion of incoming damage.");
         add("ascension.skill.golden_stone_mantle.name", "Golden Stone Mantle");
-        add("ascension.skill.echoes_of_the_world.desc", "Send out a spiritual echo that reveals nearby living entities, even those concealed by terrain.");
+        add("ascension.skill.echoes_of_the_world.desc",
+                "Send out a spiritual echo that reveals nearby living entities, even those concealed by terrain.");
         add("ascension.skill.echoes_of_the_world.name", "Echoes of the World");
-        add("ascension.skill.mountain_breaking_palm.desc", "Strike a target with concentrated bodily force and disturb its stance.");
+        add("ascension.skill.mountain_breaking_palm.desc",
+                "Strike a target with concentrated bodily force and disturb its stance.");
         add("ascension.skill.mountain_breaking_palm.name", "Mountain-Breaking Palm");
-        add("ascension.skill.stonebound_leap.desc", "Spring into a forward somersault, travelling farther as your mastery improves.");
+        add("ascension.skill.stonebound_leap.desc",
+                "Spring into a forward somersault, travelling farther as your mastery improves.");
         add("ascension.skill.stonebound_leap.name", "Stonebound Somersault");
         add("ascension.skill.stone_skin.desc", "The stone-born body slightly reduces damage and resists stagger.");
         add("ascension.skill.stone_skin.name", "Stone Skin");
         add("ascension.skill.living_canopy.name", "Living Canopy");
-        add("ascension.skill.living_canopy.desc", "Raise a veil of wood qi that cushions incoming damage while it remains intact.");
+        add("ascension.skill.living_canopy.desc",
+                "Raise a veil of wood qi that cushions incoming damage while it remains intact.");
 
         // Mob Cultivation
         add("ascension.mob_cultivation.presence", "Spiritual Qi shifts through the air Something unnerving is nearby");
 
-
-
-        //Inner Worlds
+        // Inner Worlds
         add("ascension.inner_world.entered", "You withdraw into your inner world.");
         add("ascension.inner_world.exited", "You return to your body.");
         add("ascension.inner_world.forced_return", "Your body was destroyed — you are violently pulled back!");
@@ -1759,23 +1996,32 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.inner_world.expanded", "Your inner world has grown to a %s-chunk radius.");
 
         // LANG THAT NEEDS TO BE SORTED
-        add("ascension.bloodline.astral_bloodline.desc", "A mysterious lineage said to resonate with the heavens above, drawing strength from stars and the spaces between them.");
+        add("ascension.bloodline.astral_bloodline.desc",
+                "A mysterious lineage said to resonate with the heavens above, drawing strength from stars and the spaces between them.");
         add("ascension.bloodline.astral_bloodline.name", "Astral Bloodline");
-        add("ascension.bloodline.beast_bloodline.desc", "A savage bloodline that grows stronger through conflict and survival.");
+        add("ascension.bloodline.beast_bloodline.desc",
+                "A savage bloodline that grows stronger through conflict and survival.");
         add("ascension.bloodline.beast_bloodline.name", "Beast Bloodline");
-        add("ascension.bloodline.crane_bloodline.desc", "A refined bloodline associated with balance, grace, and clear skies.");
+        add("ascension.bloodline.crane_bloodline.desc",
+                "A refined bloodline associated with balance, grace, and clear skies.");
         add("ascension.bloodline.crane_bloodline.name", "Crane Bloodline");
-        add("ascension.bloodline.dragon_bloodline.desc", "A rare bloodline carrying traces of ancient draconic ancestry, marked by overwhelming physical authority.");
+        add("ascension.bloodline.dragon_bloodline.desc",
+                "A rare bloodline carrying traces of ancient draconic ancestry, marked by overwhelming physical authority.");
         add("ascension.bloodline.dragon_bloodline.name", "Dragon Bloodline");
-        add("ascension.bloodline.greed_demon_bloodline.desc", "A demonic bloodline driven by endless desire and accumulation.");
+        add("ascension.bloodline.greed_demon_bloodline.desc",
+                "A demonic bloodline driven by endless desire and accumulation.");
         add("ascension.bloodline.greed_demon_bloodline.name", "Greed Demon Bloodline");
-        add("ascension.bloodline.nine_tailed_fox_bloodline.desc", "A legendary spiritual lineage famed for elegance, cunning, illusion, and overwhelming spiritual charm. WILL BE REDONE IN THE FUTURE, AS IT IS A DONOR BLOODLINE.");
+        add("ascension.bloodline.nine_tailed_fox_bloodline.desc",
+                "A legendary spiritual lineage famed for elegance, cunning, illusion, and overwhelming spiritual charm. WILL BE REDONE IN THE FUTURE, AS IT IS A DONOR BLOODLINE.");
         add("ascension.bloodline.nine_tailed_fox_bloodline.name", "Nine-Tailed Fox Bloodline");
-        add("ascension.bloodline.phoenix_bloodline.desc", "A rare bloodline carrying traces of an ancient phoenix, rich with blazing essence and stubborn vitality.");
+        add("ascension.bloodline.phoenix_bloodline.desc",
+                "A rare bloodline carrying traces of an ancient phoenix, rich with blazing essence and stubborn vitality.");
         add("ascension.bloodline.phoenix_bloodline.name", "Phoenix Bloodline");
-        add("ascension.bloodline.raven_bloodline.desc", "A hidden bloodline associated with shadows, cunning, and night.");
+        add("ascension.bloodline.raven_bloodline.desc",
+                "A hidden bloodline associated with shadows, cunning, and night.");
         add("ascension.bloodline.raven_bloodline.name", "Raven Bloodline");
-        add("ascension.bloodline.wrath_demon_bloodline.desc", "A fierce demonic lineage consumed by endless rage and battle.");
+        add("ascension.bloodline.wrath_demon_bloodline.desc",
+                "A fierce demonic lineage consumed by endless rage and battle.");
         add("ascension.bloodline.wrath_demon_bloodline.name", "Wrath Demon Bloodline");
 
         add("ascension.mob_trait.sturdy.name", "Sturdy");
@@ -2227,29 +2473,41 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.path.weapon.whip.realm.4.name", "Serpent's Coil");
         add("ascension.path.weapon.whip.realm.5.name", "Unbroken Lash");
 
-        add("ascension.physique.crystal_soul.desc", "A soul of exceptional clarity and purity, crystalline in structure and unusually resistant to spiritual turbulence.");
+        add("ascension.physique.crystal_soul.desc",
+                "A soul of exceptional clarity and purity, crystalline in structure and unusually resistant to spiritual turbulence.");
         add("ascension.physique.crystal_soul.name", "Crystal Soul");
-        add("ascension.physique.dreaming_soul.desc", "Your soul drifts close to the border of dream and waking, sensing patterns that conscious minds often miss.");
+        add("ascension.physique.dreaming_soul.desc",
+                "Your soul drifts close to the border of dream and waking, sensing patterns that conscious minds often miss.");
         add("ascension.physique.dreaming_soul.name", "Dreaming Soul");
-        add("ascension.physique.dual_soul.desc", "Two beings were conceived, but only one was born. A spiritual echo entwines with the remaining.");
+        add("ascension.physique.dual_soul.desc",
+                "Two beings were conceived, but only one was born. A spiritual echo entwines with the remaining.");
         add("ascension.physique.dual_soul.name", "Dual Soul");
-        add("ascension.physique.myriad_poison_vessel.desc", "A cursed and coveted constitution that hungers for venomous qi, turning poisonous influence into fuel for an increasingly inhuman vessel.");
+        add("ascension.physique.myriad_poison_vessel.desc",
+                "A cursed and coveted constitution that hungers for venomous qi, turning poisonous influence into fuel for an increasingly inhuman vessel.");
         add("ascension.physique.myriad_poison_vessel.name", "Myriad Poison Vessel");
-        add("ascension.physique.special_essence_bone.desc", "You possess a Special Essence Bone, granting extraordinary sensitivity to Essence and a natural talent for drawing it inward.");
+        add("ascension.physique.special_essence_bone.desc",
+                "You possess a Special Essence Bone, granting extraordinary sensitivity to Essence and a natural talent for drawing it inward.");
         add("ascension.physique.special_essence_bone.name", "Special Essence Bone");
-        add("ascension.physique.stone_monkey.desc", "Born from stone and wild heaven, this physique grants a nimble body and stone-like resilience. Its dormant potential may awaken through martial tempering or spiritual perception.");
+        add("ascension.physique.stone_monkey.desc",
+                "Born from stone and wild heaven, this physique grants a nimble body and stone-like resilience. Its dormant potential may awaken through martial tempering or spiritual perception.");
         add("ascension.physique.stone_monkey.name", "Stone Monkey");
-        add("ascension.physique.four_eared_spirit_macaque.desc", "Four spiritual ears discern the trembling voices of the world. The macaque turns those echoes into a disruptive resonance, a distant reflection of a far greater inheritance.");
+        add("ascension.physique.four_eared_spirit_macaque.desc",
+                "Four spiritual ears discern the trembling voices of the world. The macaque turns those echoes into a disruptive resonance, a distant reflection of a far greater inheritance.");
         add("ascension.physique.four_eared_spirit_macaque.name", "Four-Eared Spirit Macaque");
-        add("ascension.physique.many_eared_macaque.desc", "The stone-born spirit awakens to the echoes of living things. Its senses extend beyond ordinary sight, while its agile frame remains a relic of its origin.");
+        add("ascension.physique.many_eared_macaque.desc",
+                "The stone-born spirit awakens to the echoes of living things. Its senses extend beyond ordinary sight, while its agile frame remains a relic of its origin.");
         add("ascension.physique.many_eared_macaque.name", "Many-Eared Macaque");
-        add("ascension.physique.golden_sage_monkey.desc", "Golden essence runs through a body tempered beyond common stone. It can gather its martial will into a protective mantle, but has yet to grasp the inheritance of the Great Sage.");
+        add("ascension.physique.golden_sage_monkey.desc",
+                "Golden essence runs through a body tempered beyond common stone. It can gather its martial will into a protective mantle, but has yet to grasp the inheritance of the Great Sage.");
         add("ascension.physique.golden_sage_monkey.name", "Golden Sage Monkey");
-        add("ascension.physique.spirit_sage_monkey.desc", "The stone-born vessel awakens a martial spirit. Its supple limbs and hardened bones answer the will with the force of a mountain.");
+        add("ascension.physique.spirit_sage_monkey.desc",
+                "The stone-born vessel awakens a martial spirit. Its supple limbs and hardened bones answer the will with the force of a mountain.");
         add("ascension.physique.spirit_sage_monkey.name", "Spirit Sage Monkey");
-        add("ascension.physique.thunderforged_body.desc", "Lightning courses through every muscle and tendon. Violent currents forge the body instead of tearing it apart.");
+        add("ascension.physique.thunderforged_body.desc",
+                "Lightning courses through every muscle and tendon. Violent currents forge the body instead of tearing it apart.");
         add("ascension.physique.thunderforged_body.name", "Thunderforged Body");
-        add("ascension.physique.twisted_vessels.desc", "Meridians born twisted and coiled around themselves. Qi circulates awkwardly, yet the same warped channels seem able to contain startling spiritual pressure.");
+        add("ascension.physique.twisted_vessels.desc",
+                "Meridians born twisted and coiled around themselves. Qi circulates awkwardly, yet the same warped channels seem able to contain startling spiritual pressure.");
         add("ascension.physique.twisted_vessels.name", "Twisted Meridians");
         add("ascension.physique.tyrant_body.desc", "Strong as an ox and domineering as a warlord.");
         add("ascension.physique.tyrant_body.name", "Tyrant Body");
@@ -2258,7 +2516,8 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.realm.minor.low", "low");
         add("ascension.realm.minor.mid", "mid");
 
-        add("ascension.skill.astral_essence.desc", "Circulate Essence along imagined stellar routes, condensing distant celestial resonance into the dantian.");
+        add("ascension.skill.astral_essence.desc",
+                "Circulate Essence along imagined stellar routes, condensing distant celestial resonance into the dantian.");
         add("ascension.skill.astral_essence.name", "Astral Essence Circulation");
         add("ascension.skill.avaricious_hunger.desc", "Every defeated foe becomes another scrap of essence to hoard.");
         add("ascension.skill.avaricious_hunger.name", "Avaricious Hunger");
@@ -2270,7 +2529,8 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.blade_mastery.name", "Blade Mastery");
         add("ascension.skill.blade_projection.desc", "Sends a swift red blade crescent forward.");
         add("ascension.skill.blade_projection.name", "Blade Projection");
-        add("ascension.skill.body_flash_step.desc", "Explode forward using nothing but tempered flesh, qi, and unreasonable amounts of confidence.");
+        add("ascension.skill.body_flash_step.desc",
+                "Explode forward using nothing but tempered flesh, qi, and unreasonable amounts of confidence.");
         add("ascension.skill.body_flash_step.name", "Body Flash Step");
         add("ascension.skill.body_reinforcement.desc", "Briefly braces the body against incoming attacks.");
         add("ascension.skill.body_reinforcement.name", "Body Reinforcement");
@@ -2280,14 +2540,17 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.bow_projection.name", "Bow Projection");
         add("ascension.skill.burning_touch.desc", "Ignites a target with an flame that deals burns them well.");
         add("ascension.skill.burning_touch.name", "Burning Touch");
-        add("ascension.skill.castable.soul_forged_weapon_manual.soul_shift.desc", "Drag body and soul through a brief discontinuity to reposition before the next strike.");
+        add("ascension.skill.castable.soul_forged_weapon_manual.soul_shift.desc",
+                "Drag body and soul through a brief discontinuity to reposition before the next strike.");
         add("ascension.skill.charging_strike.desc", "Closes the distance and delivers a cultivated body strike.");
         add("ascension.skill.charging_strike.name", "Charging Strike");
         add("ascension.skill.corpse_resilience.desc", "A cultivated Zombie hardens its dead flesh when badly injured.");
         add("ascension.skill.corpse_resilience.name", "Corpse Resilience");
-        add("ascension.skill.crimson_appetite.desc", "Freshly ended life stirs the scripture’s circulation, returning a portion of qi to the cultivator.");
+        add("ascension.skill.crimson_appetite.desc",
+                "Freshly ended life stirs the scripture’s circulation, returning a portion of qi to the cultivator.");
         add("ascension.skill.crimson_appetite.name", "Crimson Appetite");
-        add("ascension.skill.crimson_refinement.desc", "A bloody circulation that treats vitality and killing intent as impurities to be burned into usable Essence.");
+        add("ascension.skill.crimson_refinement.desc",
+                "A bloody circulation that treats vitality and killing intent as impurities to be burned into usable Essence.");
         add("ascension.skill.crimson_refinement.name", "Crimson Refinement");
         add("ascension.skill.crushing_blow.desc", "A heavy close-range strike that builds stagger.");
         add("ascension.skill.crushing_blow.name", "Crushing Blow");
@@ -2295,11 +2558,13 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.dev_cultivate.name", "dev_cultivate");
         add("ascension.skill.draconic_frame.desc", "Ancient draconic blood hardens flesh, bone, and resolve.");
         add("ascension.skill.draconic_frame.name", "Draconic Frame");
-        add("ascension.skill.drowning_grasp.desc", "Crushes the air from a target's lungs, draining their breath before drowning them from within.");
+        add("ascension.skill.drowning_grasp.desc",
+                "Crushes the air from a target's lungs, draining their breath before drowning them from within.");
         add("ascension.skill.drowning_grasp.name", "Drowning Grasp");
         add("ascension.skill.elemental_pulse.desc", "Releases a restrained pulse of essence around the caster.");
         add("ascension.skill.elemental_pulse.name", "Elemental Pulse");
-        add("ascension.skill.ember_rebirth.desc", "When brought near death, phoenix embers flare and drag the body back from the brink.");
+        add("ascension.skill.ember_rebirth.desc",
+                "When brought near death, phoenix embers flare and drag the body back from the brink.");
         add("ascension.skill.ember_rebirth.name", "Ember Rebirth");
         add("ascension.skill.essence_guard.desc", "Condenses essence into a short-lived defensive veil.");
         add("ascension.skill.essence_guard.name", "Essence Guard");
@@ -2307,55 +2572,72 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.fang_leap.name", "Fang Leap");
         add("ascension.skill.fear_pulse.desc", "Projects a short soul pulse that shakes nearby opponents.");
         add("ascension.skill.fear_pulse.name", "Fear Pulse");
-        add("ascension.skill.featherlight_grace.desc", "A tranquil bloodline carries the body with the poise of a crane riding clear air.");
+        add("ascension.skill.featherlight_grace.desc",
+                "A tranquil bloodline carries the body with the poise of a crane riding clear air.");
         add("ascension.skill.featherlight_grace.name", "Featherlight Grace");
         add("ascension.skill.fist_mastery.desc", "Projects condensed fist force");
         add("ascension.skill.fist_mastery.name", "Fist Mastery");
         add("ascension.skill.fist_projection.desc", "Fires condensed fist force");
         add("ascension.skill.fist_projection.name", "Fist Projection");
-        add("ascension.skill.five_harmony_tempering.desc", "Temper the body as a meeting place for wood, fire, earth, metal, and water, forcing them into one circulating whole.");
+        add("ascension.skill.five_harmony_tempering.desc",
+                "Temper the body as a meeting place for wood, fire, earth, metal, and water, forcing them into one circulating whole.");
         add("ascension.skill.five_harmony_tempering.name", "Five Harmony Tempering");
-        add("ascension.skill.fivefold_palm.desc", "Strike with five harmonized currents layered through a single palm.");
+        add("ascension.skill.fivefold_palm.desc",
+                "Strike with five harmonized currents layered through a single palm.");
         add("ascension.skill.fivefold_palm.name", "Fivefold Palm");
-        add("ascension.skill.fivefold_vessel.desc", "Balanced elemental tempering makes the body harder to disturb and easier to reinforce.");
+        add("ascension.skill.fivefold_vessel.desc",
+                "Balanced elemental tempering makes the body harder to disturb and easier to reinforce.");
         add("ascension.skill.fivefold_vessel.name", "Fivefold Vessel");
-        add("ascension.skill.flame_body_transformation.desc", "A Blaze condenses its spiritual fire into a temporary ward.");
+        add("ascension.skill.flame_body_transformation.desc",
+                "A Blaze condenses its spiritual fire into a temporary ward.");
         add("ascension.skill.flame_body_transformation.name", "Flame Body Transformation");
-        add("ascension.skill.harmony_guard.desc", "When the five currents settle into balance, force disperses through the whole body instead of one point.");
+        add("ascension.skill.harmony_guard.desc",
+                "When the five currents settle into balance, force disperses through the whole body instead of one point.");
         add("ascension.skill.harmony_guard.name", "Harmony Guard");
-        add("ascension.skill.heavens_breath.desc", "Broad circulation steadies the spirit and makes Essence easier to command.");
+        add("ascension.skill.heavens_breath.desc",
+                "Broad circulation steadies the spirit and makes Essence easier to command.");
         add("ascension.skill.heavens_breath.name", "Heaven’s Breath");
-        add("ascension.skill.hellbound_marrow_refinement.desc", "Burn qi through bone and marrow. Pain and combat become the furnace that tempers the body.");
+        add("ascension.skill.hellbound_marrow_refinement.desc",
+                "Burn qi through bone and marrow. Pain and combat become the furnace that tempers the body.");
         add("ascension.skill.hellbound_marrow_refinement.name", "Hellbound Marrow Refinement");
         add("ascension.skill.iron_skin.desc", "W.I.P");
         add("ascension.skill.iron_skin.name", "Iron Skin");
-        add("ascension.skill.lightning_flash_step.desc", "Flash across the battlefield on a violent burst of white lightning.");
+        add("ascension.skill.lightning_flash_step.desc",
+                "Flash across the battlefield on a violent burst of white lightning.");
         add("ascension.skill.lightning_flash_step.name", "Lightning Flash Step");
         add("ascension.skill.lightning_nerves.desc", "White lightning shortens the gap between intent and motion.");
         add("ascension.skill.lightning_nerves.name", "Lightning Nerves");
-        add("ascension.skill.lunar_spirit.desc", "Quiet lunar circulation steadies the soul and sharpens spiritual control.");
+        add("ascension.skill.lunar_spirit.desc",
+                "Quiet lunar circulation steadies the soul and sharpens spiritual control.");
         add("ascension.skill.lunar_spirit.name", "Lunar Spirit");
         add("ascension.skill.mace_mastery.desc", "Projects a crushing mace wave");
         add("ascension.skill.mace_mastery.name", "Mace Mastery");
         add("ascension.skill.mace_projection.desc", "Launches a crushing mace wave");
         add("ascension.skill.mace_projection.name", "Mace Projection");
-        add("ascension.skill.mandate_of_the_sage.desc", "Impose a field of spiritual pressure on every hostile mind nearby.");
+        add("ascension.skill.mandate_of_the_sage.desc",
+                "Impose a field of spiritual pressure on every hostile mind nearby.");
         add("ascension.skill.mandate_of_the_sage.name", "Mandate of the Sage");
-        add("ascension.skill.marrow_furnace.desc", "Tempered marrow turns repeated punishment into a denser, harder skeleton.");
+        add("ascension.skill.marrow_furnace.desc",
+                "Tempered marrow turns repeated punishment into a denser, harder skeleton.");
         add("ascension.skill.marrow_furnace.name", "Marrow Furnace");
-        add("ascension.skill.nightwing_instinct.desc", "Raven blood sharpens footwork and reaction into quiet, economical motion.");
+        add("ascension.skill.nightwing_instinct.desc",
+                "Raven blood sharpens footwork and reaction into quiet, economical motion.");
         add("ascension.skill.nightwing_instinct.name", "Nightwing Instinct");
-        add("ascension.skill.ninefold_glamour.desc", "An ancient fox spirit lends supernatural presence, perception, and evasive grace.");
+        add("ascension.skill.ninefold_glamour.desc",
+                "An ancient fox spirit lends supernatural presence, perception, and evasive grace.");
         add("ascension.skill.ninefold_glamour.name", "Ninefold Glamour");
-        add("ascension.skill.open_sky_breathing.desc", "Open the meridians and circulate Essence in broad, skyward cycles.");
+        add("ascension.skill.open_sky_breathing.desc",
+                "Open the meridians and circulate Essence in broad, skyward cycles.");
         add("ascension.skill.open_sky_breathing.name", "Open Sky Breathing");
         add("ascension.skill.pack_howl.desc", "A Wolf fortifies itself and nearby allies with a brief shared ward.");
         add("ascension.skill.pack_howl.name", "Pack Howl");
         add("ascension.skill.pale_moon.desc", "Circulate soul force in cool lunar cycles.");
         add("ascension.skill.pale_moon.name", "Pale Moon Meditation");
-        add("ascension.skill.paralyzing_touch.desc", "Disrupts a target's movement for a brief moment using paralysis.");
+        add("ascension.skill.paralyzing_touch.desc",
+                "Disrupts a target's movement for a brief moment using paralysis.");
         add("ascension.skill.paralyzing_touch.name", "Paralyzing Touch");
-        add("ascension.skill.plum_blossom_sword_aura.desc", "Circulates sword qi through the limbs, increasing strength and agility while steadily consuming qi.");
+        add("ascension.skill.plum_blossom_sword_aura.desc",
+                "Circulates sword qi through the limbs, increasing strength and agility while steadily consuming qi.");
         add("ascension.skill.plum_blossom_sword_aura.name", "Plum Blossom Sword Aura");
         add("ascension.skill.predator_instinct.desc", "Violence wakes an old survival instinct.");
         add("ascension.skill.predator_instinct.name", "Predator Instinct");
@@ -2365,27 +2647,36 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.qi_infused_shot.name", "Qi-Infused Shot");
         add("ascension.skill.qi_projectile.desc", "Launches a compact bolt of cultivated essence.");
         add("ascension.skill.qi_projectile.name", "Qi Projectile");
-        add("ascension.skill.refined_understanding.desc", "Each completed cycle leaves the soul more comprehensive, deliberate, and difficult to shake.");
+        add("ascension.skill.refined_understanding.desc",
+                "Each completed cycle leaves the soul more comprehensive, deliberate, and difficult to shake.");
         add("ascension.skill.refined_understanding.name", "Refined Understanding");
-        add("ascension.skill.sages_observation.desc", "Unfurl divine sense in a sweep and read the surrounding world as a page.");
+        add("ascension.skill.sages_observation.desc",
+                "Unfurl divine sense in a sweep and read the surrounding world as a page.");
         add("ascension.skill.sages_observation.name", "Sage’s Observation");
-        add("ascension.skill.scholarly_soul.desc", "Refine the soul through contemplation, observation, and the repeated reconstruction of truths.");
+        add("ascension.skill.scholarly_soul.desc",
+                "Refine the soul through contemplation, observation, and the repeated reconstruction of truths.");
         add("ascension.skill.scholarly_soul.name", "Scholarly Soul Contemplation");
-        add("ascension.skill.skyward_pulse.desc", "Release a sudden ring of heaven-drawn qi to drive nearby enemies away.");
+        add("ascension.skill.skyward_pulse.desc",
+                "Release a sudden ring of heaven-drawn qi to drive nearby enemies away.");
         add("ascension.skill.skyward_pulse.name", "Skyward Pulse");
-        add("ascension.skill.soul_forged_meditation.desc", "Temper soul force until intent itself takes on the edge, weight, and permanence of a weapon.");
+        add("ascension.skill.soul_forged_meditation.desc",
+                "Temper soul force until intent itself takes on the edge, weight, and permanence of a weapon.");
         add("ascension.skill.soul_forged_meditation.name", "Soul-Forged Meditation");
-        add("ascension.skill.soul_implement.desc", "Shape soul force into a temporary weapon-edge and drive it through the target.");
+        add("ascension.skill.soul_implement.desc",
+                "Shape soul force into a temporary weapon-edge and drive it through the target.");
         add("ascension.skill.soul_implement.name", "Soul Implement");
         add("ascension.skill.soul_needle.desc", "Compress soul force into a needle-thin spiritual attack.");
         add("ascension.skill.soul_needle.name", "Soul Needle");
         add("ascension.skill.soul_shift.desc", "Slip a short distance as the soul briefly pulls the body around.");
         add("ascension.skill.soul_shift.name", "Soul Shift");
-        add("ascension.skill.soul_suppression.desc", "Press outward with spiritual pressure, bruising hostile souls and draining their stamina.");
+        add("ascension.skill.soul_suppression.desc",
+                "Press outward with spiritual pressure, bruising hostile souls and draining their stamina.");
         add("ascension.skill.soul_suppression.name", "Soul Suppression");
-        add("ascension.skill.soul_tempered_edge.desc", "Weapon intent bleeds into each attack, reinforcing your physical force with soul pressure.");
+        add("ascension.skill.soul_tempered_edge.desc",
+                "Weapon intent bleeds into each attack, reinforcing your physical force with soul pressure.");
         add("ascension.skill.soul_tempered_edge.name", "Soul-Tempered Edge");
-        add("ascension.skill.soul_weapon_immolation.desc", "Burn the forged soul-weapon into a single violent release, sacrificing efficiency for overwhelming spiritual force.");
+        add("ascension.skill.soul_weapon_immolation.desc",
+                "Burn the forged soul-weapon into a single violent release, sacrificing efficiency for overwhelming spiritual force.");
         add("ascension.skill.soul_weapon_immolation.name", "Soul Weapon Immolation");
         add("ascension.skill.spatial_crossing.desc", "An Enderman folds a short distance and strikes its target.");
         add("ascension.skill.spatial_crossing.name", "Spatial Crossing");
@@ -2395,9 +2686,11 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.spear_projection.name", "Spear Projection");
         add("ascension.skill.spirit_barrier.desc", "Wraps the caster in a brief barrier of spiritual force.");
         add("ascension.skill.spirit_barrier.name", "Spirit Barrier");
-        add("ascension.skill.starfall_burst.desc", "Condense astral Essence into a piercing bolt that bursts against the first foe it reaches.");
+        add("ascension.skill.starfall_burst.desc",
+                "Condense astral Essence into a piercing bolt that bursts against the first foe it reaches.");
         add("ascension.skill.starfall_burst.name", "Starfall Burst");
-        add("ascension.skill.stellar_channels.desc", "Repeated circulation engraves star-like channels through the meridian network.");
+        add("ascension.skill.stellar_channels.desc",
+                "Repeated circulation engraves star-like channels through the meridian network.");
         add("ascension.skill.stellar_channels.name", "Stellar Channels");
         add("ascension.skill.stellar_resonance.desc", "Your channels answer naturally to distant celestial currents.");
         add("ascension.skill.stellar_resonance.name", "Stellar Resonance");
@@ -2412,32 +2705,44 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.test_cast.name", "Test Cast");
         add("ascension.skill.true_breath.desc", "breath in the essence, let it settle");
         add("ascension.skill.true_breath.name", "true_breath");
-        add("ascension.skill.white_lightning_cultivation.desc", "Drive martial lightning through nerves, muscles, and marrow until the body itself becomes the circuit.");
+        add("ascension.skill.white_lightning_cultivation.desc",
+                "Drive martial lightning through nerves, muscles, and marrow until the body itself becomes the circuit.");
         add("ascension.skill.white_lightning_cultivation.name", "White Lightning Ten-Stage Cultivation");
-        add("ascension.skill.white_lightning_fist.desc", "Punch a compressed discharge of white martial lightning through the target.");
+        add("ascension.skill.white_lightning_fist.desc",
+                "Punch a compressed discharge of white martial lightning through the target.");
         add("ascension.skill.white_lightning_fist.name", "White Lightning Fist");
-        add("ascension.skill.wrath_incarnate.desc", "Rage turns pain into momentum, making every exchange more dangerous.");
+        add("ascension.skill.wrath_incarnate.desc",
+                "Rage turns pain into momentum, making every exchange more dangerous.");
         add("ascension.skill.wrath_incarnate.name", "Wrath Incarnate");
 
-        add("ascension.technique.astral_essence_technique.desc", "A stellar Essence method that maps the meridians onto imagined constellations and circulates qi along their celestial routes.");
+        add("ascension.technique.astral_essence_technique.desc",
+                "A stellar Essence method that maps the meridians onto imagined constellations and circulates qi along their celestial routes.");
         add("ascension.technique.astral_essence_technique.name", "Astral Essence Technique");
-        add("ascension.technique.bloodfeast_soul_refining_scripture.desc", "A heretical Essence scripture that refines killing intent and stolen vitality into crimson cultivation force.");
+        add("ascension.technique.bloodfeast_soul_refining_scripture.desc",
+                "A heretical Essence scripture that refines killing intent and stolen vitality into crimson cultivation force.");
         add("ascension.technique.bloodfeast_soul_refining_scripture.name", "Bloodfeast Soul-Refining Scripture");
         add("ascension.technique.example_technique.desc", "this is an example");
         add("ascension.technique.example_technique.name", "Example Technique");
-        add("ascension.technique.five_element_body_technique.desc", "A high body-cultivation method that tempers flesh through the five harmonies of wood, fire, earth, metal, and water until the body becomes their meeting point.");
+        add("ascension.technique.five_element_body_technique.desc",
+                "A high body-cultivation method that tempers flesh through the five harmonies of wood, fire, earth, metal, and water until the body becomes their meeting point.");
         add("ascension.technique.five_element_body_technique.name", "Five Harmony Body Method");
-        add("ascension.technique.hellbound_marrow_scripture.desc", "A brutal body scripture that burns qi through bone and marrow, treating pain, violence, and survival as fuel for tempering.");
+        add("ascension.technique.hellbound_marrow_scripture.desc",
+                "A brutal body scripture that burns qi through bone and marrow, treating pain, violence, and survival as fuel for tempering.");
         add("ascension.technique.hellbound_marrow_scripture.name", "Hellbound Marrow Scripture");
-        add("ascension.technique.open_sky_breathing_scripture.desc", "A simple Essence scripture that imitates the breadth of the open heavens, drawing qi through steady circulation.");
+        add("ascension.technique.open_sky_breathing_scripture.desc",
+                "A simple Essence scripture that imitates the breadth of the open heavens, drawing qi through steady circulation.");
         add("ascension.technique.open_sky_breathing_scripture.name", "Open Sky Breathing Scripture");
-        add("ascension.technique.pale_moon_scripture.desc", "A quiet soul scripture patterned after moon-lit meditation, refining cold spiritual clarity into precise soul arts.");
+        add("ascension.technique.pale_moon_scripture.desc",
+                "A quiet soul scripture patterned after moon-lit meditation, refining cold spiritual clarity into precise soul arts.");
         add("ascension.technique.pale_moon_scripture.name", "Pale Moon Scripture");
-        add("ascension.technique.scholarly_soul_technique.desc", "An academic soul method that advances through observation, contemplation, and the orderly reconstruction of spiritual principles.");
+        add("ascension.technique.scholarly_soul_technique.desc",
+                "An academic soul method that advances through observation, contemplation, and the orderly reconstruction of spiritual principles.");
         add("ascension.technique.scholarly_soul_technique.name", "Scholar’s Soul Transcendence");
-        add("ascension.technique.soul_forged_weapon_manual.desc", "A soul-forging manual that tempers intent into weapon-like spiritual force.");
+        add("ascension.technique.soul_forged_weapon_manual.desc",
+                "A soul-forging manual that tempers intent into weapon-like spiritual force.");
         add("ascension.technique.soul_forged_weapon_manual.name", "Soul Forged Weapon Manual");
-        add("ascension.technique.white_lightning_ten_stage_technique.desc", "A body method that drives white martial lightning through the nervous system, burning away sluggishness while sharpening unarmed combat.");
+        add("ascension.technique.white_lightning_ten_stage_technique.desc",
+                "A body method that drives white martial lightning through the nervous system, burning away sluggishness while sharpening unarmed combat.");
         add("ascension.technique.white_lightning_ten_stage_technique.name", "White Lightning Ten Stages");
     }
 }

@@ -3,52 +3,156 @@ package net.zic.ascension.api.ascension.core.ecs_entity;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.Identifier;
+import net.zic.ascension.api.rpg_engine.source.OriginSourceEvent;
 import net.zic.ascension.api.ascension.core.CoreDataSources;
 import net.zic.ascension.api.rpg_engine.source.data_source.DataSourceInstance;
 import net.zic.zenithlib.network.ByteBufHelpers;
 import org.jspecify.annotations.Nullable;
 
-import java.util.function.Consumer;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.List;
-import java.util.ArrayList;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 public class EcsEntityHolder implements DataSourceInstance<EcsEntityDataSource> {
     private final Map<Identifier, EcsEntityInstance> ecsEntities = new HashMap<>();
-    // nullable hahaha T-T
+
+    // Server-only event recheck tracking keyed by invariant index
+    private final Map<Class<? extends OriginSourceEvent>, Set<Integer>> recheckMap = new HashMap<>();
+    private final Map<Integer, Set<Class<? extends OriginSourceEvent>>> reverseRecheckMap = new HashMap<>();
+
     /**
-     * Okay, wtf are this fields, and why do we need it?
-     * Okay, so we can evolve EcsEntities, right? Right. But, this changes their
-     * identifier, because we're fundamentally changing the underlying entity.
-     * Now, this would be okay, but remember, we need to wind back time on save
-     * (i.e. undo all the effects an EcsEntity has on the LivingEntity it's attached
-     * to).
-     *
-     * Now, say we have an technique EcsEntity which adds a skill EcsEntity, which
-     * then evolves (and thus has a different Identifier). Now, when we try to wind
-     * back time, we *might* remove the technique **before** we unevolve the skill.
-     *
-     * But then, the technique doesn't remove the skill, and we're left with a skill
-     * still at the end, and we have failed to correctly unwind the state.
+     * Tracks load order and stable invariant indices for save unwinding across
+     * entity evolutions.
      */
     protected final List<EcsEntityInstance> loadedOrder = new ArrayList<>();
     private final Map<EcsEntityInstance, Integer> invarientIndices = new HashMap<>();
     private final Map<Integer, EcsEntityInstance> reverseInvarientIndices = new HashMap<>();
-    private Integer counter = 1;
+    private final Map<Integer, Set<Integer>> aliasedIndices = new HashMap<>();
+    private int counter = 1;
 
-    // sync state, only the dirty and removed ecsEntities are sent in a partial
-    // patch
+    // Sync state: only dirty and removed ecsEntities are sent in a partial patch
     private final Set<Identifier> dirtyEcsEntities = new HashSet<>();
     private final Set<Identifier> removedEcsEntities = new HashSet<>();
 
-    private void addInvarientIndex(EcsEntityInstance instance) {
-        invarientIndices.put(instance, counter);
-        reverseInvarientIndices.put(counter, instance);
-        counter++;
+    // ──OriginSourceEvent
+    // Dispatch─────────────────────────────────────────────────────────
+
+    /**
+     * Dispatches an exact-class event to all subscribed EcsEntityInstances.
+     * Snapshots listener indices so callbacks may safely add, mutate, or remove
+     * entities mid-event.
+     */
+    public <E extends OriginSourceEvent> void dispatchEvent(E event,
+            BiConsumer<EcsEntityInstance, E> handler) {
+        Set<Integer> indices = recheckMap.get(event.getClass());
+        if (indices == null || indices.isEmpty()) {
+            return;
+        }
+
+        for (int index : List.copyOf(indices)) {
+            EcsEntityInstance instance = reverseInvarientIndices.get(index);
+            if (instance != null && invarientIndices.containsKey(instance)) {
+                handler.accept(instance, event);
+            }
+        }
+    }
+
+    /**
+     * Dispatches an event to listeners registered for its exact class OR any
+     * superclass/interface
+     * (e.g., subscribing to LivingDamageOriginSourceEvent and receiving
+     * LivingDamageOriginSourceEvent.Post).
+     */
+    public <E extends OriginSourceEvent> void dispatchEventHierarchy(E event,
+            BiConsumer<EcsEntityInstance, E> handler) {
+        if (recheckMap.isEmpty()) {
+            return;
+        }
+
+        Class<?> eventClass = event.getClass();
+        Set<Integer> matchedIndices = new LinkedHashSet<>();
+
+        for (Map.Entry<Class<? extends OriginSourceEvent>, Set<Integer>> entry : recheckMap.entrySet()) {
+            if (entry.getKey().isAssignableFrom(eventClass)) {
+                matchedIndices.addAll(entry.getValue());
+            }
+        }
+
+        for (int index : matchedIndices) {
+            EcsEntityInstance instance = reverseInvarientIndices.get(index);
+            if (instance != null && invarientIndices.containsKey(instance)) {
+                handler.accept(instance, event);
+            }
+        }
+    }
+
+    /**
+     * Returns a snapshot of EcsEntityInstances subscribed to the exact event class.
+     */
+    public List<EcsEntityInstance> getInstancesForOriginSourceEvent(Class<? extends OriginSourceEvent> eventClass) {
+        Set<Integer> indices = recheckMap.get(eventClass);
+        if (indices == null || indices.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        List<EcsEntityInstance> result = new ArrayList<>(indices.size());
+        for (int index : indices) {
+            EcsEntityInstance instance = reverseInvarientIndices.get(index);
+            if (instance != null) {
+                result.add(instance);
+            }
+        }
+        return result;
+    }
+
+    // ──Internal Index & Listener Registration────────────────────────────────
+
+    private int assignInvariantIndex(EcsEntityInstance instance) {
+        int index = counter++;
+        invarientIndices.put(instance, index);
+        reverseInvarientIndices.put(index, instance);
+        return index;
+    }
+
+    private void registerRecheckOriginSourceEvents(int index, EcsEntityInstance instance) {
+        Set<Class<? extends OriginSourceEvent>> reverseSet = new HashSet<>();
+        instance.getComponentHolder().getComponentInstances().forEach(c -> {
+            c.getComponent().recheckOn().forEach(event -> {
+                recheckMap.computeIfAbsent(event, k -> new HashSet<>()).add(index);
+                reverseSet.add(event);
+            });
+        });
+        if (!reverseSet.isEmpty()) {
+            reverseRecheckMap.put(index, reverseSet);
+        }
+    }
+
+    private void unregisterRecheckOriginSourceEvents(int index) {
+        Set<Class<? extends OriginSourceEvent>> events = reverseRecheckMap.remove(index);
+        if (events != null) {
+            for (Class<? extends OriginSourceEvent> event : events) {
+                Set<Integer> listeners = recheckMap.get(event);
+                if (listeners != null) {
+                    listeners.remove(index);
+                    if (listeners.isEmpty()) {
+                        recheckMap.remove(event);
+                    }
+                }
+            }
+        }
+    }
+
+    private void addInstance(EcsEntityInstance instance) {
+        int index = assignInvariantIndex(instance);
+        registerRecheckOriginSourceEvents(index, instance);
     }
 
     /**
@@ -56,7 +160,7 @@ public class EcsEntityHolder implements DataSourceInstance<EcsEntityDataSource> 
      *
      * Because this clutters the datamaps... In a nessecery way, but it clutters
      * them nonetheless.
-     * 
+     *
      * Use MultiEvolutionComponent/-System for this purpose, or do what it does
      */
     public boolean replaceEcsEntities(Set<Identifier> previous, EcsEntityInstance replacement) {
@@ -65,17 +169,41 @@ public class EcsEntityHolder implements DataSourceInstance<EcsEntityDataSource> 
             return false;
         }
 
-        previous.forEach(instance -> {
-            Integer index = invarientIndices.get(getEcsEntity(instance));
+        List<Integer> oldIndices = new ArrayList<>(previous.size());
+        for (Identifier prevId : previous) {
+            Integer index = invarientIndices.get(getEcsEntity(prevId));
+            removeEcsEntityFinal(prevId);
+            if (index != null) {
+                oldIndices.add(index);
+            }
+        }
 
-            removeEcsEntityFinal(instance);
-            reverseInvarientIndices.put(index, replacement);
-        });
-
+        Identifier replacementId = replacement.getEcsEntityId();
         loadedOrder.add(replacement);
-        ecsEntities.put(replacement.getEcsEntityId(), replacement);
-        addInvarientIndex(replacement);
+        ecsEntities.put(replacementId, replacement);
 
+        int newIndex = assignInvariantIndex(replacement);
+        registerRecheckOriginSourceEvents(newIndex, replacement);
+
+        // Point all replaced invariant indices to the replacement and track them for
+        // cleanup
+        if (!oldIndices.isEmpty()) {
+            Set<Integer> aliases = new HashSet<>(oldIndices);
+            for (int oldIndex : oldIndices) {
+                reverseInvarientIndices.put(oldIndex, replacement);
+                Set<Integer> inherited = aliasedIndices.remove(oldIndex);
+                if (inherited != null) {
+                    aliases.addAll(inherited);
+                    for (int inheritedIdx : inherited) {
+                        reverseInvarientIndices.put(inheritedIdx, replacement);
+                    }
+                }
+            }
+            aliasedIndices.put(newIndex, aliases);
+        }
+
+        removedEcsEntities.remove(replacementId);
+        dirtyEcsEntities.add(replacementId);
         return true;
     }
 
@@ -87,7 +215,7 @@ public class EcsEntityHolder implements DataSourceInstance<EcsEntityDataSource> 
         Identifier ecsEntity = instance.getEcsEntityId();
         loadedOrder.add(instance);
         ecsEntities.put(ecsEntity, instance);
-        addInvarientIndex(instance);
+        addInstance(instance);
 
         removedEcsEntities.remove(ecsEntity);
         dirtyEcsEntities.add(ecsEntity);
@@ -101,16 +229,28 @@ public class EcsEntityHolder implements DataSourceInstance<EcsEntityDataSource> 
      * If you don't understand what that is, *don't use this*.
      */
     public boolean removeEcsEntityFinal(Identifier ecsEntity) {
-        if (!hasEcsEntity(ecsEntity)) {
+        EcsEntityInstance instance = ecsEntities.remove(ecsEntity);
+        if (instance == null) {
             return false;
         }
 
-        loadedOrder.remove(getEcsEntity(ecsEntity));
-        var index = invarientIndices.remove(getEcsEntity(ecsEntity));
-        reverseInvarientIndices.remove(index);
+        loadedOrder.remove(instance);
+
+        Integer index = invarientIndices.remove(instance);
+        if (index != null) {
+            unregisterRecheckOriginSourceEvents(index);
+            reverseInvarientIndices.remove(index);
+
+            Set<Integer> aliases = aliasedIndices.remove(index);
+            if (aliases != null) {
+                for (int aliasIndex : aliases) {
+                    reverseInvarientIndices.remove(aliasIndex);
+                }
+            }
+        }
+
         dirtyEcsEntities.remove(ecsEntity);
         removedEcsEntities.add(ecsEntity);
-        ecsEntities.remove(ecsEntity);
         return true;
     }
 
@@ -122,12 +262,17 @@ public class EcsEntityHolder implements DataSourceInstance<EcsEntityDataSource> 
         return ecsEntities.get(ecsEntity);
     }
 
-    public Integer getInvarientIndex(Identifier ecsEntity) {
-        return invarientIndices.get(getEcsEntity(ecsEntity));
+    public @Nullable Integer getInvarientIndex(Identifier ecsEntity) {
+        EcsEntityInstance instance = getEcsEntity(ecsEntity);
+        return instance != null ? invarientIndices.get(instance) : null;
     }
 
-    public Integer getInvarientIndex(EcsEntityInstance ecsEntity) {
+    public @Nullable Integer getInvarientIndex(EcsEntityInstance ecsEntity) {
         return invarientIndices.get(ecsEntity);
+    }
+
+    public @Nullable EcsEntityInstance getByInvarientIndex(int index) {
+        return reverseInvarientIndices.get(index);
     }
 
     public Collection<Identifier> getEcsEntityIds() {
@@ -142,7 +287,7 @@ public class EcsEntityHolder implements DataSourceInstance<EcsEntityDataSource> 
         return ecsEntities.values();
     }
 
-    // should be used if you changed a ecsEntities EcsEntityData
+    // Should be used if you changed an ecsEntity's EcsEntityData
     public void markEcsEntityDirty(Identifier ecsEntity) {
         if (hasEcsEntity(ecsEntity)) {
             dirtyEcsEntities.add(ecsEntity);
@@ -152,7 +297,8 @@ public class EcsEntityHolder implements DataSourceInstance<EcsEntityDataSource> 
     // ──Raw Manipulation────────────────────────────────────────────────────────
 
     /**
-     * Mutates an ecsEntity in place
+     * Mutates an ecsEntity in place while preserving its invariant index and
+     * updating event listeners.
      */
     public boolean mutateEcsEntity(Identifier ecsEntity, Consumer<EcsEntityInstance> mutator) {
         EcsEntityInstance instance = ecsEntities.get(ecsEntity);
@@ -160,7 +306,16 @@ public class EcsEntityHolder implements DataSourceInstance<EcsEntityDataSource> 
             return false;
         }
 
+        Integer index = invarientIndices.get(instance);
+        if (index != null) {
+            unregisterRecheckOriginSourceEvents(index);
+        }
+
         mutator.accept(instance);
+
+        if (index != null) {
+            registerRecheckOriginSourceEvents(index, instance);
+        }
 
         Identifier newId = instance.getEcsEntityId();
         if (!ecsEntity.equals(newId)) {
@@ -175,7 +330,7 @@ public class EcsEntityHolder implements DataSourceInstance<EcsEntityDataSource> 
         return true;
     }
 
-    // ──Sync────────────────────────────────────────────────────────
+    // ──Sync────────────────────────────────────────────────────────────────────
 
     void encodeFull(ByteBuf buf, RegistryAccess access) {
         buf.writeInt(loadedOrder.size());
@@ -188,7 +343,10 @@ public class EcsEntityHolder implements DataSourceInstance<EcsEntityDataSource> 
     void encodePartial(ByteBuf buf, RegistryAccess access) {
         buf.writeInt(dirtyEcsEntities.size());
         for (Identifier ecsEntity : dirtyEcsEntities) {
-            ecsEntities.get(ecsEntity).encodePartial(buf, access);
+            EcsEntityInstance instance = ecsEntities.get(ecsEntity);
+            if (instance != null) {
+                instance.encodePartial(buf, access);
+            }
         }
         ByteBufHelpers.encodeCollection(removedEcsEntities, buf, ByteBufHelpers::encodeIdentifier);
         clearSyncState();
