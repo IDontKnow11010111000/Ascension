@@ -90,6 +90,9 @@ public class EcsRegistries {
             // We've already logged the errors, so it's fine
             if (finalized.isPresent()) {
                 FINALIZED_ENTITIES.put(c.getKey(), finalized.get());
+                AscensionCraft.LOGGER.debug("Registered ecs entity: " + c.getKey());
+            } else {
+                AscensionCraft.LOGGER.debug("Skipped registering abstract ecs entity: " + c.getKey());
             }
         });
         // run onRegister early enough to use deffered things
@@ -202,7 +205,7 @@ public class EcsRegistries {
                             Identifier fullId = Identifier.fromNamespaceAndPath(
                                     fileLoc.getNamespace(),
                                     cleanPath);
-                            AscensionCraft.LOGGER.info("Registered Ecs Entity with id: " + fullId);
+                            AscensionCraft.LOGGER.info("Found Ecs Entity with id: " + fullId);
 
                             PARSED_ENTITIES.put(fullId, decoded.get());
                         }

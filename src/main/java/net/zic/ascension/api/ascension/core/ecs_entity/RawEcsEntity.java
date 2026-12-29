@@ -34,11 +34,17 @@ import java.util.ArrayList;
 public class RawEcsEntity
         implements EcsEntityType {
     private final Optional<List<Identifier>> extendsEntities;
+    private final Boolean isAbstract;
     private List<JsonElement> components;
 
-    public RawEcsEntity(Optional<List<Identifier>> extendsEntities, List<JsonElement> components) {
+    public RawEcsEntity(Optional<List<Identifier>> extendsEntities, Boolean isAbstract, List<JsonElement> components) {
         this.extendsEntities = extendsEntities;
+        this.isAbstract = isAbstract;
         this.components = components;
+    }
+
+    public Boolean isAbstract() {
+        return isAbstract;
     }
 
     public static void bootstrap() {
@@ -61,6 +67,7 @@ public class RawEcsEntity
     public static MapCodec<RawEcsEntity> getCodec() {
         return RecordCodecBuilder.<RawEcsEntity>mapCodec(instance -> instance.group(
                 EXTENDS_CODEC.optionalFieldOf("extends").forGetter(RawEcsEntity::getExtends),
+                Codec.BOOL.optionalFieldOf("abstract", false).forGetter(RawEcsEntity::isAbstract),
                 Codec.list(ExtraCodecs.JSON).fieldOf("components")
                         .forGetter(RawEcsEntity::getComponents))
                 .apply(instance, RawEcsEntity::new));
@@ -104,6 +111,7 @@ public class RawEcsEntity
     }
 
     public Optional<EcsEntity> finalize(Identifier selfId, Map<Identifier, RawEcsEntity> lookup) {
+
         Set<Identifier> activeChain = new HashSet<>();
         activeChain.add(selfId);
 
@@ -126,7 +134,11 @@ public class RawEcsEntity
             }
         }
 
-        return Optional.of(new EcsEntity(extendsEntities, List.copyOf(componentMap.values())));
+        if (!isAbstract()) {
+            return Optional.of(new EcsEntity(extendsEntities, List.copyOf(componentMap.values())));
+        } else {
+            return Optional.empty();
+        }
     }
 
     @SuppressWarnings("unchecked")

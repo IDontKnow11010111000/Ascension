@@ -1,4 +1,5 @@
 {
+  "abstract": true,
   "components": [
     {
       "type": "ascension:on_added/passive_stat_component",

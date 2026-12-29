@@ -59,13 +59,12 @@ public class SisterEntityPredicate implements EcsPredicate {
 
     public Boolean check(OriginSource source, EcsEntityInstance self) {
         if (AscensionOriginSourceHelper.hasEcsEntity(source, toCheck)) {
-            var holder = AscensionOriginSourceHelper.getEcsEntity(source, toCheck).getComponentHolder();
-
             if (componentId.isPresent()) {
-                return holder.hasComponent(componentId.get());
+                var instance = AscensionOriginSourceHelper.getEcsEntity(source, toCheck);
+                return instance != null && instance.getComponentHolder().hasComponent(componentId.get());
             }
+            return true;
         }
-
         return false;
     }
 

@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "ascension:item/base_test_manual"
+    "model": "ascension:item/test_manual_cond"
   }
 }

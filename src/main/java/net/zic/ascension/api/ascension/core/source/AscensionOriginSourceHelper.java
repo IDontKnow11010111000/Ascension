@@ -1,5 +1,8 @@
 package net.zic.ascension.api.ascension.core.source;
 
+import net.zic.ascension.api.ascension.core.component.EcsComponentInstance;
+import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntityDataSource;
+import net.zic.ascension.impl.core.component.MultiEvolutionComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.common.NeoForge;
@@ -222,6 +225,7 @@ public class AscensionOriginSourceHelper {
 
         source.startProcess("add_ecs_entity");
         try {
+            EcsEntityDataSource.markInitialized(holder, instance.getEcsEntityId());
             instance.onAdded(source);
             broadcastEcsEntityAdded(source, instance);
             if (holder.hasEcsEntity(instance.getEcsEntityId())) {
@@ -282,6 +286,7 @@ public class AscensionOriginSourceHelper {
                 removed.onRemoved(source);
                 broadcastEcsEntityRemoved(source, removed);
             }
+            EcsEntityDataSource.markInitialized(holder, replacement.getEcsEntityId());
             replacement.onAdded(source);
             broadcastEcsEntityAdded(source, replacement);
             source.markDataSourceDirty(CoreDataSources.ECS_ENTITY_DATA_SOURCE.getId());
@@ -340,6 +345,143 @@ public class AscensionOriginSourceHelper {
         }
     }
 
+    /**
+     * Triggers a manual (or eligible) MultiEvolutionComponent on
+     * {@code sourceEntityId},
+     * replacing its consumed entities with the target entity, expanding any newly
+     * unlocked auto-added children, and chaining any automatic follow-up
+     * evolutions.
+     *
+     * @param source         the target OriginSource
+     * @param sourceEntityId the held EcsEntity ID possessing the
+     *                       MultiEvolutionComponent
+     * @return true if the evolution succeeded, false if ineligible or canceled
+     */
+    public static boolean triggerManualEvolution(OriginSource source, Identifier sourceEntityId) {
+        if (source == null || sourceEntityId == null) {
+            return false;
+        }
+
+        EcsEntityHolder holder = getEcsEntityHolder(source);
+        EcsEntityInstance current = holder.getEcsEntity(sourceEntityId);
+        if (current == null) {
+            return false;
+        }
+
+        EcsComponentInstance<?> evoCompInstance = current.getComponentHolder()
+                .getComponent(MultiEvolutionComponent.getIdentifier());
+        if (evoCompInstance == null || !(evoCompInstance.getComponent() instanceof MultiEvolutionComponent evo)) {
+            return false;
+        }
+        if (!evo.canEvolve(source, holder, current)) {
+            return false;
+        }
+
+        Identifier targetId = evo.getTargetEntity();
+        EcsEntityInstance replacement = EcsEntityInstance.create(targetId, source.getRegistryAccess());
+        if (replacement == null) {
+            return false;
+        }
+
+        Set<Identifier> consumedIds = evo.getConsumedEntities(current);
+        List<EcsEntityInstance> consumedInstances = new ArrayList<>(consumedIds.size());
+        for (Identifier consumedId : consumedIds) {
+            EcsEntityInstance prev = holder.getEcsEntity(consumedId);
+            if (prev == null) {
+                return false;
+            }
+            consumedInstances.add(prev);
+        }
+
+        if (!broadcastEcsEntityAddedAttempt(source, replacement)) {
+            return false;
+        }
+        for (EcsEntityInstance prev : consumedInstances) {
+            if (!broadcastEcsEntityRemovedAttempt(source, prev)) {
+                return false;
+            }
+        }
+
+        source.startProcess("manual_evolve_ecs_entity");
+        try {
+            if (!holder.replaceEcsEntities(consumedIds, replacement)) {
+                return false;
+            }
+
+            for (EcsEntityInstance prev : consumedInstances) {
+                prev.onRemoved(source);
+                broadcastEcsEntityRemoved(source, prev);
+            }
+
+            holder.recordEvolutionHistory(new EcsEntityHolder.EvolutionRecord(consumedIds, targetId));
+            EcsEntityDataSource.markInitialized(holder, targetId);
+            replacement.onAdded(source);
+            broadcastEcsEntityAdded(source, replacement);
+
+            // Expand any auto-added children unlocked by the evolved entity and chain
+            // any automatic follow-up evolutions
+            if (holder.hasEcsEntity(replacement.getEcsEntityId())) {
+                replacement.recheck(source);
+            }
+
+            source.markDataSourceDirty(CoreDataSources.ECS_ENTITY_DATA_SOURCE.getId());
+        } finally {
+            resolveProcess(source, "manual_evolve_ecs_entity");
+        }
+
+        return true;
+    }
+
+    /**
+     * Devolves an evolved EcsEntity one step back into its consumed parent
+     * entities,
+     * cleaning up the devolved entity (and its auto-added children) and restoring
+     * the
+     * parents' lifecycle hooks and client sync state.
+     *
+     * @param source          the target OriginSource
+     * @param evolvedEntityId the currently held evolved EcsEntity ID to revert
+     * @return true if devolution succeeded, false if no evolution history exists
+     *         for it
+     */
+    public static boolean devolveEcsEntity(OriginSource source, Identifier evolvedEntityId) {
+        if (source == null || evolvedEntityId == null) {
+            return false;
+        }
+
+        EcsEntityHolder holder = getEcsEntityHolder(source);
+        EcsEntityInstance targetInstance = holder.getEcsEntity(evolvedEntityId);
+        if (targetInstance == null || !broadcastEcsEntityRemovedAttempt(source, targetInstance)) {
+            return false;
+        }
+
+        EcsEntityHolder.DevolutionResult result = holder.devolveEcsEntity(evolvedEntityId);
+        if (result == null) {
+            return false;
+        }
+
+        source.startProcess("devolve_ecs_entity");
+        try {
+            for (EcsEntityInstance removed : result.removedInstances()) {
+                removed.onRemoved(source);
+                broadcastEcsEntityRemoved(source, removed);
+            }
+
+            for (EcsEntityInstance restored : result.restoredInstances()) {
+                EcsEntityDataSource.markInitialized(holder, restored.getEcsEntityId());
+                restored.onAdded(source);
+                broadcastEcsEntityAdded(source, restored);
+            }
+
+            EcsEntityDataSource.evaluateAddsFixedPoint(source, holder, true);
+
+            source.markDataSourceDirty(CoreDataSources.ECS_ENTITY_DATA_SOURCE.getId());
+        } finally {
+            resolveProcess(source, "devolve_ecs_entity");
+        }
+
+        return true;
+    }
     // ──Event Broadcasts───────────────────────────────────────────────────────
 
     public static boolean broadcastEcsEntityAddedAttempt(OriginSource source, EcsEntityInstance instance) {

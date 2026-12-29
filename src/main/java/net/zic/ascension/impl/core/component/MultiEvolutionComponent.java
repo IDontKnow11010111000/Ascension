@@ -1,9 +1,9 @@
 package net.zic.ascension.impl.core.component;
 
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -43,12 +43,22 @@ public class MultiEvolutionComponent implements EcsComponent<MultiEvolutionCompo
     private final List<Identifier> requiredEntities;
     private final Identifier targetEntity;
     private final Optional<EcsPredicate> condition;
+    private final boolean manual;
 
     public MultiEvolutionComponent(
             List<Identifier> requiredEntities,
             Identifier targetEntity,
             Optional<EcsPredicate> predicate) {
+        this(requiredEntities, targetEntity, predicate, false);
+    }
+
+    public MultiEvolutionComponent(
+            List<Identifier> requiredEntities,
+            Identifier targetEntity,
+            Optional<EcsPredicate> predicate,
+            boolean manual) {
         this.targetEntity = targetEntity;
+        this.manual = manual;
 
         if (requiredEntities.contains(targetEntity)) {
             AscensionCraft.LOGGER.warn(
@@ -63,6 +73,10 @@ public class MultiEvolutionComponent implements EcsComponent<MultiEvolutionCompo
         this.condition = predicate;
     }
 
+    public boolean isManual() {
+        return manual;
+    }
+
     public List<Identifier> getRequiredEntities() {
         return requiredEntities;
     }
@@ -73,6 +87,20 @@ public class MultiEvolutionComponent implements EcsComponent<MultiEvolutionCompo
 
     public Optional<EcsPredicate> getCondition() {
         return condition;
+    }
+
+    /**
+     * Checks whether this evolution's predicate condition still passes for an
+     * archived parent entity (ignoring entity ownership checks since the parent
+     * and required siblings were consumed by the evolution itself).
+     */
+    public boolean isConditionStillMet(OriginSource source, EcsEntityInstance archivedParent) {
+        if (source == null || archivedParent == null) {
+            return false;
+        }
+        return condition
+                .map(predicate -> Boolean.TRUE.equals(predicate.check(source, archivedParent)))
+                .orElse(true);
     }
 
     /**
@@ -178,7 +206,10 @@ public class MultiEvolutionComponent implements EcsComponent<MultiEvolutionCompo
                         .forGetter(MultiEvolutionComponent::getTargetEntity),
                 EcsPredicate.CODEC
                         .optionalFieldOf("condition")
-                        .forGetter(MultiEvolutionComponent::getCondition))
+                        .forGetter(MultiEvolutionComponent::getCondition),
+                Codec.BOOL
+                        .optionalFieldOf("manual", false)
+                        .forGetter(MultiEvolutionComponent::isManual))
                 .apply(instance, MultiEvolutionComponent::new));
     }
 

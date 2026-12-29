@@ -2102,6 +2102,8 @@
   "item.ascension.technique_manual.named": "Technique Manual: %s",
   "item.ascension.technique_page.named": "%s: %s",
   "item.ascension.test_manual_chain": "Test Manual: Chained Evolution (A -> B -> C)",
+  "item.ascension.test_manual_cond": "Test Manual: Conditional Sister Evolution",
+  "item.ascension.test_manual_cond_technique": "Test Manual: Conditional Adding",
   "item.ascension.test_manual_cycle_1": "Test Manual: Cycle Guard (1 -> 2 -> 1)",
   "item.ascension.test_manual_fire": "Test Manual: Fire Technique",
   "item.ascension.test_manual_water": "Test Manual: Water Technique",

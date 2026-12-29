@@ -26,3 +26,37 @@ the output after using test_manual_cycle_1:
 [ECS DEBUG] onAdded: ascension:ecs_entities/test/manual_cycle_1
 [ECS DEBUG] onRemoved: ascension:ecs_entities/test/manual_cycle_1
 [ECS DEBUG] onAdded: ascension:ecs_entities/test/cycle_2
+
+
+Use test_manual_cond (without cond_catalyst held — stays in base form):text
+[ECS DEBUG] onAdded: ascension:ecs_entities/test/manual_cond_base
+
+Grant the dummy catalyst (/ecs_entity grant @s ascension:ecs_entities/test/cond_catalyst — triggers evolution + evolved child)
+[ECS DEBUG] onAdded: ascension:ecs_entities/test/cond_catalyst
+[ECS DEBUG] onRemoved: ascension:ecs_entities/test/manual_cond_base
+[ECS DEBUG] onAdded: ascension:ecs_entities/test/cond_evolved
+[ECS DEBUG] onAdded: ascension:ecs_entities/test/chain_grandchild
+
+Remove the dummy catalyst (/ecs_entity remove @s ascension:ecs_entities/test/cond_catalyst — triggers auto-devolution back to manual_cond_base and cleans up chain_grandchild)
+[ECS DEBUG] onRemoved: ascension:ecs_entities/test/cond_catalyst
+[ECS DEBUG] onRemoved: ascension:ecs_entities/test/cond_evolved
+[ECS DEBUG] onRemoved: ascension:ecs_entities/test/chain_grandchild
+[ECS DEBUG] onAdded: ascension:ecs_entities/test/manual_cond_base
+
+Re-grant the dummy catalyst (/ecs_entity grant @s ascension:ecs_entities/test/cond_catalyst — verifies re-evolution after devolution works cleanly)
+[ECS DEBUG] onAdded: ascension:ecs_entities/test/cond_catalyst
+[ECS DEBUG] onRemoved: ascension:ecs_entities/test/manual_cond_base
+[ECS DEBUG] onAdded: ascension:ecs_entities/test/cond_evolved
+[ECS DEBUG] onAdded: ascension:ecs_entities/test/chain_grandchild
+
+
+Use test_manual_cond_technique (without cond_catalyst held — parent entity is added, child technique holder is withheld):
+[ECS DEBUG] onAdded: ascension:ecs_entities/test/manual_cond_technique
+
+Grant cond_catalyst (/ecs_entity grant @s ascension:ecs_entities/test/cond_catalyst — AddEcsEntitiesSystem evaluates the predicate, adds cond_technique_holder, and grants the technique):
+[ECS DEBUG] onAdded: ascension:ecs_entities/test/cond_catalyst
+[ECS DEBUG] onAdded: ascension:ecs_entities/test/cond_technique_holder
+
+Remove cond_catalyst
+[ECS DEBUG] onRemoved: ascension:ecs_entities/test/cond_catalyst
+[ECS DEBUG] onRemoved: ascension:ecs_entities/test/cond_technique_holder

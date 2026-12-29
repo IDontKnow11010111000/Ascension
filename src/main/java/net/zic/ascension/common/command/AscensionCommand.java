@@ -22,7 +22,8 @@ public final class AscensionCommand {
         return source.getEntity() instanceof ServerPlayer;
     }
 
-    private static LiteralArgumentBuilder<CommandSourceStack> admin(LiteralArgumentBuilder<CommandSourceStack> command) {
+    private static LiteralArgumentBuilder<CommandSourceStack> admin(
+            LiteralArgumentBuilder<CommandSourceStack> command) {
         return command.requires(command.getRequirement().and(AscensionCommand::isAdmin));
     }
 
@@ -41,14 +42,12 @@ public final class AscensionCommand {
                         .then(SkillMasteryCommand.build())
                         .then(SkillGrantCommand.buildAdd())
                         .then(SkillGrantCommand.buildRemove())
-                        .then(SkillGrantCommand.buildList())
-                ))
+                        .then(SkillGrantCommand.buildList())))
                 .then(admin(Commands.literal("mobs")
                         .then(MobCommands.build())
                         .then(NpcSocialCommands.build())
                         .then(NpcSocialCommands.affiliation())
-                        .then(NpcSocialCommands.reputation())
-                ))
+                        .then(NpcSocialCommands.reputation())))
                 .then(admin(ViewStats.build()))
                 .then(admin(Commands.literal("inspect")
                         .then(ViewStats.buildAs("stats"))
@@ -56,6 +55,7 @@ public final class AscensionCommand {
                         .then(MobCommands.buildAs("mob"))
                         .then(CultivationCommand.buildInspect())
                         .then(AffinityCommand.buildAs("affinity"))
+                        .then(EcsEntityCommand.buildAs("ecs_entity"))
                         .then(ChunkCommand.buildAs("chunk"))))
                 .then(admin(Commands.literal("debug")
                         .then(WorldgenDebugCommand.build())
@@ -69,7 +69,7 @@ public final class AscensionCommand {
                 .then(admin(RealmTravelCommand.buildDescend()))
                 .then(admin(AscensionGive.build()))
                 .then(admin(InnerWorldCommand.build()))
-                .then(admin(GoldenCoreCommand.build()))
-        );
+                .then(admin(EcsEntityCommand.build()))
+                .then(admin(GoldenCoreCommand.build())));
     }
 }

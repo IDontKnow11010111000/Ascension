@@ -101,6 +101,23 @@ public class AddEcsEntitiesComponent implements EcsComponent<AddEcsEntitiesCompo
         return SYNC_HANDLER;
     }
 
+    /**
+     * Returns true if at least one entry targeting {@code childId} currently passes
+     * its condition.
+     */
+    public boolean canKeep(OriginSource source, EcsEntityInstance self, Identifier childId) {
+        boolean matchedEntry = false;
+        for (AddEntry entry : entries) {
+            if (entry.entity().equals(childId)) {
+                matchedEntry = true;
+                if (entry.canAdd(source, self)) {
+                    return true;
+                }
+            }
+        }
+        return !matchedEntry;
+    }
+
     // ──Data────────────────────────────────────────────────────────────────────
 
     public static final class Data implements EcsComponentData {
@@ -117,6 +134,10 @@ public class AddEcsEntitiesComponent implements EcsComponent<AddEcsEntitiesCompo
 
         public void recordAdded(Identifier childId) {
             addedChildren.add(childId);
+        }
+
+        public void removeAdded(Identifier childId) {
+            addedChildren.remove(childId);
         }
     }
 
