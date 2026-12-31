@@ -1,40 +1,43 @@
 {
-  "components": [
-    {
-      "type": "ascension:on_added/stat",
-      "stats": [
-        {
-          "id": "ascension:test_stacked_static_spirit",
-          "group": "ascension:base",
-          "stat": "ascension:spirit",
-          "op_group": 0,
-          "value": 30.0,
-          "flat": true
-        }
-      ]
-    },
-    {
-      "type": "ascension:on_added/stat_growth",
-      "predicate": {
-        "type": "ascension:conditional_number",
-        "condition": {
-          "type": "ascension:sister_entity",
-          "sister": "ascension:ecs_entities/test/cond_a"
-        },
-        "then": 2.0,
-        "else": 0.0
-      },
-      "stats": [
-        {
-          "id": "ascension:test_stacked_dynamic_spirit",
-          "group": "ascension:base",
-          "stat": "ascension:spirit",
-          "op_group": 0,
-          "value": 50.0,
-          "flat": true
-        }
-      ]
-    }
-  ]
+   "components" : [
+      {
+         "entries" : [
+            {
+               "predicate" : 1,
+               "stats" : [
+                  {
+                     "flat" : true,
+                     "group" : "ascension:base",
+                     "id" : "ascension:test_stacked_static_spirit",
+                     "op_group" : 0,
+                     "stat" : "ascension:spirit",
+                     "value" : 30
+                  }
+               ]
+            },
+            {
+               "predicate" : {
+                  "condition" : {
+                     "sister" : "ascension:ecs_entities/test/cond_a",
+                     "type" : "ascension:sister_entity"
+                  },
+                  "else" : 0,
+                  "then" : 2,
+                  "type" : "ascension:conditional_number"
+               },
+               "stats" : [
+                  {
+                     "flat" : true,
+                     "group" : "ascension:base",
+                     "id" : "ascension:test_stacked_dynamic_spirit",
+                     "op_group" : 0,
+                     "stat" : "ascension:spirit",
+                     "value" : 50
+                  }
+               ]
+            }
+         ],
+         "type" : "ascension:on_added/stat_growth"
+      }
+   ]
 }
-

@@ -16,6 +16,8 @@ import net.zic.ascension.api.ascension.core.RegisterEcsComponent;
 import net.zic.ascension.api.ascension.core.component.EcsComponent;
 import net.zic.ascension.api.ascension.core.component.EcsComponentData;
 import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntityInstance;
+import net.zic.ascension.api.ascension.core.predicate.CompiledDoublePredicate;
+import net.zic.ascension.api.ascension.core.predicate.PredicateCompiler;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.api.rpg_engine.source.OriginSourceEvent;
 import net.zic.ascension.api.rpg_engine.source.data_source.util.SerializerHandler;
@@ -40,7 +42,24 @@ public class StatGrowthComponent implements EcsComponent<StatGrowthComponent.Dat
                     either -> either.map(list -> list, List::of),
                     list -> list.size() == 1 ? Either.right(list.getFirst()) : Either.left(list));
 
-    public record GrowthRule(Operand predicate, List<StatEntry> stats) {
+    public static final class GrowthRule {
+        private final Operand predicate;
+        private final List<StatEntry> stats;
+        private volatile CompiledDoublePredicate compiledPredicate;
+
+        public GrowthRule(Operand predicate, List<StatEntry> stats) {
+            this.predicate = predicate;
+            this.stats = stats != null ? List.copyOf(stats) : List.of();
+        }
+
+        public Operand predicate() {
+            return predicate;
+        }
+
+        public List<StatEntry> stats() {
+            return stats;
+        }
+
         public static final Codec<GrowthRule> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Operand.CODEC
                         .fieldOf("predicate")
@@ -50,15 +69,16 @@ public class StatGrowthComponent implements EcsComponent<StatGrowthComponent.Dat
                         .forGetter(GrowthRule::stats))
                 .apply(instance, GrowthRule::new));
 
-        public GrowthRule {
-            stats = stats != null ? List.copyOf(stats) : List.of();
-        }
-
         public double evaluateScale(OriginSource source, EcsEntityInstance self) {
             if (predicate == null) {
                 return 0.0D;
             }
-            double value = predicate.evaluate(source, self);
+            CompiledDoublePredicate fn = compiledPredicate;
+            if (fn == null) {
+                fn = PredicateCompiler.compileOperand(predicate);
+                compiledPredicate = fn;
+            }
+            double value = fn.eval(source, self);
             return Double.isFinite(value) ? value : 0.0D;
         }
     }

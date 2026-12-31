@@ -1,22 +1,23 @@
 {
-  "abstract": true,
-  "components": [
-    {
-      "type": "ascension:on_added/stat",
-      "stats": [
-        {
-          "group": "ascension:base",
-          "stat": "ascension:vitality",
-          "op_group": 0,
-          "value": 5.0,
-          "flat": true
-        }
-      ]
-    },
-    {
-      "type": "ascension:multi_evolution",
-      "required_entities": [],
-      "target_entity": "ascension:ecs_entities/test/manual_cycle_1"
-    }
-  ]
+   "abstract" : true,
+   "components" : [
+      {
+         "required_entities" : [],
+         "target_entity" : "ascension:ecs_entities/test/manual_cycle_1",
+         "type" : "ascension:multi_evolution"
+      },
+      {
+         "predicate" : 1,
+         "stats" : [
+            {
+               "flat" : true,
+               "group" : "ascension:base",
+               "op_group" : 0,
+               "stat" : "ascension:vitality",
+               "value" : 5
+            }
+         ],
+         "type" : "ascension:on_added/stat_growth"
+      }
+   ]
 }

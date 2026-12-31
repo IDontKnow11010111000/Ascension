@@ -18,18 +18,17 @@ import java.util.Set;
 
 @RegisterEcsPredicate
 public class AnyOfPredicate implements BoolPredicate {
-    private final List<EcsPredicate> predicates;
+    private final List<BoolOperand> operands;
 
-    public AnyOfPredicate(List<EcsPredicate> predicates) {
-        for (EcsPredicate predicate : predicates) {
-            if (!(predicate instanceof BoolPredicate)) {
-                AscensionCraft.LOGGER
-                        .error("Predicate should be a BoolPredicate, but is a different predicate type: "
-                                + predicate.identifier()
-                                + "\nThis entry in (" + identifier() + ") will always evaluate to false.");
-            }
+    public AnyOfPredicate(List<BoolOperand> operands) {
+        for (BoolOperand operand : operands) {
+            operand.validate("predicates");
         }
-        this.predicates = List.copyOf(predicates);
+        this.operands = List.copyOf(operands);
+    }
+
+    public static AnyOfPredicate ofPredicates(List<EcsPredicate> predicates) {
+        return new AnyOfPredicate(predicates.stream().map(BoolOperand::ofPredicate).toList());
     }
 
     @Override
@@ -37,14 +36,14 @@ public class AnyOfPredicate implements BoolPredicate {
         return getCodec();
     }
 
-    public List<EcsPredicate> getPredicates() {
-        return predicates;
+    public List<BoolOperand> getOperands() {
+        return operands;
     }
 
     public static MapCodec<AnyOfPredicate> getCodec() {
         return RecordCodecBuilder.mapCodec(instance -> instance
-                .group(EcsPredicate.CODEC.listOf().fieldOf("predicates")
-                        .forGetter(AnyOfPredicate::getPredicates))
+                .group(BoolOperand.CODEC.listOf().fieldOf("predicates")
+                        .forGetter(AnyOfPredicate::getOperands))
                 .apply(instance, AnyOfPredicate::new));
     }
 
@@ -59,9 +58,8 @@ public class AnyOfPredicate implements BoolPredicate {
 
     @Override
     public Boolean check(OriginSource source, EcsEntityInstance self) {
-        for (EcsPredicate predicate : predicates) {
-            if (predicate instanceof BoolPredicate boolPredicate
-                    && Boolean.TRUE.equals(boolPredicate.check(source, self))) {
+        for (BoolOperand operand : operands) {
+            if (operand.evaluate(source, self)) {
                 return true;
             }
         }
@@ -71,8 +69,8 @@ public class AnyOfPredicate implements BoolPredicate {
     @Override
     public Collection<Class<? extends OriginSourceEvent>> recheckOn() {
         Set<Class<? extends OriginSourceEvent>> events = new HashSet<>();
-        for (EcsPredicate predicate : predicates) {
-            events.addAll(predicate.recheckOn());
+        for (BoolOperand operand : operands) {
+            operand.collectRecheckEvents(events);
         }
         return events;
     }

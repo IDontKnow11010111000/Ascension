@@ -1,7 +1,7 @@
 package net.zic.ascension.impl.core.component;
 
-import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.Identifier;
@@ -11,29 +11,30 @@ import net.zic.ascension.AscensionCraft;
 import net.zic.ascension.api.ascension.core.RegisterEcsComponent;
 import net.zic.ascension.api.ascension.core.component.EcsComponent;
 import net.zic.ascension.api.ascension.core.component.EcsComponentData;
-import net.zic.ascension.api.ascension.event.ecs_entity.EcsEntityEvent;
 import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntityHolder;
 import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntityInstance;
+import net.zic.ascension.api.ascension.core.predicate.CompiledBoolPredicate;
 import net.zic.ascension.api.ascension.core.predicate.EcsPredicate;
-import net.zic.ascension.api.ascension.core.predicate.BoolPredicate;
+import net.zic.ascension.api.ascension.core.predicate.PredicateCompiler;
+import net.zic.ascension.api.ascension.event.ecs_entity.EcsEntityEvent;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.api.rpg_engine.source.OriginSourceEvent;
 import net.zic.ascension.api.rpg_engine.source.data_source.util.SerializerHandler;
 import net.zic.ascension.api.rpg_engine.source.data_source.util.SyncHandler;
+import net.zic.ascension.impl.core.predicate.BoolOperand;
 
 import java.util.Collection;
 import java.util.Collections;
-import java.util.LinkedHashSet;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
 /**
  * Allows this EcsEntity (along with any required sibling EcsEntities) to
- * undergo
- * a player-triggered multi-evolution into a target EcsEntity when the predicate
- * passes.
+ * undergo a player-triggered or automatic multi-evolution into a target
+ * EcsEntity when the condition passes.
  */
 @RegisterEcsComponent
 public class MultiEvolutionComponent implements EcsComponent<MultiEvolutionComponent.Data> {
@@ -43,20 +44,31 @@ public class MultiEvolutionComponent implements EcsComponent<MultiEvolutionCompo
 
     private final List<Identifier> requiredEntities;
     private final Identifier targetEntity;
-    private final Optional<EcsPredicate> condition;
+    private final Optional<BoolOperand> condition;
     private final boolean manual;
+    private volatile CompiledBoolPredicate compiledCondition;
 
-    public MultiEvolutionComponent(
+    public static MultiEvolutionComponent ofPredicate(
             List<Identifier> requiredEntities,
             Identifier targetEntity,
             Optional<EcsPredicate> predicate) {
-        this(requiredEntities, targetEntity, predicate, false);
+        return new MultiEvolutionComponent(requiredEntities, targetEntity, predicate.map(BoolOperand::ofPredicate),
+                false);
+    }
+
+    public static MultiEvolutionComponent ofPredicate(
+            List<Identifier> requiredEntities,
+            Identifier targetEntity,
+            Optional<EcsPredicate> predicate,
+            boolean manual) {
+        return new MultiEvolutionComponent(requiredEntities, targetEntity, predicate.map(BoolOperand::ofPredicate),
+                manual);
     }
 
     public MultiEvolutionComponent(
             List<Identifier> requiredEntities,
             Identifier targetEntity,
-            Optional<EcsPredicate> predicate,
+            Optional<BoolOperand> condition,
             boolean manual) {
         this.targetEntity = targetEntity;
         this.manual = manual;
@@ -72,12 +84,10 @@ public class MultiEvolutionComponent implements EcsComponent<MultiEvolutionCompo
                 .distinct()
                 .toList();
 
-        if (predicate != null && predicate.isPresent() && !(predicate.get() instanceof BoolPredicate)) {
-            AscensionCraft.LOGGER.error(
-                    "MultiEvolutionComponent 'predicate' should be a BoolPredicate, but received: {} (will always evaluate to false)",
-                    predicate.get().identifier());
+        if (condition != null) {
+            condition.ifPresent(op -> op.validate("condition"));
         }
-        this.condition = predicate;
+        this.condition = condition == null ? Optional.empty() : condition;
     }
 
     public boolean isManual() {
@@ -92,15 +102,20 @@ public class MultiEvolutionComponent implements EcsComponent<MultiEvolutionCompo
         return targetEntity;
     }
 
-    public Optional<EcsPredicate> getCondition() {
+    public Optional<BoolOperand> getCondition() {
         return condition;
     }
 
-    /**
-     * Checks whether this evolution's predicate condition still passes for an
-     * archived parent entity (ignoring entity ownership checks since the parent
-     * and required siblings were consumed by the evolution itself).
-     */
+    private CompiledBoolPredicate compiled() {
+        CompiledBoolPredicate fn = compiledCondition;
+        if (fn == null) {
+            fn = condition.map(PredicateCompiler::compileBoolOperand)
+                    .orElse(CompiledBoolPredicate.ALWAYS_TRUE);
+            compiledCondition = fn;
+        }
+        return fn;
+    }
+
     public boolean isConditionStillMet(OriginSource source, EcsEntityInstance archivedParent) {
         if (source == null || archivedParent == null) {
             return false;
@@ -109,23 +124,19 @@ public class MultiEvolutionComponent implements EcsComponent<MultiEvolutionCompo
             return true;
         }
 
+        CompiledBoolPredicate fn = compiled();
         EcsEntityHolder holder = source.getDataSource(
                 net.zic.ascension.api.ascension.core.CoreDataSources.ECS_ENTITY_DATA_SOURCE.get());
         if (holder == null) {
-            return Boolean.TRUE.equals(condition.get().check(source, archivedParent));
+            return fn.test(source, archivedParent);
         }
 
         return holder.checkWithArchivedConsumed(
                 targetEntity,
                 getConsumedEntities(archivedParent),
-                () -> Boolean.TRUE.equals(condition.get().check(source, archivedParent)));
+                () -> fn.test(source, archivedParent));
     }
 
-    /**
-     * Checks whether the player owns the evolving entity and all required
-     * sibling entities, and does not already own the target entity—without
-     * evaluating {@link #condition}.
-     */
     public boolean hasStructuralRequirements(EcsEntityHolder holder, EcsEntityInstance self) {
         if (holder == null || self == null) {
             return false;
@@ -136,7 +147,6 @@ public class MultiEvolutionComponent implements EcsComponent<MultiEvolutionCompo
             return false;
         }
 
-        // Must own the evolving entity itself, and not already own the target entity
         if (!holder.hasEcsEntity(selfId) || holder.hasEcsEntity(targetEntity)) {
             return false;
         }
@@ -150,7 +160,6 @@ public class MultiEvolutionComponent implements EcsComponent<MultiEvolutionCompo
             }
         }
 
-        // Must own all additional required entities (excluding selfId if listed)
         for (Identifier req : requiredEntities) {
             if (!req.equals(selfId) && !holder.hasEcsEntity(req)) {
                 return false;
@@ -160,39 +169,14 @@ public class MultiEvolutionComponent implements EcsComponent<MultiEvolutionCompo
         return true;
     }
 
-    /**
-     * Checks whether the player currently meets all entity and predicate
-     * requirements
-     * to choose this multi-evolution.
-     */
     public boolean canEvolve(OriginSource source, EcsEntityHolder holder, EcsEntityInstance self) {
         if (source == null || !hasStructuralRequirements(holder, self)) {
             return false;
         }
-
         if (condition.isEmpty()) {
             return true;
         }
-
-        if (condition.isEmpty()) {
-            return true;
-        }
-        EcsPredicate cond = condition.get();
-        if (!(cond instanceof BoolPredicate)) {
-            AscensionCraft.LOGGER.error(
-                    "MultiEvolutionComponent 'condition' is not a BoolPredicate ({}); evaluating to false",
-                    cond.identifier());
-            return false;
-        }
-        Object result = cond.check(source, self);
-        if (!(result instanceof Boolean boolResult)) {
-            AscensionCraft.LOGGER.error(
-                    "MultiEvolutionComponent 'condition' ({}) returned non-Boolean result: {} (evaluating to false)",
-                    cond.identifier(),
-                    result == null ? "null" : result.getClass().getName());
-            return false;
-        }
-        return boolResult;
+        return compiled().test(source, self);
     }
 
     public Set<Identifier> getConsumedEntities(EcsEntityInstance self) {
@@ -210,7 +194,7 @@ public class MultiEvolutionComponent implements EcsComponent<MultiEvolutionCompo
     @Override
     public Collection<Class<? extends OriginSourceEvent>> recheckOn() {
         Set<Class<? extends OriginSourceEvent>> set = new HashSet<>(
-                condition.map(EcsPredicate::recheckOn).orElse(Set.of()));
+                condition.map(BoolOperand::recheckOn).orElse(Set.of()));
         set.add(EcsEntityEvent.Added.class);
         set.add(EcsEntityEvent.Removed.class);
         return set;
@@ -262,7 +246,7 @@ public class MultiEvolutionComponent implements EcsComponent<MultiEvolutionCompo
                 Identifier.CODEC
                         .fieldOf("target_entity")
                         .forGetter(MultiEvolutionComponent::getTargetEntity),
-                EcsPredicate.CODEC
+                BoolOperand.CODEC
                         .optionalFieldOf("condition")
                         .forGetter(MultiEvolutionComponent::getCondition),
                 Codec.BOOL

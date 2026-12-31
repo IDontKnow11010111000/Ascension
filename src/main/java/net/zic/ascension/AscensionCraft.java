@@ -181,6 +181,7 @@ public class AscensionCraft {
         EcsComponentAndPredicateGameTests.TEST_FUNCTIONS.register(modEventBus);
         EcsEdgeCaseGameTests.TEST_FUNCTIONS.register(modEventBus);
         EcsComponentPersistenceGameTests.TEST_FUNCTIONS.register(modEventBus);
+        PredicateParityFuzzerGameTests.TEST_FUNCTIONS.register(modEventBus);
     }
 
     public AscensionCraft(IEventBus modEventBus, ModContainer modContainer) {

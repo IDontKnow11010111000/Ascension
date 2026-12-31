@@ -12,12 +12,16 @@ import net.zic.ascension.api.ascension.core.RegisterEcsComponent;
 import net.zic.ascension.api.ascension.core.component.EcsComponent;
 import net.zic.ascension.api.ascension.core.component.EcsComponentData;
 import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntityInstance;
+import net.zic.ascension.api.ascension.core.predicate.CompiledBoolPredicate;
 import net.zic.ascension.api.ascension.core.predicate.EcsPredicate;
+import net.zic.ascension.api.ascension.core.predicate.PredicateCompiler;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.api.rpg_engine.source.OriginSourceEvent;
 import net.zic.ascension.api.rpg_engine.source.data_source.util.SerializerHandler;
 import net.zic.ascension.api.rpg_engine.source.data_source.util.SyncHandler;
+import net.zic.ascension.impl.core.predicate.BoolOperand;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
@@ -27,7 +31,7 @@ import java.util.Set;
 
 /**
  * Adds child EcsEntities when this entity is added or when each entry's
- * EcsPredicate passes.
+ * BoolOperand passes.
  * Tracks added IDs in Data so they can be unwound on save and replayed on load.
  */
 @RegisterEcsComponent
@@ -36,20 +40,50 @@ public class AddEcsEntitiesComponent implements EcsComponent<AddEcsEntitiesCompo
     private static final SerializerHandler<Data> SERIALIZER_HANDLER = new DataSerializerHandler();
     private static final SyncHandler<Data> SYNC_HANDLER = new DataSyncHandler();
 
-    public record AddEntry(Identifier entity, Optional<EcsPredicate> condition) {
+    public static final class AddEntry {
+        private final Identifier entity;
+        private final Optional<BoolOperand> condition;
+        private volatile CompiledBoolPredicate compiledCondition;
+
+        public AddEntry(Identifier entity, Optional<BoolOperand> condition) {
+            this.entity = entity;
+            if (condition != null) {
+                condition.ifPresent(op -> op.validate("condition"));
+            }
+            this.condition = condition == null ? Optional.empty() : condition;
+        }
+
+        public static AddEntry ofPredicate(Identifier entity, Optional<EcsPredicate> predicate) {
+            return new AddEntry(entity, predicate.map(BoolOperand::ofPredicate));
+        }
+
+        public Identifier entity() {
+            return entity;
+        }
+
+        public Optional<BoolOperand> condition() {
+            return condition;
+        }
+
         public static final Codec<AddEntry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Identifier.CODEC
                         .fieldOf("entity")
                         .forGetter(AddEntry::entity),
-                EcsPredicate.CODEC
+                BoolOperand.CODEC
                         .optionalFieldOf("condition")
                         .forGetter(AddEntry::condition))
                 .apply(instance, AddEntry::new));
 
         public boolean canAdd(OriginSource source, EcsEntityInstance self) {
-            return condition
-                    .map(predicate -> Boolean.TRUE.equals(predicate.check(source, self)))
-                    .orElse(true);
+            if (condition.isEmpty()) {
+                return true;
+            }
+            CompiledBoolPredicate fn = compiledCondition;
+            if (fn == null) {
+                fn = PredicateCompiler.compileBoolOperand(condition.get());
+                compiledCondition = fn;
+            }
+            return fn.test(source, self);
         }
     }
 
@@ -63,25 +97,21 @@ public class AddEcsEntitiesComponent implements EcsComponent<AddEcsEntitiesCompo
         return entries;
     }
 
-    /**
-     * Returns all child entity Identifiers whose predicates currently pass.
-     */
     public List<Identifier> getEligibleEntities(OriginSource source, EcsEntityInstance self) {
-        return entries.stream()
-                .filter(entry -> entry.canAdd(source, self))
-                .map(AddEntry::entity)
-                .toList();
+        List<Identifier> eligible = new ArrayList<>(entries.size());
+        for (AddEntry entry : entries) {
+            if (entry.canAdd(source, self)) {
+                eligible.add(entry.entity());
+            }
+        }
+        return eligible;
     }
 
     @Override
     public Collection<Class<? extends OriginSourceEvent>> recheckOn() {
         Set<Class<? extends OriginSourceEvent>> events = new HashSet<>();
         for (AddEntry entry : entries) {
-            entry.condition().ifPresent(predicate -> {
-                for (Class<? extends OriginSourceEvent> eventClass : predicate.recheckOn()) {
-                    events.add(eventClass);
-                }
-            });
+            entry.condition().ifPresent(op -> op.collectRecheckEvents(events));
         }
         return events;
     }
@@ -101,10 +131,6 @@ public class AddEcsEntitiesComponent implements EcsComponent<AddEcsEntitiesCompo
         return SYNC_HANDLER;
     }
 
-    /**
-     * Returns true if at least one entry targeting {@code childId} currently passes
-     * its condition.
-     */
     public boolean canKeep(OriginSource source, EcsEntityInstance self, Identifier childId) {
         boolean matchedEntry = false;
         for (AddEntry entry : entries) {
@@ -140,7 +166,6 @@ public class AddEcsEntitiesComponent implements EcsComponent<AddEcsEntitiesCompo
     }
 
     public static final class Data implements EcsComponentData {
-        // Tracks which child IDs this parent actually added into the holder
         private final Set<Identifier> addedChildren = new HashSet<>();
 
         public Set<Identifier> getAddedChildren() {
@@ -163,14 +188,11 @@ public class AddEcsEntitiesComponent implements EcsComponent<AddEcsEntitiesCompo
     private static final class DataSerializerHandler implements SerializerHandler<Data> {
         @Override
         public Data read(ValueInput input, RegistryAccess access) {
-            // Unwound on save, so starts empty and is repopulated during finishedLoading
-            // replay
             return new Data();
         }
 
         @Override
         public void write(Data writable, ValueOutput output, RegistryAccess access) {
-            // Intentionally empty: children are unwound on save and re-added on load
         }
     }
 

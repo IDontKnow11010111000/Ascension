@@ -1059,7 +1059,7 @@ public final class EcsEvolutionGameTests {
                 Optional.empty(),
                 List.of(
                         new RequirementComponent(new SisterEntityPredicate(condA, Optional.empty())),
-                        new MultiEvolutionComponent(
+                        MultiEvolutionComponent.ofPredicate(
                                 List.of(),
                                 targetB,
                                 Optional.of(new SisterEntityPredicate(condB, Optional.empty())),

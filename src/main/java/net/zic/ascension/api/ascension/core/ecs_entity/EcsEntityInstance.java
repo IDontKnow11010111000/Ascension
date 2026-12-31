@@ -33,6 +33,16 @@ public final class EcsEntityInstance {
     private final EcsEntity ecsEntity;
     private final EcsComponentHolder componentHolder;
 
+    private int invariantIndex = -1;
+
+    int getInvariantIndex() {
+        return invariantIndex;
+    }
+
+    void setInvariantIndex(int invariantIndex) {
+        this.invariantIndex = invariantIndex;
+    }
+
     EcsEntityInstance(Identifier ecsEntityId, EcsEntity ecsEntity, EcsComponentHolder componentHolder) {
         this.ecsEntityId = ecsEntityId;
         this.ecsEntity = ecsEntity;

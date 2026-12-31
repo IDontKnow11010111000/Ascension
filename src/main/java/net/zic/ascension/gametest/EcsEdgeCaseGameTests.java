@@ -609,33 +609,47 @@ public final class EcsEdgeCaseGameTests {
                 "Entity remains suspended at major realm 0");
 
         // 3. RealmUp to (1, 0) -> EcsCultivationEventBridge wakes up
-        // RequirementComponent -> unsuspends
+        // RequirementComponent -> unsuspends on tick boundary
         path.handleRealmChange(Realm.of(1, 0), source);
         AscensionOriginSourceHelper.markPathDirty(source, ESSENCE_PATH);
-        helper.assertTrue(AscensionOriginSourceHelper.hasEcsEntity(source, gatedByRealm),
-                "Cultivation bridge unsuspended entity at major realm 1");
-        helper.assertFalse(getHolder(source).isSuspended(gatedByRealm),
-                "Entity removed from suspendedArchive");
 
-        // 4. RealmDown to (0, 1) -> EcsCultivationEventBridge re-suspends entity
-        path.handleRealmChange(Realm.of(0, 1), source);
-        AscensionOriginSourceHelper.markPathDirty(source, ESSENCE_PATH);
-        helper.assertFalse(AscensionOriginSourceHelper.hasEcsEntity(source, gatedByRealm),
-                "Entity deactivated on RealmDown");
-        helper.assertTrue(getHolder(source).isSuspended(gatedByRealm),
-                "Cultivation bridge re-suspended entity on RealmDown");
+        helper.runAfterDelay(1, () -> {
+            helper.assertTrue(AscensionOriginSourceHelper.hasEcsEntity(source, gatedByRealm),
+                    "Cultivation bridge unsuspended entity at major realm 1");
+            helper.assertFalse(getHolder(source).isSuspended(gatedByRealm),
+                    "Entity removed from suspendedArchive");
 
-        // 5. Re-advance to (1, 0) and remove path -> re-suspends cleanly
-        path.handleRealmChange(Realm.of(1, 0), source);
-        AscensionOriginSourceHelper.markPathDirty(source, ESSENCE_PATH);
-        helper.assertTrue(AscensionOriginSourceHelper.hasEcsEntity(source, gatedByRealm),
-                "Entity unsuspended again at major realm 1");
+            // 4. RealmDown to (0, 1) -> EcsCultivationEventBridge re-suspends entity on
+            // tick boundary
+            path.handleRealmChange(Realm.of(0, 1), source);
+            AscensionOriginSourceHelper.markPathDirty(source, ESSENCE_PATH);
+        });
 
-        AscensionOriginSourceHelper.removePath(source, ESSENCE_PATH, ownerId);
-        helper.assertTrue(getHolder(source).isSuspended(gatedByRealm),
-                "Cultivation bridge re-suspended entity when ESSENCE_PATH removed");
+        helper.runAfterDelay(2, () -> {
+            helper.assertFalse(AscensionOriginSourceHelper.hasEcsEntity(source, gatedByRealm),
+                    "Entity deactivated on RealmDown");
+            helper.assertTrue(getHolder(source).isSuspended(gatedByRealm),
+                    "Cultivation bridge re-suspended entity on RealmDown");
 
-        assertInvariantsClean(helper, source);
-        helper.succeed();
+            // 5. Re-advance to (1, 0)
+            path.handleRealmChange(Realm.of(1, 0), source);
+            AscensionOriginSourceHelper.markPathDirty(source, ESSENCE_PATH);
+        });
+
+        helper.runAfterDelay(3, () -> {
+            helper.assertTrue(AscensionOriginSourceHelper.hasEcsEntity(source, gatedByRealm),
+                    "Entity unsuspended again at major realm 1");
+
+            // Remove path -> re-suspends cleanly on tick boundary
+            AscensionOriginSourceHelper.removePath(source, ESSENCE_PATH, ownerId);
+        });
+
+        helper.runAfterDelay(4, () -> {
+            helper.assertTrue(getHolder(source).isSuspended(gatedByRealm),
+                    "Cultivation bridge re-suspended entity when ESSENCE_PATH removed");
+
+            assertInvariantsClean(helper, source);
+            helper.succeed();
+        });
     }
 }

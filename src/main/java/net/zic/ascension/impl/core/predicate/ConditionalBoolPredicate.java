@@ -15,45 +15,39 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 
-/**
- * Evaluates {@code condition}: if true, returns the result of {@code then};
- * otherwise {@code else}.
- */
 @RegisterEcsPredicate
 public class ConditionalBoolPredicate implements BoolPredicate {
 
-    private final EcsPredicate condition;
-    private final EcsPredicate thenPredicate;
-    private final EcsPredicate elsePredicate;
+    private final BoolOperand condition;
+    private final BoolOperand thenOperand;
+    private final BoolOperand elseOperand;
+
+    public ConditionalBoolPredicate(BoolOperand condition, BoolOperand thenOperand, BoolOperand elseOperand) {
+        condition.validate("condition");
+        thenOperand.validate("then");
+        elseOperand.validate("else");
+        this.condition = condition;
+        this.thenOperand = thenOperand;
+        this.elseOperand = elseOperand;
+    }
 
     public ConditionalBoolPredicate(EcsPredicate condition, EcsPredicate thenPredicate, EcsPredicate elsePredicate) {
-        validateBool(condition, "condition");
-        validateBool(thenPredicate, "then");
-        validateBool(elsePredicate, "else");
-        this.condition = condition;
-        this.thenPredicate = thenPredicate;
-        this.elsePredicate = elsePredicate;
+        this(
+                BoolOperand.ofPredicate(condition),
+                BoolOperand.ofPredicate(thenPredicate),
+                BoolOperand.ofPredicate(elsePredicate));
     }
 
-    private void validateBool(EcsPredicate pred, String fieldName) {
-        if (!(pred instanceof BoolPredicate)) {
-            AscensionCraft.LOGGER.error(
-                    "ConditionalBoolPredicate '{}' should be a BoolPredicate, but received: {} (will evaluate to false)",
-                    fieldName,
-                    pred.identifier());
-        }
-    }
-
-    public EcsPredicate getCondition() {
+    public BoolOperand getCondition() {
         return condition;
     }
 
-    public EcsPredicate getThenPredicate() {
-        return thenPredicate;
+    public BoolOperand getThenOperand() {
+        return thenOperand;
     }
 
-    public EcsPredicate getElsePredicate() {
-        return elsePredicate;
+    public BoolOperand getElseOperand() {
+        return elseOperand;
     }
 
     @Override
@@ -64,12 +58,12 @@ public class ConditionalBoolPredicate implements BoolPredicate {
     public static MapCodec<ConditionalBoolPredicate> getCodec() {
         return RecordCodecBuilder.mapCodec(instance -> instance
                 .group(
-                        EcsPredicate.CODEC.fieldOf("condition")
+                        BoolOperand.CODEC.fieldOf("condition")
                                 .forGetter(ConditionalBoolPredicate::getCondition),
-                        EcsPredicate.CODEC.fieldOf("then")
-                                .forGetter(ConditionalBoolPredicate::getThenPredicate),
-                        EcsPredicate.CODEC.fieldOf("else")
-                                .forGetter(ConditionalBoolPredicate::getElsePredicate))
+                        BoolOperand.CODEC.fieldOf("then")
+                                .forGetter(ConditionalBoolPredicate::getThenOperand),
+                        BoolOperand.CODEC.fieldOf("else")
+                                .forGetter(ConditionalBoolPredicate::getElseOperand))
                 .apply(instance, ConditionalBoolPredicate::new));
     }
 
@@ -84,18 +78,21 @@ public class ConditionalBoolPredicate implements BoolPredicate {
 
     @Override
     public Boolean check(OriginSource source, EcsEntityInstance self) {
-        if (!(condition instanceof BoolPredicate condBool)) {
+        if (condition.value().right().isPresent()
+                && !(condition.value().right().get() instanceof BoolPredicate)) {
             return false;
         }
-        EcsPredicate branch = Boolean.TRUE.equals(condBool.check(source, self)) ? thenPredicate : elsePredicate;
-        return branch instanceof BoolPredicate branchBool && Boolean.TRUE.equals(branchBool.check(source, self));
+        return condition.evaluate(source, self)
+                ? thenOperand.evaluate(source, self)
+                : elseOperand.evaluate(source, self);
     }
 
     @Override
     public Collection<Class<? extends OriginSourceEvent>> recheckOn() {
-        Set<Class<? extends OriginSourceEvent>> events = new HashSet<>(condition.recheckOn());
-        events.addAll(thenPredicate.recheckOn());
-        events.addAll(elsePredicate.recheckOn());
+        Set<Class<? extends OriginSourceEvent>> events = new HashSet<>();
+        condition.collectRecheckEvents(events);
+        thenOperand.collectRecheckEvents(events);
+        elseOperand.collectRecheckEvents(events);
         return events;
     }
 }

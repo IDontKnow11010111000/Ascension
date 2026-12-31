@@ -11,12 +11,14 @@ import net.zic.ascension.api.ascension.core.RegisterEcsComponent;
 import net.zic.ascension.api.ascension.core.component.EcsComponent;
 import net.zic.ascension.api.ascension.core.component.EcsComponentData;
 import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntityInstance;
-import net.zic.ascension.api.ascension.core.predicate.BoolPredicate;
+import net.zic.ascension.api.ascension.core.predicate.CompiledBoolPredicate;
 import net.zic.ascension.api.ascension.core.predicate.EcsPredicate;
+import net.zic.ascension.api.ascension.core.predicate.PredicateCompiler;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.api.rpg_engine.source.OriginSourceEvent;
 import net.zic.ascension.api.rpg_engine.source.data_source.util.SerializerHandler;
 import net.zic.ascension.api.rpg_engine.source.data_source.util.SyncHandler;
+import net.zic.ascension.impl.core.predicate.BoolOperand;
 
 import java.util.Collection;
 import java.util.HashSet;
@@ -28,27 +30,38 @@ public class RequirementComponent implements EcsComponent<RequirementComponent.D
     private static final SerializerHandler<Data> SERIALIZER_HANDLER = new DataSerializerHandler();
     private static final SyncHandler<Data> SYNC_HANDLER = new SyncHandler.UnitSyncHandler<>();
 
-    private final EcsPredicate condition;
+    private final BoolOperand condition;
+    private volatile CompiledBoolPredicate compiledCondition;
 
-    public RequirementComponent(EcsPredicate condition) {
-        if (condition != null && !(condition instanceof BoolPredicate)) {
-            AscensionCraft.LOGGER.error(
-                    "RequirementComponent 'condition' must be a BoolPredicate, but received: {} (will always evaluate to false)",
-                    condition.identifier());
+    public RequirementComponent(BoolOperand condition) {
+        if (condition != null) {
+            condition.validate("condition");
         }
         this.condition = condition;
     }
 
-    public EcsPredicate getCondition() {
+    public RequirementComponent(EcsPredicate condition) {
+        this(condition != null ? BoolOperand.ofPredicate(condition) : null);
+    }
+
+    public BoolOperand getCondition() {
         return condition;
     }
 
+    private CompiledBoolPredicate compiled() {
+        CompiledBoolPredicate fn = compiledCondition;
+        if (fn == null) {
+            fn = PredicateCompiler.compileBoolOperand(condition);
+            compiledCondition = fn;
+        }
+        return fn;
+    }
+
     public boolean isMet(OriginSource source, EcsEntityInstance self) {
-        if (source == null || self == null || !(condition instanceof BoolPredicate)) {
+        if (source == null || self == null || condition == null) {
             return false;
         }
-        Object result = condition.check(source, self);
-        return result instanceof Boolean boolResult && boolResult;
+        return compiled().test(source, self);
     }
 
     @Override
@@ -92,7 +105,7 @@ public class RequirementComponent implements EcsComponent<RequirementComponent.D
 
     public static MapCodec<RequirementComponent> getCodec() {
         return RecordCodecBuilder.mapCodec(instance -> instance.group(
-                EcsPredicate.CODEC
+                BoolOperand.CODEC
                         .fieldOf("condition")
                         .forGetter(RequirementComponent::getCondition))
                 .apply(instance, RequirementComponent::new));

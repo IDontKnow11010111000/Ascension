@@ -141,15 +141,20 @@ public class EcsEntityDataSource implements DataSource<EcsEntityHolder> {
      *                       immediately.
      */
     public static void evaluateAddsFixedPoint(OriginSource source, EcsEntityHolder holder, boolean triggerOnAdded) {
+        if (!holder.hasAnyAddEntities()) {
+            return;
+        }
         Set<Identifier> fired = triggerOnAdded ? getFiredSet(holder) : Collections.emptySet();
         boolean changed;
         do {
             changed = false;
+            if (!holder.hasAnyAddEntities()) {
+                break;
+            }
             for (EcsEntityInstance parent : List.copyOf(holder.loadedOrder)) {
-                if (!holder.hasEcsEntity(parent.getEcsEntityId())) {
+                if (!parent.getEcsEntity().hasAddEntities() || !holder.hasEcsEntity(parent.getEcsEntityId())) {
                     continue;
                 }
-
                 EcsComponentInstance<?> compInstance = parent.getComponentHolder()
                         .getComponent(AddEcsEntitiesComponent.getIdentifier());
 

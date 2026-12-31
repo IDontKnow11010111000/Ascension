@@ -272,14 +272,15 @@ public class NumberFunctionPredicate implements NumberPredicate {
                 if (predicate.isEmpty())
                     yield 0.0D;
                 double a = predicate.get().evaluate(source, self);
-                double lower = min.orElse(Double.NEGATIVE_INFINITY);
-                double upper = max.orElse(Double.POSITIVE_INFINITY);
-                if (lower > upper) {
-                    double tmp = lower;
-                    lower = upper;
-                    upper = tmp;
-                }
-                yield Math.clamp(a, lower, upper);
+                double rawMin = min.orElse(Double.NEGATIVE_INFINITY);
+                double rawMax = max.orElse(Double.POSITIVE_INFINITY);
+                if (rawMin == 0.0D)
+                    rawMin = 0.0D;
+                if (rawMax == 0.0D)
+                    rawMax = 0.0D;
+                double lower = Math.min(rawMin, rawMax);
+                double upper = Math.max(rawMin, rawMax);
+                yield Math.max(lower, Math.min(upper, a));
             }
             case NEGATE -> predicate.map(p -> -p.evaluate(source, self)).orElse(0.0D);
             case INVERSE -> {

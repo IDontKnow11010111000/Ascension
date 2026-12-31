@@ -6,36 +6,24 @@ import net.minecraft.resources.Identifier;
 import net.zic.ascension.AscensionCraft;
 import net.zic.ascension.api.ascension.core.RegisterEcsPredicate;
 import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntityInstance;
-import net.zic.ascension.api.ascension.core.predicate.BoolPredicate;
 import net.zic.ascension.api.ascension.core.predicate.EcsPredicate;
 import net.zic.ascension.api.ascension.core.predicate.NumberPredicate;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.api.rpg_engine.source.OriginSourceEvent;
-import net.zic.ascension.impl.core.predicate.Operand;
 
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 
-/**
- * Evaluates {@code condition}: if true, returns {@code then}; otherwise returns
- * {@code else}.
- * Both {@code then} and {@code else} accept either a literal JSON number or a
- * {@link NumberPredicate}.
- */
 @RegisterEcsPredicate
 public class ConditionalNumberPredicate implements NumberPredicate {
 
-    private final EcsPredicate condition;
+    private final BoolOperand condition;
     private final Operand thenOperand;
     private final Operand elseOperand;
 
-    public ConditionalNumberPredicate(EcsPredicate condition, Operand thenOperand, Operand elseOperand) {
-        if (!(condition instanceof BoolPredicate)) {
-            AscensionCraft.LOGGER.error(
-                    "ConditionalNumberPredicate 'condition' should be a BoolPredicate, but received: {} (will always take 'else')",
-                    condition.identifier());
-        }
+    public ConditionalNumberPredicate(BoolOperand condition, Operand thenOperand, Operand elseOperand) {
+        condition.validate("condition");
         thenOperand.validate("then");
         elseOperand.validate("else");
         this.condition = condition;
@@ -43,7 +31,11 @@ public class ConditionalNumberPredicate implements NumberPredicate {
         this.elseOperand = elseOperand;
     }
 
-    public EcsPredicate getCondition() {
+    public ConditionalNumberPredicate(EcsPredicate condition, Operand thenOperand, Operand elseOperand) {
+        this(BoolOperand.ofPredicate(condition), thenOperand, elseOperand);
+    }
+
+    public BoolOperand getCondition() {
         return condition;
     }
 
@@ -63,7 +55,7 @@ public class ConditionalNumberPredicate implements NumberPredicate {
     public static MapCodec<ConditionalNumberPredicate> getCodec() {
         return RecordCodecBuilder.mapCodec(instance -> instance
                 .group(
-                        EcsPredicate.CODEC.fieldOf("condition")
+                        BoolOperand.CODEC.fieldOf("condition")
                                 .forGetter(ConditionalNumberPredicate::getCondition),
                         Operand.CODEC.fieldOf("then")
                                 .forGetter(ConditionalNumberPredicate::getThenOperand),
@@ -83,16 +75,15 @@ public class ConditionalNumberPredicate implements NumberPredicate {
 
     @Override
     public Number check(OriginSource source, EcsEntityInstance self) {
-        boolean passed = condition instanceof BoolPredicate condBool
-                && Boolean.TRUE.equals(condBool.check(source, self));
-        return passed
+        return condition.evaluate(source, self)
                 ? thenOperand.evaluate(source, self)
                 : elseOperand.evaluate(source, self);
     }
 
     @Override
     public Collection<Class<? extends OriginSourceEvent>> recheckOn() {
-        Set<Class<? extends OriginSourceEvent>> events = new HashSet<>(condition.recheckOn());
+        Set<Class<? extends OriginSourceEvent>> events = new HashSet<>();
+        condition.collectRecheckEvents(events);
         thenOperand.collectRecheckEvents(events);
         elseOperand.collectRecheckEvents(events);
         return events;

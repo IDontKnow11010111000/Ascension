@@ -278,31 +278,32 @@ public final class EcsComponentAndPredicateGameTests {
         path.handleRealmChange(Realm.of(prevMajor, prevMinor + 2), source);
         AscensionOriginSourceHelper.markPathDirty(source, ESSENCE_PATH);
 
-        int updatedStages = stagePred.check(source, null).intValue();
-        helper.assertValueEqual(updatedStages, initialStages + 2, "Stage count incremented by 2");
+        helper.runAfterDelay(1, () -> {
+            int updatedStages = stagePred.check(source, null).intValue();
+            helper.assertValueEqual(updatedStages, initialStages + 2, "Stage count incremented by 2");
 
-        double withUpdatedGrowth = getStatValue(subject, maxQi);
-        helper.assertTrue(withUpdatedGrowth > afterAdd,
-                "Spirit must increase after advancing 2 stages (" + afterAdd + " -> " + withUpdatedGrowth + ")");
-        helper.assertTrue(majorPred.check(source, null).intValue() >= 0, "Major realm predicate valid");
+            double withUpdatedGrowth = getStatValue(subject, maxQi);
+            helper.assertTrue(withUpdatedGrowth > afterAdd,
+                    "Spirit must increase after advancing 2 stages (" + afterAdd + " -> " + withUpdatedGrowth + ")");
+            helper.assertTrue(majorPred.check(source, null).intValue() >= 0, "Major realm predicate valid");
 
-        // Removing growthEntity must strip the exact scaled bonus (25.0 * updatedStages
-        // * effectiveMultiplier)
-        AscensionOriginSourceHelper.removeEcsEntityFinal(source, growthEntity);
-        double withoutGrowth = getStatValue(subject, maxQi);
-        double removedGrowthBonus = withUpdatedGrowth - withoutGrowth;
-        double effectiveMultiplier = removedGrowthBonus / (25.0D * updatedStages);
-        helper.assertTrue(effectiveMultiplier > 0.0D, "Removed growth bonus must be positive");
+            // Removing growthEntity must strip the exact scaled bonus (25.0 * updatedStages
+            // * effectiveMultiplier)
+            AscensionOriginSourceHelper.removeEcsEntityFinal(source, growthEntity);
+            double withoutGrowth = getStatValue(subject, maxQi);
+            double removedGrowthBonus = withUpdatedGrowth - withoutGrowth;
+            double effectiveMultiplier = removedGrowthBonus / (25.0D * updatedStages);
+            helper.assertTrue(effectiveMultiplier > 0.0D, "Removed growth bonus must be positive");
 
-        if (initialStages > 0) {
-            assertApprox(helper, afterAdd - baseline, 25.0D * initialStages * effectiveMultiplier,
-                    "Initial growth delta matches effective multiplier");
-        }
+            if (initialStages > 0) {
+                assertApprox(helper, afterAdd - baseline, 25.0D * initialStages * effectiveMultiplier,
+                        "Initial growth delta matches effective multiplier");
+            }
 
-        assertInvariantsClean(helper, source);
-        helper.succeed();
+            assertInvariantsClean(helper, source);
+            helper.succeed();
+        });
     }
-
     // ── 3. NumberFunctionPredicate, NumberComparisonPredicate & Conditionals ──
 
     public static void numberFunctionAndComparisonMath(GameTestHelper helper) {
@@ -401,8 +402,8 @@ public final class EcsComponentAndPredicateGameTests {
         EcsPredicate hasB = new SisterEntityPredicate(condB, Optional.empty());
         EcsPredicate notZ = new NotPredicate(new SisterEntityPredicate(condZ, Optional.empty()));
 
-        var allOf = new AllOfPredicate(List.of(hasA, hasB, notZ));
-        var anyOf = new AnyOfPredicate(List.of(hasA, hasB));
+        var allOf = AllOfPredicate.ofPredicates(List.of(hasA, hasB, notZ));
+        var anyOf = AnyOfPredicate.ofPredicates(List.of(hasA, hasB));
 
         helper.assertFalse(anyOf.check(source, null), "AnyOf false when neither present");
         helper.assertFalse(allOf.check(source, null), "AllOf false when missing A & B");
@@ -510,39 +511,52 @@ public final class EcsComponentAndPredicateGameTests {
                 "Evolved target locked at major 0");
 
         // 1. RealmUp -> fires EcsCultivationEvent.RealmUp -> auto-evolves watcherEntity
-        // -> evolvedTarget
+        // -> evolvedTarget on tick boundary
         path.handleRealmChange(Realm.of(1, 0), source);
         AscensionOriginSourceHelper.markPathDirty(source, ESSENCE_PATH);
-        helper.assertFalse(AscensionOriginSourceHelper.hasEcsEntity(source, watcherEntity),
-                "Watcher consumed on RealmUp");
-        helper.assertTrue(AscensionOriginSourceHelper.hasEcsEntity(source, evolvedTarget),
-                "Evolved target active at major 1");
 
-        // 2. RealmDown -> fires EcsCultivationEvent.RealmDown -> auto-devolves
-        // evolvedTarget -> watcherEntity
-        path.handleRealmChange(Realm.of(0, 1), source);
-        AscensionOriginSourceHelper.markPathDirty(source, ESSENCE_PATH);
-        helper.assertFalse(AscensionOriginSourceHelper.hasEcsEntity(source, evolvedTarget),
-                "Evolved target devolved on RealmDown");
-        helper.assertTrue(AscensionOriginSourceHelper.hasEcsEntity(source, watcherEntity),
-                "Watcher restored on RealmDown");
+        helper.runAfterDelay(1, () -> {
+            helper.assertFalse(AscensionOriginSourceHelper.hasEcsEntity(source, watcherEntity),
+                    "Watcher consumed on RealmUp");
+            helper.assertTrue(AscensionOriginSourceHelper.hasEcsEntity(source, evolvedTarget),
+                    "Evolved target active at major 1");
 
-        // 3. Re-advance to (1, 0) then remove path -> EcsCultivationEvent.Removed
-        // devolves back to watcherEntity
-        path.handleRealmChange(Realm.of(1, 0), source);
-        AscensionOriginSourceHelper.markPathDirty(source, ESSENCE_PATH);
-        helper.assertTrue(AscensionOriginSourceHelper.hasEcsEntity(source, evolvedTarget),
-                "Re-evolved on second RealmUp");
+            // 2. RealmDown -> fires EcsCultivationEvent.RealmDown -> auto-devolves
+            // evolvedTarget -> watcherEntity on tick boundary
+            path.handleRealmChange(Realm.of(0, 1), source);
+            AscensionOriginSourceHelper.markPathDirty(source, ESSENCE_PATH);
+        });
 
-        AscensionOriginSourceHelper.removePath(source, ESSENCE_PATH, ownerId);
-        helper.assertFalse(AscensionOriginSourceHelper.hasPath(source, ESSENCE_PATH), "ESSENCE_PATH removed");
-        helper.assertFalse(AscensionOriginSourceHelper.hasEcsEntity(source, evolvedTarget),
-                "Devolved when path removed");
-        helper.assertTrue(AscensionOriginSourceHelper.hasEcsEntity(source, watcherEntity),
-                "Watcher restored when path removed");
+        helper.runAfterDelay(2, () -> {
+            helper.assertFalse(AscensionOriginSourceHelper.hasEcsEntity(source, evolvedTarget),
+                    "Evolved target devolved on RealmDown");
+            helper.assertTrue(AscensionOriginSourceHelper.hasEcsEntity(source, watcherEntity),
+                    "Watcher restored on RealmDown");
 
-        assertInvariantsClean(helper, source);
-        helper.succeed();
+            // 3. Re-advance to (1, 0)
+            path.handleRealmChange(Realm.of(1, 0), source);
+            AscensionOriginSourceHelper.markPathDirty(source, ESSENCE_PATH);
+        });
+
+        helper.runAfterDelay(3, () -> {
+            helper.assertTrue(AscensionOriginSourceHelper.hasEcsEntity(source, evolvedTarget),
+                    "Re-evolved on second RealmUp");
+
+            // Remove path -> EcsCultivationEvent.Removed devolves back to watcherEntity on
+            // tick boundary
+            AscensionOriginSourceHelper.removePath(source, ESSENCE_PATH, ownerId);
+        });
+
+        helper.runAfterDelay(4, () -> {
+            helper.assertFalse(AscensionOriginSourceHelper.hasPath(source, ESSENCE_PATH), "ESSENCE_PATH removed");
+            helper.assertFalse(AscensionOriginSourceHelper.hasEcsEntity(source, evolvedTarget),
+                    "Devolved when path removed");
+            helper.assertTrue(AscensionOriginSourceHelper.hasEcsEntity(source, watcherEntity),
+                    "Watcher restored when path removed");
+
+            assertInvariantsClean(helper, source);
+            helper.succeed();
+        });
     }
 
     // ── 8. StatGrowthComponent Save/Load & Network Patch Sync ─────────────────
