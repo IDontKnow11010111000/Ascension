@@ -92,9 +92,42 @@ Stores nested per-language translation maps (`language -> key -> Component`).
 * **Fields**:
   * `languages` *(required, `Map<String, { translations: Map<String, TextComponent> }>`)*.
 
+### `ascension:debug_random_data`
+Debug/testing component that generates a random `int` on creation (`newData`) and persists it across disk save/load and network sync.
+
+* **JSON Schema**:
+```json
+{
+  "type": "ascension:debug_random_data"
+}
+```
 ---
 
-## 3. Progression & Graph Lifecycle Components
+## 3. Progression, Requirement & Graph Lifecycle Components
+
+### `ascension:requirement`
+Gates an `EcsEntity` behind a `BoolOperand` (`boolean | BoolPredicate`). While `condition` evaluates to `false`, the entity is **suspended** (`suspendedArchive`): its `onRemoved` hooks fire, its auto-added children are revoked, and it remains tracked until `condition` passes again (at which point it unsuspends and runs `onAdded`).
+
+* **JSON Schema**:
+```json
+{
+  "type": "ascension:requirement",
+  "condition": {
+    "type": "ascension:number_comparison",
+    "predicate": {
+      "type": "ascension:legacy/path_major_realm",
+      "path": "ascension:foundation/essence"
+    },
+    "operator": ">=",
+    "target": 1.0
+  }
+}
+```
+* **Fields**:
+  * `condition` *(required, `BoolOperand` — `boolean | BoolPredicate`)* — Gate condition evaluated on addition, reload, and any event in `condition.recheckOn()`.
+* **Lifecycle & Edge-Case Notes**:
+  * **Suspension vs. Removal**: Suspended entities are persisted on disk so they automatically re-activate once their requirement is met again, whereas removing a parent via `removeEcsEntityFinal` or devolution cleans up both active and suspended states.
+  * **Devolution Interaction**: If an evolved entity's archived parent had an `ascension:requirement` that later fails, automatic devolution triggers back to the parent (which then suspends until the requirement is satisfied again).
 
 ### `ascension:multi_evolution`
 Allows an `EcsEntity` (optionally consuming sibling `required_entities`) to evolve into `target_entity` when `condition` passes.
@@ -117,16 +150,16 @@ Allows an `EcsEntity` (optionally consuming sibling `required_entities`) to evol
 * **Fields**:
   * `target_entity` *(required, `Identifier`)* — Resulting entity ID. Self-references are stripped/blocked automatically.
   * `required_entities` *(optional, `Identifier[]`, default `[]`)* — Sibling entities that must also be active on the `OriginSource` and will be consumed into `unwoundArchive` upon evolution.
-  * `condition` *(optional, `EcsPredicate`)* — Extra predicate evaluated on the `OriginSource` and self instance.
+  * `condition` *(optional, `BoolOperand` — `boolean | BoolPredicate`)* — Extra condition evaluated on the `OriginSource` and self instance.
   * `manual` *(optional, `boolean`, default `false`)* —
-    * `false`: Auto-evolves whenever `Added` / `Removed` or `condition.recheckOn()` events fire, and **auto-devolves** if `condition` later fails.
+    * `false`: Auto-evolves whenever `Added` / `Removed` or `condition.recheckOn()` events fire, and **auto-devolves** if `condition` (or an archived parent's `ascension:requirement`) later fails.
     * `true`: Requires explicit `triggerManualEvolution(...)` and acts as a **hard boundary** that blocks automatic devolution past this step.
 * **Lifecycle & Edge-Case Notes**:
-  * Consumed parents move to `unwoundArchive`, and their invariant indices alias to the evolved target.
+  * Consumed parents move to `unwoundArchive`, and their primitive invariant indices alias to the evolved target.
   * During `isConditionStillMet` checks on an active evolved entity, consumed parents are temporarily simulated as present (`checkWithArchivedConsumed`) so predicates like `SisterEntityPredicate` don't falsely trigger devolution right after consuming the sister.
 
 ### `ascension:add_ecs_entities`
-Dynamically grants child `EcsEntity` instances while this parent is active and each entry's `condition` passes, revoking them when the condition fails or the parent is removed/devolved.
+Dynamically grants child `EcsEntity` instances while this parent is active and each entry's `condition` passes, revoking them when the condition fails or the parent is removed/devolved/suspended.
 
 * **JSON Schema**:
 ```json
@@ -146,7 +179,7 @@ Dynamically grants child `EcsEntity` instances while this parent is active and e
 * **Fields**:
   * `entries` *(required, `AddEntry[]`)*:
     * `entity` *(required, `Identifier`)* — Child entity ID to grant.
-    * `condition` *(optional, `EcsPredicate`)* — If omitted, the child is granted unconditionally as long as the parent exists.
+    * `condition` *(optional, `BoolOperand` — `boolean | BoolPredicate`)* — If omitted, the child is granted unconditionally as long as the parent exists.
 * **Lifecycle & Edge-Case Notes**:
   * **OR Semantics**: Multiple entries targeting the same `entity` keep the child alive as long as *any* matching entry's condition passes.
   * **Shared Ownership**: If two parents declare the same child, the first parent to instantiate it records ownership in `Data.addedChildren` (synced to clients via `DataSyncHandler`). If that owner is removed while the second parent remains active, the second parent adopts the child on the next fixed-point pass.
@@ -185,38 +218,10 @@ Dynamically grants legacy skills while this parent `EcsEntity` is active and eac
 
 ## 4. Cultivation, Stat & Technique Components
 
-### `ascension:on_added/stat`
-Applies static flat or multiplier `ZenithStat` modifiers while the owning `EcsEntity` is active and removes them when the entity is removed or devolved (managed by `StatSystem`).
-
-* **JSON Schema**:
-```json
-{
-  "type": "ascension:on_added/stat",
-  "stats": [
-    {
-      "id": "ascension:some_unique_modifier_id",
-      "group": "ascension:cultivation",
-      "stat": "ascension:max_qi",
-      "op_group": 0,
-      "value": 50.0,
-      "flat": true
-    }
-  ]
-}
-```
-* **Fields**:
-  * `stats` *(required, `StatEntry[]`)*:
-    * `id` *(optional, `Identifier`)* — Modifier ID (defaults to the owning `EcsEntity`'s ID if omitted).
-    * `group` *(required, `Identifier`)* — Modifier group ID.
-    * `stat` *(required, `Identifier`)* — Target `ZenithStat` ID.
-    * `op_group` *(required, `int`)* — Operation group ordering index.
-    * `value` *(required, `double`)* — Modifier magnitude.
-    * `flat` *(required, `boolean`)* — `true` for flat addition, `false` for multiplier.
-
 ### `ascension:on_added/stat_growth`
-Dynamically scales a list of stat modifiers using a numeric `Operand` (`double | NumberPredicate`), re-evaluating and updating modifiers whenever the predicate's events fire and removing them when the owning entity is removed or devolved (managed by `StatSystem`).
+Dynamically scales one or more groups of stat modifiers using numeric `Operand` (`double | NumberPredicate`) rules, re-evaluating and updating modifiers whenever the predicate's events fire and removing them when the owning entity is removed, suspended, or devolved (managed by `StatSystem`).
 
-* **JSON Schema**:
+* **Single-Rule JSON Schema**:
 ```json
 {
   "type": "ascension:on_added/stat_growth",
@@ -236,12 +241,79 @@ Dynamically scales a list of stat modifiers using a numeric `Operand` (`double |
   ]
 }
 ```
+* **Multi-Rule (`entries`) JSON Schema**:
+```json
+{
+  "type": "ascension:on_added/stat_growth",
+  "entries": [
+    {
+      "predicate": 1.0,
+      "stats": [
+        {
+          "id": "ascension:flat_bonus",
+          "group": "ascension:cultivation",
+          "stat": "ascension:max_qi",
+          "op_group": 0,
+          "value": 50.0,
+          "flat": true
+        }
+      ]
+    },
+    {
+      "predicate": {
+        "type": "ascension:legacy/path_major_realm",
+        "path": "ascension:foundation/essence"
+      },
+      "stats": [
+        {
+          "id": "ascension:realm_multiplier",
+          "group": "ascension:cultivation",
+          "stat": "ascension:max_qi",
+          "op_group": 1,
+          "value": 0.1,
+          "flat": false
+        }
+      ]
+    }
+  ]
+}
+```
 * **Fields**:
-  * `predicate` *(required, `Operand` — `double | NumberPredicate`)* — Literal number or numeric predicate whose evaluated value multiplies each entry's `value`.
-  * `stats` *(required, `StatEntry[]`)* — Stat modifier entries scaled by `predicate` (see `ascension:on_added/stat` for entry fields).
+  * **Single-Rule Form**:
+    * `predicate` *(required, `Operand` — `double | NumberPredicate`)* — Literal number (e.g., `1.0` for static bonuses) or numeric predicate whose evaluated value multiplies each entry's `value`.
+    * `stats` *(required, `StatEntry | StatEntry[]`)* — Single stat entry or list of stat modifier entries scaled by `predicate`.
+  * **Multi-Rule Form**:
+    * `entries` *(required, `GrowthRule[]`)* — List of `{ "predicate": Operand, "stats": StatEntry | StatEntry[] }` pairs evaluated independently on the same entity.
+  * **`StatEntry` Fields**:
+    * `id` *(optional, `Identifier`)* — Modifier ID (defaults to the owning `EcsEntity`'s ID if omitted).
+    * `group` *(required, `Identifier`)* — Modifier group ID.
+    * `stat` *(required, `Identifier`)* — Target `ZenithStat` ID.
+    * `op_group` *(required, `int`)* — Operation group ordering index.
+    * `value` *(required, `double`)* — Base modifier magnitude (multiplied by `predicate`).
+    * `flat` *(required, `boolean`)* — `true` for flat addition, `false` for multiplier.
 * **Lifecycle & Edge-Case Notes**:
-  * Managed alongside `ascension:on_added/stat` by `StatSystem` (`OnAddedSystem` + `PredicateSystem`). Modifiers are only re-applied when the evaluated scale changes beyond floating-point epsilon (`1e-10`).
+  * Managed by `StatSystem` (`OnAddedSystem` + `PredicateSystem`). Modifiers are only re-applied when the evaluated scale changes beyond floating-point epsilon (`1e-12` / `1e-10`).
   * Ensure each entry defines a unique `"id"` when multiple entries on the same entity target the same `"stat"`.
+
+### `ascension:on_added/stat` *(Deprecated — Use `ascension:on_added/stat_growth` with `"predicate": 1.0`)*
+Legacy static flat or multiplier `ZenithStat` modifier component. Prefer `ascension:on_added/stat_growth` with `"predicate": 1.0` for all new entities.
+
+* **JSON Schema**:
+```json
+{
+  "type": "ascension:on_added/stat",
+  "stats": [
+    {
+      "id": "ascension:some_unique_modifier_id",
+      "group": "ascension:cultivation",
+      "stat": "ascension:max_qi",
+      "op_group": 0,
+      "value": 50.0,
+      "flat": true
+    }
+  ]
+}
+```
 
 ### `ascension:technique/base_technique`
 Marks an `EcsEntity` as a technique and holds shared technique base behavior.
@@ -252,7 +324,6 @@ Marks an `EcsEntity` as a technique and holds shared technique base behavior.
   "type": "ascension:technique/base_technique"
 }
 ```
-
 ---
 
 ## 5. Item Components
@@ -304,6 +375,22 @@ Defines the execution order of systems triggered when an item is used.
 * **Fields**:
   * `system_order` *(required, `Identifier[]`)*
 
+### `ascension:item_requirement`
+Gates item usage/activation behind an optional `BoolOperand` (`boolean | BoolPredicate`).
+
+* **JSON Schema**:
+```json
+{
+  "type": "ascension:item_requirement",
+  "predicate": {
+    "type": "ascension:sister_entity",
+    "sister": "ascension:ecs_entities/foundation_stage"
+  }
+}
+```
+* **Fields**:
+  * `predicate` *(optional, `BoolOperand` — `boolean | BoolPredicate`)* — Condition tested via `ItemRequirementComponent.check(source, self)` (defaults to `true` if omitted).
+
 ### `ascension:item/tooltip`
 Attaches structured item tooltip definitions along with localization keys.
 
@@ -326,17 +413,26 @@ Attaches structured item tooltip definitions along with localization keys.
 
 ## 6. ECS Predicates (`EcsPredicate`)
 
-Predicates can be attached to `ascension:multi_evolution` (`"condition"`), `ascension:add_ecs_entities` (`"condition"`), `ascension:legacy/add_skills` (`"condition"`), `ascension:on_added/stat_growth` (`"predicate"`), or nested inside combinator predicates. Each predicate automatically registers its `recheckOn()` events so components re-evaluate whenever relevant state changes.
+Predicates can be attached to `ascension:requirement` (`"condition"`), `ascension:multi_evolution` (`"condition"`), `ascension:add_ecs_entities` (`"condition"`), `ascension:legacy/add_skills` (`"condition"`), `ascension:item_requirement` (`"predicate"`), `ascension:on_added/stat_growth` (`"predicate"`), or nested inside combinator predicates.
+
+### Runtime Execution & Event Routing Architecture
+* **Compiled Predicate Trees (`PredicateCompiler`)**: Non-legacy predicate ASTs are compiled on demand and cached per datapack reload into primitive-specialized, constant-folded `CompiledBoolPredicate` (`boolean`) and `CompiledDoublePredicate` (`double`) call chains—eliminating per-evaluation `Double` boxing and AST traversal overhead.
+* **Server-Tick-Boundary Debouncing (`EcsEntityEventRouter`)**:
+  * Every incoming `OriginSourceEvent` is strictly scoped to the `OriginSource` that fired it.
+  * Immediate lifecycle events (`EcsEntityEvent.Added.Post`, `EcsEntityEvent.Removed.Post`) trigger synchronous `recheck` cascades so entity/child/evolution graphs settle within the same call.
+  * All other events (e.g., realm changes, damage, resource updates) are coalesced per `OriginSource` and flushed once at the end of the server tick (`ServerTickEvent.Post`), preventing redundant rechecks when multiple events fire in the same tick.
 
 ### Defining & Referencing Predicates (`"type"` vs `"id"`)
-Anywhere an `EcsPredicate` (or `Operand`) is expected, you can either define it **inline** with `"type"` or **reference a standalone predicate JSON** with `"id"`:
+Anywhere an `EcsPredicate`, `Operand`, or `BoolOperand` is expected, you can either define a predicate **inline** with `"type"` or **reference a standalone predicate JSON** with `"id"`:
 
 1. **Standalone Predicate Files**: Place JSON files under `data/<namespace>/ascension/predicate/<path>.json` (registered in `PREDICATE_REGISTRY` as `<namespace>:predicate/<path>`). Standalone predicates may also reference other standalone predicates via `"id"` in any file order (circular references are detected and logged).
 2. **Inline vs Reference Syntax**:
    * **Inline**: `{ "type": "ascension:sister_entity", "sister": "ascension:ecs_entities/fire_root" }`
    * **Reference**: `{ "id": "ascension:predicate/is_core_formation" }`
 
-> **Shared Type Notation — `Operand`**: Where a field is documented as `Operand`, it accepts either a literal JSON number (`double`) or a `NumberPredicate` object (`{ "type": ... }` or `{ "id": ... }`).
+> **Shared Operand Notations**:
+> * **`Operand`**: Accepts either a literal JSON number (`double`) or a `NumberPredicate` object (`{ "type": ... }` or `{ "id": ... }`).
+> * **`BoolOperand`**: Accepts either a literal JSON boolean (`true` / `false`) or a `BoolPredicate` object (`{ "type": ... }` or `{ "id": ... }`).
 
 ### `ascension:sister_entity`
 Checks whether the `OriginSource` currently holds another active `EcsEntity` (and optionally whether that entity carries a specific component).
@@ -346,7 +442,7 @@ Checks whether the `OriginSource` currently holds another active `EcsEntity` (an
 {
   "type": "ascension:sister_entity",
   "sister": "ascension:ecs_entities/fire_root",
-  "component_id": "ascension:on_added/stat"
+  "component_id": "ascension:on_added/stat_growth"
 }
 ```
 * **Fields**:
@@ -355,7 +451,7 @@ Checks whether the `OriginSource` currently holds another active `EcsEntity` (an
 * **Rechecks On**: `EcsEntityEvent.Added`, `EcsEntityEvent.Removed`.
 
 ### `ascension:legacy/has` *(Legacy)*
-Checks whether the `OriginSource` owns a legacy path, technique, physique, or bloodline.
+Checks whether the `OriginSource` owns a legacy path, technique, skill, physique, or bloodline.
 
 * **JSON Schema**:
 ```json
@@ -366,9 +462,9 @@ Checks whether the `OriginSource` owns a legacy path, technique, physique, or bl
 }
 ```
 * **Fields**:
-  * `category` *(required, `"path" | "technique" | "physique" | "bloodline"`)* — Legacy category to query.
+  * `category` *(required, `"path" | "technique" | "skill" | "physique" | "bloodline"`)* — Legacy category to query.
   * `sister` *(required, `Identifier`)* — Target ID to check.
-* **Rechecks On**: `PathAddedEvent`, `PathRemovedEvent`, `TechniqueEvent`, `PhysiqueChangedEvent`, `PhysiqueEvent`, `BloodlineEvent`.
+* **Rechecks On**: `PathAddedEvent`, `PathRemovedEvent`, `TechniqueEvent`, `SkillEvent`, `PhysiqueChangedEvent`, `PhysiqueEvent`, `BloodlineEvent`.
 
 ### `ascension:legacy/path` *(Legacy)*
 Checks whether the `OriginSource` has a specific cultivation path at an exact major and minor realm.
@@ -389,7 +485,7 @@ Checks whether the `OriginSource` has a specific cultivation path at an exact ma
 * **Rechecks On**: `PathEvent`.
 
 ### `ascension:not`
-Inverts the boolean result of a wrapped `BoolPredicate`.
+Inverts the boolean result of a wrapped `BoolOperand`.
 
 * **JSON Schema**:
 ```json
@@ -402,11 +498,11 @@ Inverts the boolean result of a wrapped `BoolPredicate`.
 }
 ```
 * **Fields**:
-  * `predicate` *(required, `BoolPredicate`)* — Inner boolean predicate whose result is negated (`!predicate.check(...)`). Non-`BoolPredicate` inputs log an error and evaluate to `false`.
+  * `predicate` *(required, `BoolOperand` — `boolean | BoolPredicate`)* — Inner boolean operand whose result is negated (`!predicate`). Non-`BoolPredicate` objects log an error and evaluate to `false`.
 * **Rechecks On**: Aggregates all events from `predicate.recheckOn()`.
 
 ### `ascension:any_of`
-Logical `OR` combinator that passes if **at least one** child `BoolPredicate` evaluates to `true`.
+Logical `OR` combinator that passes if **at least one** child `BoolOperand` evaluates to `true`.
 
 * **JSON Schema**:
 ```json
@@ -425,11 +521,11 @@ Logical `OR` combinator that passes if **at least one** child `BoolPredicate` ev
 }
 ```
 * **Fields**:
-  * `predicates` *(required, `BoolPredicate[]`)* — List of boolean predicates evaluated in order (short-circuits on the first `true`). Empty lists evaluate to `false`.
-* **Rechecks On**: Union of `recheckOn()` events across all child predicates.
+  * `predicates` *(required, `BoolOperand[]` — `(boolean | BoolPredicate)[]`)* — List of boolean operands evaluated in order (short-circuits on the first `true`). Empty lists evaluate to `false`.
+* **Rechecks On**: Union of `recheckOn()` events across all child operands.
 
 ### `ascension:all_of`
-Logical `AND` combinator that passes only if **every** child `BoolPredicate` evaluates to `true`.
+Logical `AND` combinator that passes only if **every** child `BoolOperand` evaluates to `true`.
 
 * **JSON Schema**:
 ```json
@@ -451,8 +547,9 @@ Logical `AND` combinator that passes only if **every** child `BoolPredicate` eva
 }
 ```
 * **Fields**:
-  * `predicates` *(required, `BoolPredicate[]`)* — List of boolean predicates evaluated in order (short-circuits on the first `false`).
-* **Rechecks On**: Union of `recheckOn()` events across all child predicates.
+  * `predicates` *(required, `BoolOperand[]` — `(boolean | BoolPredicate)[]`)* — List of boolean operands evaluated in order (short-circuits on the first `false`). Empty lists evaluate to `true`.
+* **Rechecks On**: Union of `recheckOn()` events across all child operands.
+
 ### `ascension:legacy/path_stage_number` *(Legacy)*
 Returns the total number of minor stages progressed on `path` (counting completed minor realms from prior major realms plus the current minor realm, or `0` if absent).
 
@@ -545,12 +642,12 @@ Applies unary, binary, or variadic list math operations to `Operand` (`double | 
   * `predicate` *(optional, `Operand` — `double | NumberPredicate`)* — Primary / left-hand operand (required for unary and binary ops).
   * `right` *(optional, `Operand` — `double | NumberPredicate`)* — Right-hand operand (required for binary ops).
   * `predicates` *(optional, `Operand[]` — `(double | NumberPredicate)[]`)* — Variadic operand list for `"add"` / `"sum"`, `"multiply"` / `"product"`, `"min"`, and `"max"`.
-  * `min` *(optional, `double`)* — Lower bound for `"clamp"`, or activation threshold (default `1.0`) for `"step"`.
+  * `min` *(optional, `double`)* — Lower bound for `"clamp"` (automatically swapped if `min > max`), or activation threshold (default `1.0`) for `"step"`.
   * `max` *(optional, `double`)* — Upper bound for `"clamp"`.
 * **Rechecks On**: Union of `recheckOn()` events across all nested `NumberPredicate` operands.
 
 ### `ascension:conditional_bool`
-Ternary branching predicate (`condition ? then : else`) for boolean predicates.
+Ternary branching predicate (`condition ? then : else`) for boolean operands.
 
 * **JSON Schema**:
 ```json
@@ -564,16 +661,13 @@ Ternary branching predicate (`condition ? then : else`) for boolean predicates.
     "type": "ascension:sister_entity",
     "sister": "ascension:ecs_entities/fire_affinity"
   },
-  "else": {
-    "type": "ascension:sister_entity",
-    "sister": "ascension:ecs_entities/ember_spark"
-  }
+  "else": false
 }
 ```
 * **Fields**:
-  * `condition` *(required, `BoolPredicate`)* — Condition tested to pick a branch.
-  * `then` *(required, `BoolPredicate`)* — Evaluated when `condition` returns `true`.
-  * `else` *(required, `BoolPredicate`)* — Evaluated when `condition` returns `false`.
+  * `condition` *(required, `BoolOperand` — `boolean | BoolPredicate`)* — Condition tested to pick a branch. Non-`BoolPredicate` objects evaluate to `false` immediately without running `else`.
+  * `then` *(required, `BoolOperand` — `boolean | BoolPredicate`)* — Evaluated when `condition` returns `true`.
+  * `else` *(required, `BoolOperand` — `boolean | BoolPredicate`)* — Evaluated when `condition` returns `false`.
 * **Rechecks On**: Union of `recheckOn()` events across `condition`, `then`, and `else`.
 
 ### `ascension:conditional_number`
@@ -603,7 +697,7 @@ Ternary branching predicate (`condition ? then : else`) returning a numeric valu
 }
 ```
 * **Fields**:
-  * `condition` *(required, `BoolPredicate`)* — Condition tested to pick a branch.
+  * `condition` *(required, `BoolOperand` — `boolean | BoolPredicate`)* — Condition tested to pick a branch.
   * `then` *(required, `Operand` — `double | NumberPredicate`)* — Value or numeric predicate evaluated when `condition` returns `true`.
   * `else` *(required, `Operand` — `double | NumberPredicate`)* — Value or numeric predicate evaluated when `condition` returns `false`.
 * **Rechecks On**: Union of `recheckOn()` events across `condition` and any nested `NumberPredicate` in `then` or `else`.
