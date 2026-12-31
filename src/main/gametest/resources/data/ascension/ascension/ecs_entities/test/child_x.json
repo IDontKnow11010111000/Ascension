@@ -1,0 +1,11 @@
+{
+  "components": [
+    {
+      "type": "ascension:multi_evolution",
+      "required_entities": ["ascension:test/coparent_s"],
+      "target_entity": "ascension:test/child_evolved_y",
+      "manual": false
+    }
+  ]
+}
+

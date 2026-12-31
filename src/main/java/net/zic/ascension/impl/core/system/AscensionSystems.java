@@ -5,24 +5,35 @@ import net.zic.ascension.api.ascension.core.system.PredicateSystem;
 import net.minecraft.resources.Identifier;
 import net.zic.ascension.api.ascension.core.SystemRegistry;
 import net.zic.ascension.impl.core.system.item.*;
+import net.zic.ascension.impl.core.system.legacy.*;
 import net.zic.ascension.impl.core.system.on_added.*;
 import net.zic.ascension.AscensionCraft;
 
+// TODO: migrate eveything over to final classes + INSTANCE constant
 @RegisterEcsSystem
 public final class AscensionSystems {
     public AscensionSystems() {
+        new OnAddedSystems();
+        new PredicateSystems();
         new ItemSystems();
         new ModelSystems();
         new RegistrationSystems();
-        new OnAddedSystems();
-        new PredicateSystems();
     }
+
+    public static Identifier REQUIREMENT_SYSTEM = AscensionCraft.prefix("on_added/requirement");
+    public static Identifier ADDED_SKILL_SYSTEM = AscensionCraft.prefix("on_added/added_skill");
+    public static Identifier EVOLUTION_SYSTEM = AscensionCraft.prefix("on_added/evolution");
+    public static Identifier STAT_GROWTH_SYSTEM = AscensionCraft.prefix("on_added/stat_growth");
 
     public final class PredicateSystems {
         public PredicateSystems() {
-            // TODO: make into a SystemRegistry
+            // This one *must* come first, so when we make this a system registry it should
+            // be a LinkedHashMap
+            PredicateSystem.PREDICATE_SYSTEMS.add(RequirementSystem.INSTANCE);
             PredicateSystem.PREDICATE_SYSTEMS.add(new AddEcsEntitiesSystem());
-            PredicateSystem.PREDICATE_SYSTEMS.add(new EcsEntityEvolutionSystem());
+            PredicateSystem.PREDICATE_SYSTEMS.add(AddSkillsSystem.INSTANCE);
+            PredicateSystem.PREDICATE_SYSTEMS.add(StatSystem.INSTANCE);
+            PredicateSystem.PREDICATE_SYSTEMS.add(EcsEntityEvolutionSystem.INSTANCE);
         }
     }
 
@@ -33,6 +44,8 @@ public final class AscensionSystems {
                 "item/food_system");
         public static Identifier SINGLE_USE_SYSTEM = Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID,
                 "item/single_use_system");
+        public static Identifier ITEM_REQUIREMENT_SYSTEM = Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID,
+                "item/item_requirement_system");
         public static Identifier TRANSFER_SYSTEM = Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID,
                 "item/transfer_system");
 
@@ -41,6 +54,8 @@ public final class AscensionSystems {
         public ItemSystems() {
             SystemRegistry
                     .register(SystemRegistry.ITEM_SYSTEMS, TRANSFER_SYSTEM, new TransferSystem());
+            SystemRegistry
+                    .register(SystemRegistry.ITEM_SYSTEMS, ITEM_REQUIREMENT_SYSTEM, new ItemRequirementSystem());
             SystemRegistry
                     .register(SystemRegistry.ITEM_SYSTEMS, FOOD_SYSTEM, new FoodSystem());
             SystemRegistry
@@ -51,15 +66,21 @@ public final class AscensionSystems {
     }
 
     public final class OnAddedSystems {
-        public static Identifier PASSIVE_STAT_SYSTEM = AscensionCraft.prefix("on_added/passive_stat_system");
         public static Identifier DEBUG_ON_ADDED_SYSTEM = AscensionCraft.prefix("on_added/debug");
+        public static Identifier EVOLUTION_SYSTEM = AscensionCraft.prefix("on_added/evolution");
+        public static Identifier STAT_SYSTEM = AscensionCraft.prefix("on_added/stat_growth");
 
         public static BaseOnAddedSystem BASE_ON_ADDED_SYSTEM = new BaseOnAddedSystem();
 
         public OnAddedSystems() {
-            SystemRegistry.register(SystemRegistry.ON_ADDED_SYSTEMS, PASSIVE_STAT_SYSTEM, new PassiveStatSystem());
             SystemRegistry.register(SystemRegistry.ON_ADDED_SYSTEMS, DEBUG_ON_ADDED_SYSTEM,
-                    new DebugLogOnAddedSystem());
+                    DebugLogOnAddedSystem.INSTANCE);
+            SystemRegistry.register(SystemRegistry.ON_ADDED_SYSTEMS, REQUIREMENT_SYSTEM,
+                    RequirementSystem.INSTANCE);
+            SystemRegistry.register(SystemRegistry.ON_ADDED_SYSTEMS, ADDED_SKILL_SYSTEM, AddSkillsSystem.INSTANCE);
+            SystemRegistry.register(SystemRegistry.ON_ADDED_SYSTEMS, STAT_SYSTEM, StatSystem.INSTANCE);
+            SystemRegistry.register(SystemRegistry.ON_ADDED_SYSTEMS, EVOLUTION_SYSTEM,
+                    EcsEntityEvolutionSystem.INSTANCE);
         }
     }
 

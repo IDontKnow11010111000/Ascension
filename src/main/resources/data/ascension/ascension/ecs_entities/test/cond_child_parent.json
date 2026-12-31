@@ -1,0 +1,17 @@
+{
+  "components": [
+    {
+      "type": "ascension:add_ecs_entities",
+      "entries": [
+        {
+          "entity": "ascension:ecs_entities/test/granted_leaf_child",
+          "condition": {
+            "type": "ascension:sister_entity",
+            "sister": "ascension:ecs_entities/test/cond_a"
+          }
+        }
+      ]
+    }
+  ]
+}
+

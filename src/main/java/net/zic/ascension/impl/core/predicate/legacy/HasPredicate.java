@@ -1,13 +1,12 @@
 package net.zic.ascension.impl.core.predicate.legacy;
 
 import net.minecraft.resources.Identifier;
-import net.zic.ascension.api.ascension.core.predicate.EcsPredicate;
+import net.zic.ascension.api.ascension.core.predicate.BoolPredicate;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.api.rpg_engine.source.OriginSourceEvent;
 import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntityInstance;
 import net.zic.ascension.api.ascension.core.RegisterEcsPredicate;
 import net.zic.ascension.api.ascension.core.source.AscensionOriginSourceHelper;
-import net.neoforged.bus.api.Event;
 import net.zic.ascension.api.ascension.event.path.PathAddedEvent;
 import net.zic.ascension.api.ascension.event.path.PathRemovedEvent;
 import net.zic.ascension.api.ascension.event.technique.TechniqueEvent;
@@ -23,19 +22,20 @@ import java.util.Collection;
 import java.util.Set;
 
 @RegisterEcsPredicate
-public class HasPredicate implements EcsPredicate {
+public class HasPredicate implements BoolPredicate {
     private final Identifier toCheck;
     private String type;
+    private static final Set<String> VALID_TYPES = Set.of("path", "technique", "bloodline", "physique", "skill");
 
     public HasPredicate(Identifier toCheck, String type) {
         this.toCheck = toCheck;
-        if (type == "path" || type == "technique" || type == "bloodline" || type == "physique") {
-            AscensionCraft.LOGGER.error("Unknown type: '" + type + "' in HasPredicate");
+        if (!VALID_TYPES.contains(type)) {
+            AscensionCraft.LOGGER.error("Unknown type: '{}' in HasPredicate", type);
         }
         this.type = type;
     }
 
-    public MapCodec<? extends EcsPredicate> codec() {
+    public MapCodec<? extends BoolPredicate> codec() {
         return getCodec();
     }
 
@@ -51,7 +51,7 @@ public class HasPredicate implements EcsPredicate {
         return RecordCodecBuilder
                 .<HasPredicate>mapCodec(instance -> instance
                         .group(Identifier.CODEC.fieldOf("sister").forGetter(HasPredicate::getSister),
-                                Codec.STRING.fieldOf("type")
+                                Codec.STRING.fieldOf("category")
                                         .forGetter(HasPredicate::getType))
                         .apply(instance, HasPredicate::new));
     }
@@ -61,24 +61,22 @@ public class HasPredicate implements EcsPredicate {
     }
 
     public static Identifier getIdentifier() {
-        return AscensionCraft.prefix("has_predicate");
+        return AscensionCraft.prefix("legacy/has");
     }
 
+    @Override
     public Boolean check(OriginSource source, EcsEntityInstance self) {
-        if (type == "technique") {
-            return AscensionOriginSourceHelper.hasTechnique(source, toCheck);
-        }
-        if (type == "path") {
-            return AscensionOriginSourceHelper.hasPath(source, toCheck);
-        }
-        if (type == "physique") {
-            return AscensionOriginSourceHelper.getPhysique(source).getPhysiqueId() == toCheck;
-        }
-        if (type == "bloodline") {
-            return AscensionOriginSourceHelper.hasBloodline(source, toCheck);
-        }
-
-        return false;
+        return switch (type) {
+            case "technique" -> AscensionOriginSourceHelper.hasTechnique(source, toCheck);
+            case "skill" -> AscensionOriginSourceHelper.hasSkill(source, toCheck);
+            case "path" -> AscensionOriginSourceHelper.hasPath(source, toCheck);
+            case "physique" -> {
+                var physique = AscensionOriginSourceHelper.getPhysique(source);
+                yield physique != null && toCheck.equals(physique.getPhysiqueId());
+            }
+            case "bloodline" -> AscensionOriginSourceHelper.hasBloodline(source, toCheck);
+            default -> false;
+        };
     }
 
     public Collection<Class<? extends OriginSourceEvent>> recheckOn() {

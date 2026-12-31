@@ -1,0 +1,13 @@
+{
+  "type": "ascension:all_of",
+  "predicates": [
+    {
+      "id": "ascension:predicate/test/has_cond_a"
+    },
+    {
+      "type": "ascension:sister_entity",
+      "sister": "ascension:ecs_entities/test/cond_b"
+    }
+  ]
+}
+

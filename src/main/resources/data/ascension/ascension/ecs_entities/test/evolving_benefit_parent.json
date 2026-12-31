@@ -1,0 +1,35 @@
+{
+  "components": [
+    {
+      "type": "ascension:on_added/stat_growth",
+      "predicate": 4.0,
+      "stats": [
+        {
+          "id": "ascension:test_evolving_parent_spirit",
+          "group": "ascension:base",
+          "stat": "ascension:spirit",
+          "op_group": 0,
+          "value": 50.0,
+          "flat": true
+        }
+      ]
+    },
+    {
+      "type": "ascension:legacy/add_skills",
+      "entries": [
+        {
+          "skill": "ascension:castable/test_cast"
+        }
+      ]
+    },
+    {
+      "type": "ascension:multi_evolution",
+      "required_entities": [],
+      "target_entity": "ascension:ecs_entities/test/evolved_blank_form",
+      "condition": {
+        "type": "ascension:sister_entity",
+        "sister": "ascension:ecs_entities/test/cond_a"
+      }
+    }
+  ]
+}

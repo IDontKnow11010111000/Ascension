@@ -73,6 +73,6 @@ public class BaseComponent
     }
 
     public static Identifier getIdentifier() {
-        return Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "base_component");
+        return Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "base");
     }
 }

@@ -1,0 +1,10 @@
+{
+  "components": [
+    {
+      "type": "ascension:multi_evolution",
+      "target_entity": "ascension:ecs_entities/test/evolved_e",
+      "manual": true
+    }
+  ]
+}
+

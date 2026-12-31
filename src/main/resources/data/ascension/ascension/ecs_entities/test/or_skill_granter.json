@@ -1,0 +1,23 @@
+{
+  "components": [
+    {
+      "type": "ascension:legacy/add_skills",
+      "entries": [
+        {
+          "skill": "ascension:castable/test_cast",
+          "condition": {
+            "id": "ascension:predicate/test/has_cond_a"
+          }
+        },
+        {
+          "skill": "ascension:castable/test_cast",
+          "condition": {
+            "type": "ascension:sister_entity",
+            "sister": "ascension:ecs_entities/test/cond_b"
+          }
+        }
+      ]
+    }
+  ]
+}
+

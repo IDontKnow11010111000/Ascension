@@ -1,5 +1,5 @@
 {
-  "extends": "ascension:test/base_manual",
+  "extends": "ascension:ecs_entities/test/base_manual",
   "components": [
     {
       "type": "ascension:add_ecs_entities",

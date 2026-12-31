@@ -33,6 +33,6 @@ public class BaseTechniqueComponent
     }
 
     public static Identifier getIdentifier() {
-        return Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "technique/base_technique_component");
+        return Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "technique/base_technique");
     }
 }

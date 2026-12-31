@@ -1,63 +1,85 @@
 package net.zic.ascension.api.ascension.core.predicate;
 
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
-import net.minecraft.network.codec.StreamCodec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.resources.Identifier;
+import net.zic.ascension.api.ascension.core.EcsRegistries;
+import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntityInstance;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.api.rpg_engine.source.OriginSourceEvent;
-import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntityInstance;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Collection;
-import java.util.Set;
+import java.util.function.Function;
 
-/**
- * A predicate which can return true or false when evaluated. It *must* be used
- * together with a list of events that cause it's conditions to change...
- * Or, I'll just make a function which recursivly computes that :shrug:
- */
 public interface EcsPredicate {
-    Map<Identifier, MapCodec<? extends EcsPredicate>> TYPES = new HashMap<>();
-    Map<MapCodec<? extends EcsPredicate>, Identifier> REVERSE_TYPES = new HashMap<>();
+
+    Map<Identifier, MapCodec<? extends EcsPredicate>> PREDICATE_TYPES = new HashMap<>();
 
     Codec<MapCodec<? extends EcsPredicate>> TYPE_CODEC = Identifier.CODEC.comapFlatMap(
             id -> {
-                MapCodec<? extends EcsPredicate> codec = TYPES.get(id);
+                MapCodec<? extends EcsPredicate> codec = PREDICATE_TYPES.get(id);
                 return codec != null
                         ? DataResult.success(codec)
                         : DataResult.error(() -> "Unknown EcsPredicate type: " + id);
             },
-            codec -> REVERSE_TYPES.get(codec));
+            codec -> PREDICATE_TYPES.entrySet().stream()
+                    .filter(entry -> entry.getValue() == codec)
+                    .map(Map.Entry::getKey)
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalStateException("Unregistered EcsPredicate MapCodec: " + codec)));
 
-    static MapCodec<EcsPredicate> DISPATCH_MAP_CODEC = TYPE_CODEC.dispatchMap(
-            "type",
-            EcsPredicate::codec,
-            codec -> codec);
+    /**
+     * Inline predicate definition dispatched by {@code "type"}.
+     */
+    Codec<EcsPredicate> INLINE_CODEC = TYPE_CODEC.dispatch("type", EcsPredicate::codec, Function.identity());
 
-    static <T extends EcsPredicate> MapCodec<T> registerType(Identifier id, MapCodec<T> codec) {
-        TYPES.put(id, codec);
-        REVERSE_TYPES.put(codec, id);
-        return codec;
+    /**
+     * Reference to a registered standalone predicate JSON ({@code {"id":
+     * "<ns>:predicate/<path>"}}).
+     */
+    Codec<EcsPredicate> ID_OBJECT_CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            Identifier.CODEC.fieldOf("id").forGetter(pred -> {
+                Identifier key = EcsRegistries.getPredicateKey(pred);
+                if (key == null) {
+                    throw new IllegalStateException(
+                            "Cannot serialize unregistered EcsPredicate by id: " + pred.identifier());
+                }
+                return key;
+            })).apply(instance, id -> {
+                EcsPredicate resolved = EcsRegistries.getPredicate(id);
+                if (resolved == null) {
+                    throw new IllegalStateException("Unknown EcsPredicate id: " + id);
+                }
+                return resolved;
+            }));
+
+    /**
+     * Accepts either a standalone predicate reference ({@code {"id":
+     * "<ns>:predicate/..."}})
+     * or an inline predicate definition ({@code {"type": "..."}}).
+     */
+    Codec<EcsPredicate> CODEC = Codec.either(ID_OBJECT_CODEC, INLINE_CODEC)
+            .xmap(
+                    either -> either.map(Function.identity(), Function.identity()),
+                    pred -> EcsRegistries.getPredicateKey(pred) != null
+                            ? Either.left(pred)
+                            : Either.right(pred));
+
+    static void registerType(Identifier id, MapCodec<? extends EcsPredicate> codec) {
+        PREDICATE_TYPES.put(id, codec);
     }
-
-    Codec<EcsPredicate> CODEC = DISPATCH_MAP_CODEC.codec();
 
     MapCodec<? extends EcsPredicate> codec();
 
-    default StreamCodec<RegistryFriendlyByteBuf, ? extends EcsPredicate> streamCodec() {
-        return ByteBufCodecs.fromCodec(this.codec().codec()).cast();
-    }
-
     Identifier identifier();
 
-    Boolean check(OriginSource source, EcsEntityInstance self);
+    Object check(OriginSource source, @Nullable EcsEntityInstance self);
 
-    default Collection<Class<? extends OriginSourceEvent>> recheckOn() {
-        return Set.of();
-    }
+    Collection<Class<? extends OriginSourceEvent>> recheckOn();
 }

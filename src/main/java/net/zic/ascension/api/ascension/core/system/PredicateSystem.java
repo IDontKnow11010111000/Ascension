@@ -11,6 +11,7 @@ import java.util.ArrayList;
  * themselfs
  */
 public interface PredicateSystem extends EcsSystem {
+    // TODO: make this a SystemRegistry
     public static List<PredicateSystem> PREDICATE_SYSTEMS = new ArrayList<>();
 
     public static void registerSystem(PredicateSystem type) {

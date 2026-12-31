@@ -5,13 +5,13 @@ import net.zic.ascension.api.ascension.core.system.*;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Map;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 
 public final class SystemRegistry {
-    public static final Map<Identifier, ItemSystem> ITEM_SYSTEMS = new HashMap<>();
-    public static final Map<Identifier, RegistrationSystem> REGISTRATION_SYSTEMS = new HashMap<>();
-    public static final Map<Identifier, ModelSystem> MODEL_SYSTEMS = new HashMap<>();
-    public static final Map<Identifier, OnAddedSystem> ON_ADDED_SYSTEMS = new HashMap<>();
+    public static final Map<Identifier, ItemSystem> ITEM_SYSTEMS = new LinkedHashMap<>();
+    public static final Map<Identifier, RegistrationSystem> REGISTRATION_SYSTEMS = new LinkedHashMap<>();
+    public static final Map<Identifier, ModelSystem> MODEL_SYSTEMS = new LinkedHashMap<>();
+    public static final Map<Identifier, OnAddedSystem> ON_ADDED_SYSTEMS = new LinkedHashMap<>();
 
     private SystemRegistry() {
     }

@@ -129,6 +129,11 @@ public class EcsEntitySerializerHandler implements SerializerHandler<EcsEntityHo
                 extraDataToSave.put(entry.getKey(), entry.getValue());
             }
         }
+        for (EcsEntityInstance instance : writable.getSuspendedEntities()) {
+            if (!savedRootIds.contains(instance.getEcsEntityId())) {
+                extraDataToSave.put(instance.getEcsEntityId(), instance);
+            }
+        }
         for (EcsEntityInstance instance : writable.getEcsEntities()) {
             if (!savedRootIds.contains(instance.getEcsEntityId())) {
                 extraDataToSave.put(instance.getEcsEntityId(), instance);

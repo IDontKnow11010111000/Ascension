@@ -35,6 +35,6 @@ public class ModelComponent extends BaseComponent {
     }
 
     public static Identifier getIdentifier() {
-        return Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "base_model_component");
+        return Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "base_model");
     }
 }

@@ -3,6 +3,7 @@ package net.zic.ascension.api.ascension.core.source;
 import net.zic.ascension.api.ascension.core.component.EcsComponentInstance;
 import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntityDataSource;
 import net.zic.ascension.impl.core.component.MultiEvolutionComponent;
+import net.zic.ascension.impl.core.component.AddEcsEntitiesComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.common.NeoForge;
@@ -65,6 +66,8 @@ import net.neoforged.bus.api.Event;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.Collection;
@@ -225,6 +228,16 @@ public class AscensionOriginSourceHelper {
 
         source.startProcess("add_ecs_entity");
         try {
+            EcsComponentInstance<?> reqComp = instance.getComponentHolder()
+                    .getComponent(net.zic.ascension.impl.core.component.RequirementComponent.getIdentifier());
+            if (reqComp != null
+                    && reqComp.getComponent() instanceof net.zic.ascension.impl.core.component.RequirementComponent req
+                    && !req.isMet(source, instance)) {
+                holder.suspendEcsEntity(instance.getEcsEntityId());
+                source.markDataSourceDirty(CoreDataSources.ECS_ENTITY_DATA_SOURCE.getId());
+                return true;
+            }
+
             EcsEntityDataSource.markInitialized(holder, instance.getEcsEntityId());
             instance.onAdded(source);
             broadcastEcsEntityAdded(source, instance);
@@ -296,6 +309,70 @@ public class AscensionOriginSourceHelper {
         return true;
     }
 
+    public static boolean suspendEcsEntity(OriginSource source, Identifier ecsEntityId) {
+        if (!source.hasDataSource(CoreDataSources.ECS_ENTITY_DATA_SOURCE.get())) {
+            return false;
+        }
+        EcsEntityHolder holder = source.getDataSource(CoreDataSources.ECS_ENTITY_DATA_SOURCE.get());
+        EcsEntityInstance instance = holder.getEcsEntity(ecsEntityId);
+        if (instance == null) {
+            return false;
+        }
+
+        boolean wasInitialized = EcsEntityDataSource.isInitialized(holder, ecsEntityId);
+
+        // 1. Move parent to suspendedArchive (clears INITIALIZED_ENTITIES for parent,
+        // keeps event listeners)
+        if (!holder.suspendEcsEntity(ecsEntityId)) {
+            return false;
+        }
+
+        // 2. Remove all children granted via AddEcsEntitiesComponent (including evolved
+        // descendants & suspended children)
+        EcsComponentInstance<?> addCompInst = instance.getComponentHolder()
+                .getComponent(AddEcsEntitiesComponent.getIdentifier());
+        AddEcsEntitiesComponent.Data addData = (addCompInst != null
+                && addCompInst.getData() instanceof AddEcsEntitiesComponent.Data d) ? d : null;
+
+        for (Identifier childId : holder.collectSubtreeToRemove(ecsEntityId)) {
+            if (!childId.equals(ecsEntityId)) {
+                EcsEntityInstance childInst = holder.getEcsEntity(childId);
+                if (childInst != null) {
+                    boolean childWasInit = EcsEntityDataSource.isInitialized(holder, childId);
+                    if (holder.removeEcsEntityFinal(childId)) {
+                        if (childWasInit) {
+                            childInst.onRemoved(source);
+                        }
+                        broadcastEcsEntityRemoved(source, childInst);
+                    }
+                } else if (holder.isSuspended(childId)) {
+                    holder.removeEcsEntityFinal(childId);
+                }
+            }
+        }
+
+        if (addData != null) {
+            for (Identifier recordedChild : List.copyOf(addData.getAddedChildren())) {
+                if (!holder.hasEcsEntity(recordedChild) && !holder.hadEcsEntity(recordedChild)
+                        && !holder.isSuspended(recordedChild)) {
+                    addData.removeAdded(recordedChild);
+                }
+            }
+        }
+
+        // 3. Fire onRemoved on the suspended parent if it had initialized
+        if (wasInitialized) {
+            instance.onRemoved(source);
+        }
+        broadcastEcsEntityRemoved(source, instance);
+
+        // 4. Re-evaluate add predicates across remaining entities
+        EcsEntityDataSource.evaluateAddsFixedPoint(source, holder, true);
+        source.markDataSourceDirty(CoreDataSources.ECS_ENTITY_DATA_SOURCE.getId());
+
+        return true;
+    }
+
     /**
      * ONLY USE IF YOU'RE OKAY BREAKING INVARIANT INDICES.
      *
@@ -304,24 +381,81 @@ public class AscensionOriginSourceHelper {
      * source)
      * and is not tracked by another EcsEntity.
      */
+
     public static boolean removeEcsEntityFinal(OriginSource source, Identifier ecsEntityId) {
-        EcsEntityHolder holder = getEcsEntityHolder(source);
-        EcsEntityInstance instance = ecsEntityId == null ? null : holder.getEcsEntity(ecsEntityId);
-        if (instance == null || !broadcastEcsEntityRemovedAttempt(source, instance)) {
+        if (!source.hasDataSource(CoreDataSources.ECS_ENTITY_DATA_SOURCE.get())) {
             return false;
         }
-        if (!holder.removeEcsEntityFinal(ecsEntityId)) {
+        EcsEntityHolder holder = source.getDataSource(CoreDataSources.ECS_ENTITY_DATA_SOURCE.get());
+        EcsEntityInstance instance = holder.getEcsEntity(ecsEntityId);
+
+        Collection<Identifier> toRemove = holder.collectSubtreeToRemove(ecsEntityId);
+        if (!toRemove.contains(ecsEntityId) && holder.hasEcsEntity(ecsEntityId)) {
+            toRemove.add(ecsEntityId);
+        }
+
+        boolean removedAny = false;
+        for (Identifier id : toRemove) {
+            EcsEntityInstance targetInst = holder.getEcsEntity(id);
+            if (targetInst != null) {
+                boolean wasInitialized = EcsEntityDataSource.isInitialized(holder, id);
+                if (holder.removeEcsEntityFinal(id)) {
+                    removedAny = true;
+                    if (wasInitialized) {
+                        targetInst.onRemoved(source);
+                    }
+                    broadcastEcsEntityRemoved(source, targetInst);
+                }
+            } else if (holder.isSuspended(id)) {
+                if (holder.removeEcsEntityFinal(id)) {
+                    removedAny = true;
+                }
+            }
+        }
+
+        if (!removedAny && holder.removeEcsEntityFinal(ecsEntityId)) {
+            removedAny = true;
+            if (instance != null) {
+                broadcastEcsEntityRemoved(source, instance);
+            }
+        }
+
+        return removedAny;
+    }
+
+    public static boolean unsuspendEcsEntity(OriginSource source, Identifier ecsEntityId) {
+        if (!source.hasDataSource(CoreDataSources.ECS_ENTITY_DATA_SOURCE.get())) {
+            return false;
+        }
+        EcsEntityHolder holder = source.getDataSource(CoreDataSources.ECS_ENTITY_DATA_SOURCE.get());
+        EcsEntityInstance instance = holder.getSuspendedEcsEntity(ecsEntityId);
+        if (instance == null) {
             return false;
         }
 
-        source.startProcess("remove_ecs_entity");
-        try {
-            instance.onRemoved(source);
-            broadcastEcsEntityRemoved(source, instance);
-            source.markDataSourceDirty(CoreDataSources.ECS_ENTITY_DATA_SOURCE.getId());
-        } finally {
-            resolveProcess(source, "remove_ecs_entity");
+        EcsEntityEvent.Added.Pre preEvent = new EcsEntityEvent.Added.Pre(source, instance);
+        NeoForge.EVENT_BUS.post(preEvent);
+        if (preEvent.isCanceled()) {
+            return false;
         }
+
+        if (!holder.unsuspendEcsEntity(ecsEntityId)) {
+            return false;
+        }
+
+        EcsEntityDataSource.markInitialized(holder, ecsEntityId);
+        instance.onAdded(source);
+        EcsEntityDataSource.evaluateAddsFixedPoint(source, holder, true);
+
+        if (holder.hasEcsEntity(ecsEntityId)) {
+            instance.recheck(source);
+        }
+
+        EcsEntityEvent.Added.Post postEvent = new EcsEntityEvent.Added.Post(source, instance);
+        NeoForge.EVENT_BUS.post(postEvent);
+
+        source.markDataSourceDirty(CoreDataSources.ECS_ENTITY_DATA_SOURCE.getId());
+
         return true;
     }
 
@@ -335,7 +469,7 @@ public class AscensionOriginSourceHelper {
             return;
         }
 
-        String processKey = "modified_ecs_entity_" + random.nextLong();
+        String processKey = "modified_ecs_entity";
         source.startProcess(processKey);
         try {
             holder.markEcsEntityDirty(ecsEntityId);
@@ -361,22 +495,37 @@ public class AscensionOriginSourceHelper {
         if (source == null || sourceEntityId == null) {
             return false;
         }
-
         EcsEntityHolder holder = getEcsEntityHolder(source);
         EcsEntityInstance current = holder.getEcsEntity(sourceEntityId);
         if (current == null) {
             return false;
         }
-
-        EcsComponentInstance<?> evoCompInstance = current.getComponentHolder()
+        EcsComponentInstance<?> evoComp = current.getComponentHolder()
                 .getComponent(MultiEvolutionComponent.getIdentifier());
-        if (evoCompInstance == null || !(evoCompInstance.getComponent() instanceof MultiEvolutionComponent evo)) {
-            return false;
-        }
-        if (!evo.canEvolve(source, holder, current)) {
+        if (evoComp == null || !(evoComp.getComponent() instanceof MultiEvolutionComponent evo)
+                || !evo.canEvolve(source, holder, current)) {
             return false;
         }
 
+        if (!executeEvolution(source, holder, current, evo, true)) {
+            return false;
+        }
+        if (holder.hasEcsEntity(evo.getTargetEntity())) {
+            holder.getEcsEntity(evo.getTargetEntity()).recheck(source);
+        }
+        return true;
+    }
+
+    /**
+     * Shared evolution executor used by both manual triggers and automatic
+     * EcsEntityEvolutionSystem chains.
+     */
+    public static boolean executeEvolution(
+            OriginSource source,
+            EcsEntityHolder holder,
+            EcsEntityInstance current,
+            MultiEvolutionComponent evo,
+            boolean checkAttemptEvents) {
         Identifier targetId = evo.getTargetEntity();
         EcsEntityInstance replacement = EcsEntityInstance.create(targetId, source.getRegistryAccess());
         if (replacement == null) {
@@ -384,33 +533,32 @@ public class AscensionOriginSourceHelper {
         }
 
         Set<Identifier> consumedIds = evo.getConsumedEntities(current);
-        List<EcsEntityInstance> consumedInstances = new ArrayList<>(consumedIds.size());
+        List<Map.Entry<EcsEntityInstance, Boolean>> consumedEntries = new ArrayList<>(consumedIds.size());
         for (Identifier consumedId : consumedIds) {
             EcsEntityInstance prev = holder.getEcsEntity(consumedId);
             if (prev == null) {
                 return false;
             }
-            consumedInstances.add(prev);
-        }
-
-        if (!broadcastEcsEntityAddedAttempt(source, replacement)) {
-            return false;
-        }
-        for (EcsEntityInstance prev : consumedInstances) {
-            if (!broadcastEcsEntityRemovedAttempt(source, prev)) {
+            if (checkAttemptEvents && !broadcastEcsEntityRemovedAttempt(source, prev)) {
                 return false;
             }
+            consumedEntries.add(Map.entry(prev, EcsEntityDataSource.isInitialized(holder, consumedId)));
         }
 
-        source.startProcess("manual_evolve_ecs_entity");
+        if (checkAttemptEvents && !broadcastEcsEntityAddedAttempt(source, replacement)) {
+            return false;
+        }
+
+        source.startProcess("evolve_ecs_entity");
         try {
             if (!holder.replaceEcsEntities(consumedIds, replacement)) {
                 return false;
             }
-
-            for (EcsEntityInstance prev : consumedInstances) {
-                prev.onRemoved(source);
-                broadcastEcsEntityRemoved(source, prev);
+            for (Map.Entry<EcsEntityInstance, Boolean> entry : consumedEntries) {
+                if (entry.getValue()) {
+                    entry.getKey().onRemoved(source);
+                }
+                broadcastEcsEntityRemoved(source, entry.getKey());
             }
 
             holder.recordEvolutionHistory(new EcsEntityHolder.EvolutionRecord(consumedIds, targetId));
@@ -418,18 +566,12 @@ public class AscensionOriginSourceHelper {
             replacement.onAdded(source);
             broadcastEcsEntityAdded(source, replacement);
 
-            // Expand any auto-added children unlocked by the evolved entity and chain
-            // any automatic follow-up evolutions
-            if (holder.hasEcsEntity(replacement.getEcsEntityId())) {
-                replacement.recheck(source);
-            }
-
+            EcsEntityDataSource.evaluateAddsFixedPoint(source, holder, true);
             source.markDataSourceDirty(CoreDataSources.ECS_ENTITY_DATA_SOURCE.getId());
+            return true;
         } finally {
-            resolveProcess(source, "manual_evolve_ecs_entity");
+            resolveProcess(source, "evolve_ecs_entity");
         }
-
-        return true;
     }
 
     /**
@@ -451,38 +593,73 @@ public class AscensionOriginSourceHelper {
 
         EcsEntityHolder holder = getEcsEntityHolder(source);
         EcsEntityInstance targetInstance = holder.getEcsEntity(evolvedEntityId);
-        if (targetInstance == null || !broadcastEcsEntityRemovedAttempt(source, targetInstance)) {
+        if (targetInstance == null) {
             return false;
         }
 
-        EcsEntityHolder.DevolutionResult result = holder.devolveEcsEntity(evolvedEntityId);
-        if (result == null) {
-            return false;
+        for (Identifier remId : holder.collectSubtreeToRemove(evolvedEntityId)) {
+            EcsEntityInstance remInst = holder.getEcsEntity(remId);
+            if (remInst != null && !broadcastEcsEntityRemovedAttempt(source, remInst)) {
+                return false;
+            }
         }
 
         source.startProcess("devolve_ecs_entity");
         try {
+            EcsEntityHolder.DevolutionResult result = holder.devolveEcsEntity(evolvedEntityId);
+            if (result == null) {
+                return false;
+            }
+
             for (EcsEntityInstance removed : result.removedInstances()) {
                 removed.onRemoved(source);
                 broadcastEcsEntityRemoved(source, removed);
             }
-
             for (EcsEntityInstance restored : result.restoredInstances()) {
-                EcsEntityDataSource.markInitialized(holder, restored.getEcsEntityId());
+                Identifier restoredId = restored.getEcsEntityId();
+                EcsEntityDataSource.markInitialized(holder, restoredId);
                 restored.onAdded(source);
-                broadcastEcsEntityAdded(source, restored);
+                if (holder.hasEcsEntity(restoredId)) {
+                    broadcastEcsEntityAdded(source, restored);
+                }
             }
 
             EcsEntityDataSource.evaluateAddsFixedPoint(source, holder, true);
-
             source.markDataSourceDirty(CoreDataSources.ECS_ENTITY_DATA_SOURCE.getId());
+            return true;
         } finally {
             resolveProcess(source, "devolve_ecs_entity");
         }
-
-        return true;
     }
-    // ──Event Broadcasts───────────────────────────────────────────────────────
+
+    private static void collectAddedChildrenRecursive(
+            EcsEntityHolder holder, Identifier parentId, Set<Identifier> out, Set<Identifier> visited) {
+        if (!visited.add(parentId)) {
+            return;
+        }
+        EcsEntityInstance inst = holder.getEcsEntity(parentId);
+        if (inst == null) {
+            return;
+        }
+        EcsComponentInstance<?> compInst = inst.getComponentHolder()
+                .getComponent(net.zic.ascension.impl.core.component.AddEcsEntitiesComponent.getIdentifier());
+        if (compInst != null
+                && compInst
+                        .getData() instanceof net.zic.ascension.impl.core.component.AddEcsEntitiesComponent.Data addData) {
+            for (Identifier childId : addData.getAddedChildren()) {
+                if (holder.hasEcsEntity(childId)) {
+                    out.add(childId);
+                    collectAddedChildrenRecursive(holder, childId, out, visited);
+                } else if (holder.hadEcsEntity(childId)) {
+                    Identifier descendantId = holder.findActiveEvolvedDescendant(childId);
+                    if (descendantId != null) {
+                        out.add(descendantId);
+                        collectAddedChildrenRecursive(holder, descendantId, out, visited);
+                    }
+                }
+            }
+        }
+    }
 
     public static boolean broadcastEcsEntityAddedAttempt(OriginSource source, EcsEntityInstance instance) {
         EcsEntityEvent.Added.Pre pre = new EcsEntityEvent.Added.Pre(source, instance);

@@ -1,0 +1,14 @@
+{
+  "components": [
+    {
+      "type": "ascension:multi_evolution",
+      "target_entity": "ascension:test/gp_c",
+      "manual": false,
+      "condition": {
+        "type": "ascension:sister_entity",
+        "sister": "ascension:test/cond_b"
+      }
+    }
+  ]
+}
+

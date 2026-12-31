@@ -67,6 +67,6 @@ public class TranslationComponent
     }
 
     public static Identifier getIdentifier() {
-        return Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "translation_component");
+        return Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "translation");
     }
 }

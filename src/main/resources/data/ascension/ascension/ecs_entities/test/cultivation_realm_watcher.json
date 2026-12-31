@@ -1,0 +1,17 @@
+{
+  "components": [
+    {
+      "type": "ascension:multi_evolution",
+      "target_entity": "ascension:ecs_entities/test/cultivation_realm_evolved",
+      "condition": {
+        "type": "ascension:number_comparison",
+        "predicate": {
+          "type": "ascension:legacy/path_major_realm",
+          "path": "ascension:foundation/essence"
+        },
+        "operator": ">=",
+        "target": 1.0
+      }
+    }
+  ]
+}

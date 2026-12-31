@@ -1,0 +1,13 @@
+{
+  "components": [
+    {
+      "type": "ascension:multi_evolution",
+      "required_entities": [
+        "ascension:ecs_entities/test/merge_p2"
+      ],
+      "target_entity": "ascension:ecs_entities/test/merge_c",
+      "manual": true
+    }
+  ]
+}
+

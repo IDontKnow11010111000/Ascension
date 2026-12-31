@@ -1,0 +1,20 @@
+{
+  "components": [
+    {
+      "type": "ascension:requirement",
+      "condition": {
+        "type": "ascension:sister_entity",
+        "sister": "ascension:ecs_entities/test/cond_b"
+      }
+    },
+    {
+      "type": "ascension:add_ecs_entities",
+      "entries": [
+        {
+          "entity": "ascension:ecs_entities/test/child_evo_c1"
+        }
+      ]
+    }
+  ]
+}
+

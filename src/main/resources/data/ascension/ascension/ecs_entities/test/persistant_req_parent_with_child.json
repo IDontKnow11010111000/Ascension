@@ -1,0 +1,23 @@
+{
+  "components": [
+    {
+      "type": "ascension:debug_random_data"
+    },
+    {
+      "type": "ascension:requirement",
+      "condition": {
+        "type": "ascension:sister_entity",
+        "sister": "ascension:ecs_entities/test/cond_a"
+      }
+    },
+    {
+      "type": "ascension:add_ecs_entities",
+      "entries": [
+        {
+          "entity": "ascension:ecs_entities/test/persistant_leaf_child"
+        }
+      ]
+    }
+  ]
+}
+

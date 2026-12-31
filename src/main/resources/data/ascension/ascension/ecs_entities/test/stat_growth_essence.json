@@ -1,0 +1,22 @@
+{
+  "components": [
+    {
+      "type": "ascension:on_added/stat_growth",
+      "predicate": {
+        "type": "ascension:legacy/path_stage_number",
+        "path": "ascension:foundation/essence"
+      },
+      "stats": [
+        {
+          "id": "ascension:ecs_test_growth_qi",
+          "group": "ascension:base",
+          "stat": "ascension:spirit",
+          "op_group": 0,
+          "value": 25.0,
+          "flat": true
+        }
+      ]
+    }
+  ]
+}
+

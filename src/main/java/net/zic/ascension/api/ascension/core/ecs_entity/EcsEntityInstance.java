@@ -10,7 +10,9 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.zic.ascension.api.ascension.core.EcsRegistries;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.api.ascension.core.component.EcsComponentHolder;
+import net.zic.ascension.api.ascension.core.CoreDataSources;
 import net.zic.ascension.api.ascension.core.system.PredicateSystem;
+import net.zic.ascension.impl.core.system.RequirementSystem;
 import net.zic.ascension.api.ascension.core.component.EcsComponentInstance;
 import net.zic.ascension.impl.core.system.AscensionSystems;
 import net.zic.zenithlib.nbt.NbtHelpers;
@@ -91,6 +93,11 @@ public final class EcsEntityInstance {
     }
 
     public void recheck(OriginSource source) {
+        EcsEntityHolder holder = source.getDataSource(CoreDataSources.ECS_ENTITY_DATA_SOURCE.get());
+        if (holder != null && holder.isSuspended(this.ecsEntityId)) {
+            RequirementSystem.INSTANCE.check(source, this);
+            return;
+        }
         for (PredicateSystem system : PredicateSystem.PREDICATE_SYSTEMS) {
             system.check(source, this);
         }

@@ -1,0 +1,10 @@
+{
+  "extends": "ascension:ecs_entities/test/inherit_a",
+  "abstract": true,
+  "components": [
+    {
+      "type": "ascension:multi_evolution",
+      "target_entity": "ascension:ecs_entities/test/inherit_target_2"
+    }
+  ]
+}

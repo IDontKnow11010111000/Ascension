@@ -1,0 +1,12 @@
+{
+  "components": [
+    {
+      "type": "ascension:legacy/add_skills",
+      "entries": [
+        {
+          "skill": "ascension:castable/test_cast"
+        }
+      ]
+    }
+  ]
+}

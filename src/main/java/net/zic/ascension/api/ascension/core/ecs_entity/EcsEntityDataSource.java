@@ -11,6 +11,7 @@ import net.zic.ascension.api.rpg_engine.source.data_source.util.SerializerHandle
 import net.zic.ascension.api.rpg_engine.source.data_source.util.SyncHandler;
 import net.zic.ascension.impl.core.component.AddEcsEntitiesComponent;
 import net.zic.ascension.impl.core.component.MultiEvolutionComponent;
+import net.zic.ascension.impl.core.system.RequirementSystem;
 import net.zic.ascension.api.ascension.core.source.AscensionOriginSourceHelper;
 
 import java.util.Collections;
@@ -57,6 +58,13 @@ public class EcsEntityDataSource implements DataSource<EcsEntityHolder> {
     public void finishedLoading(OriginSource source, EcsEntityHolder holder) {
         boolean alreadyAdded = INITIALIZED_ENTITIES.containsKey(holder);
 
+        // 0. Suspend any root entities whose RequirementComponent is currently false
+        for (EcsEntityInstance instance : List.copyOf(holder.loadedOrder)) {
+            if (holder.hasEcsEntity(instance.getEcsEntityId())) {
+                RequirementSystem.INSTANCE.check(source, instance);
+            }
+        }
+
         // 1. Expand all initial AddEcsEntitiesComponent chains on root entities
         evaluateAddsFixedPoint(source, holder, alreadyAdded);
 
@@ -74,10 +82,15 @@ public class EcsEntityDataSource implements DataSource<EcsEntityHolder> {
                 (candidate, record) -> {
                     EcsComponentInstance<?> compInst = candidate.getComponentHolder()
                             .getComponent(MultiEvolutionComponent.getIdentifier());
-                    return compInst != null
-                            && compInst.getComponent() instanceof MultiEvolutionComponent evo
-                            && evo.getTargetEntity().equals(record.targetId())
-                            && evo.canEvolve(source, holder, candidate);
+                    if (compInst == null
+                            || !(compInst.getComponent() instanceof MultiEvolutionComponent evo)
+                            || !evo.getTargetEntity().equals(record.targetId())
+                            || !evo.getConsumedEntities(candidate).equals(record.consumedIds())) {
+                        return false;
+                    }
+                    return evo.isManual()
+                            ? evo.hasStructuralRequirements(holder, candidate)
+                            : evo.canEvolve(source, holder, candidate);
                 },
                 (consumed, wasInitialized) -> {
                     if (wasInitialized) {
@@ -151,7 +164,7 @@ public class EcsEntityDataSource implements DataSource<EcsEntityHolder> {
                         if (!addComp.canKeep(source, parent, existingChildId)) {
                             addData.removeAdded(existingChildId);
                             parentMutated = true;
-                            if (holder.hasEcsEntity(existingChildId)) {
+                            if (holder.hasEcsEntity(existingChildId) || holder.hadEcsEntity(existingChildId)) {
                                 revokeChildRecursive(source, holder, existingChildId);
                                 changed = true;
                             }
@@ -178,6 +191,7 @@ public class EcsEntityDataSource implements DataSource<EcsEntityHolder> {
                     }
 
                     if (parentMutated) {
+                        parent.getComponentHolder().markComponentDirty(AddEcsEntitiesComponent.getIdentifier());
                         holder.markEcsEntityDirty(parent.getEcsEntityId());
                     }
                 }
@@ -186,27 +200,49 @@ public class EcsEntityDataSource implements DataSource<EcsEntityHolder> {
     }
 
     private static void revokeChildRecursive(OriginSource source, EcsEntityHolder holder, Identifier childId) {
-        EcsEntityInstance child = holder.getEcsEntity(childId);
-        if (child == null) {
-            return;
-        }
-
-        // First revoke any grandchildren that this child itself added
-        EcsComponentInstance<?> childAddComp = child.getComponentHolder()
-                .getComponent(AddEcsEntitiesComponent.getIdentifier());
-        if (childAddComp != null && childAddComp.getData() instanceof AddEcsEntitiesComponent.Data childAddData) {
-            for (Identifier grandChildId : List.copyOf(childAddData.getAddedChildren())) {
-                childAddData.removeAdded(grandChildId);
-                revokeChildRecursive(source, holder, grandChildId);
+        holder.beginRevoking(childId);
+        try {
+            Identifier activeDescendant = holder.findActiveEvolvedDescendant(childId);
+            while (activeDescendant != null) {
+                if (!AscensionOriginSourceHelper.devolveEcsEntity(source, activeDescendant)) {
+                    EcsEntityInstance descInst = holder.getEcsEntity(activeDescendant);
+                    if (descInst != null) {
+                        boolean wasInit = isInitialized(holder, activeDescendant);
+                        if (holder.removeEcsEntityFinal(activeDescendant)) {
+                            if (wasInit) {
+                                descInst.onRemoved(source);
+                            }
+                            AscensionOriginSourceHelper.broadcastEcsEntityRemoved(source, descInst);
+                        }
+                    }
+                    break;
+                }
+                activeDescendant = holder.findActiveEvolvedDescendant(childId);
             }
-        }
 
-        boolean wasInitialized = isInitialized(holder, childId);
-        if (holder.removeEcsEntityFinal(childId)) {
-            if (wasInitialized) {
-                child.onRemoved(source);
+            EcsEntityInstance child = holder.getEcsEntity(childId);
+            if (child == null) {
+                return;
             }
-            AscensionOriginSourceHelper.broadcastEcsEntityRemoved(source, child);
+
+            EcsComponentInstance<?> childAddComp = child.getComponentHolder()
+                    .getComponent(AddEcsEntitiesComponent.getIdentifier());
+            if (childAddComp != null && childAddComp.getData() instanceof AddEcsEntitiesComponent.Data childAddData) {
+                for (Identifier grandChildId : List.copyOf(childAddData.getAddedChildren())) {
+                    childAddData.removeAdded(grandChildId);
+                    revokeChildRecursive(source, holder, grandChildId);
+                }
+            }
+
+            boolean wasInitialized = isInitialized(holder, childId);
+            if (holder.removeEcsEntityFinal(childId)) {
+                if (wasInitialized) {
+                    child.onRemoved(source);
+                }
+                AscensionOriginSourceHelper.broadcastEcsEntityRemoved(source, child);
+            }
+        } finally {
+            holder.endRevoking(childId);
         }
     }
 

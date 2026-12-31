@@ -54,6 +54,6 @@ public class RegistrationComponent
     }
 
     public static Identifier getIdentifier() {
-        return Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "registration_component");
+        return Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "registration");
     }
 }

@@ -3,6 +3,7 @@ package net.zic.ascension;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 
+import net.zic.ascension.gametest.*;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -174,6 +175,12 @@ public class AscensionCraft {
         ModLootModifiers.register(modEventBus);
 
         AscensionTraitTypes.register(modEventBus);
+
+        // tests
+        EcsEvolutionGameTests.TEST_FUNCTIONS.register(modEventBus);
+        EcsComponentAndPredicateGameTests.TEST_FUNCTIONS.register(modEventBus);
+        EcsEdgeCaseGameTests.TEST_FUNCTIONS.register(modEventBus);
+        EcsComponentPersistenceGameTests.TEST_FUNCTIONS.register(modEventBus);
     }
 
     public AscensionCraft(IEventBus modEventBus, ModContainer modContainer) {

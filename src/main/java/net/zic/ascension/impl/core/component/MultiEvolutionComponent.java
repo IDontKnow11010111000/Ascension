@@ -15,6 +15,7 @@ import net.zic.ascension.api.ascension.event.ecs_entity.EcsEntityEvent;
 import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntityHolder;
 import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntityInstance;
 import net.zic.ascension.api.ascension.core.predicate.EcsPredicate;
+import net.zic.ascension.api.ascension.core.predicate.BoolPredicate;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.api.rpg_engine.source.OriginSourceEvent;
 import net.zic.ascension.api.rpg_engine.source.data_source.util.SerializerHandler;
@@ -70,6 +71,12 @@ public class MultiEvolutionComponent implements EcsComponent<MultiEvolutionCompo
                 .filter(req -> !req.equals(targetEntity))
                 .distinct()
                 .toList();
+
+        if (predicate != null && predicate.isPresent() && !(predicate.get() instanceof BoolPredicate)) {
+            AscensionCraft.LOGGER.error(
+                    "MultiEvolutionComponent 'predicate' should be a BoolPredicate, but received: {} (will always evaluate to false)",
+                    predicate.get().identifier());
+        }
         this.condition = predicate;
     }
 
@@ -98,18 +105,29 @@ public class MultiEvolutionComponent implements EcsComponent<MultiEvolutionCompo
         if (source == null || archivedParent == null) {
             return false;
         }
-        return condition
-                .map(predicate -> Boolean.TRUE.equals(predicate.check(source, archivedParent)))
-                .orElse(true);
+        if (condition.isEmpty()) {
+            return true;
+        }
+
+        EcsEntityHolder holder = source.getDataSource(
+                net.zic.ascension.api.ascension.core.CoreDataSources.ECS_ENTITY_DATA_SOURCE.get());
+        if (holder == null) {
+            return Boolean.TRUE.equals(condition.get().check(source, archivedParent));
+        }
+
+        return holder.checkWithArchivedConsumed(
+                targetEntity,
+                getConsumedEntities(archivedParent),
+                () -> Boolean.TRUE.equals(condition.get().check(source, archivedParent)));
     }
 
     /**
-     * Checks whether the player currently meets all entity and predicate
-     * requirements
-     * to choose this multi-evolution.
+     * Checks whether the player owns the evolving entity and all required
+     * sibling entities, and does not already own the target entity—without
+     * evaluating {@link #condition}.
      */
-    public boolean canEvolve(OriginSource source, EcsEntityHolder holder, EcsEntityInstance self) {
-        if (source == null || holder == null || self == null) {
+    public boolean hasStructuralRequirements(EcsEntityHolder holder, EcsEntityInstance self) {
+        if (holder == null || self == null) {
             return false;
         }
 
@@ -123,6 +141,15 @@ public class MultiEvolutionComponent implements EcsComponent<MultiEvolutionCompo
             return false;
         }
 
+        if (holder.isRevoking(selfId) || holder.isRevoking(targetEntity)) {
+            return false;
+        }
+        for (Identifier req : requiredEntities) {
+            if (holder.isRevoking(req)) {
+                return false;
+            }
+        }
+
         // Must own all additional required entities (excluding selfId if listed)
         for (Identifier req : requiredEntities) {
             if (!req.equals(selfId) && !holder.hasEcsEntity(req)) {
@@ -130,11 +157,42 @@ public class MultiEvolutionComponent implements EcsComponent<MultiEvolutionCompo
             }
         }
 
+        return true;
+    }
+
+    /**
+     * Checks whether the player currently meets all entity and predicate
+     * requirements
+     * to choose this multi-evolution.
+     */
+    public boolean canEvolve(OriginSource source, EcsEntityHolder holder, EcsEntityInstance self) {
+        if (source == null || !hasStructuralRequirements(holder, self)) {
+            return false;
+        }
+
         if (condition.isEmpty()) {
             return true;
         }
 
-        return condition.get().check(source, self);
+        if (condition.isEmpty()) {
+            return true;
+        }
+        EcsPredicate cond = condition.get();
+        if (!(cond instanceof BoolPredicate)) {
+            AscensionCraft.LOGGER.error(
+                    "MultiEvolutionComponent 'condition' is not a BoolPredicate ({}); evaluating to false",
+                    cond.identifier());
+            return false;
+        }
+        Object result = cond.check(source, self);
+        if (!(result instanceof Boolean boolResult)) {
+            AscensionCraft.LOGGER.error(
+                    "MultiEvolutionComponent 'condition' ({}) returned non-Boolean result: {} (evaluating to false)",
+                    cond.identifier(),
+                    result == null ? "null" : result.getClass().getName());
+            return false;
+        }
+        return boolResult;
     }
 
     public Set<Identifier> getConsumedEntities(EcsEntityInstance self) {

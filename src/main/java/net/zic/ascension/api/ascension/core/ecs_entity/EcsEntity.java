@@ -1,30 +1,35 @@
 package net.zic.ascension.api.ascension.core.ecs_entity;
 
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.LivingEntity;
-import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.api.ascension.core.component.EcsComponent;
 import net.zic.ascension.api.ascension.core.component.EcsComponentData;
+import net.zic.ascension.impl.core.component.AddEcsEntitiesComponent;
+import net.zic.ascension.impl.core.component.MultiEvolutionComponent;
 
 import java.util.List;
 import java.util.Optional;
 
-/**
- * A ecsEntity as defined in the ecsEntity registry.
- * Holds the configuration and the logic, per-origin state belongs in
- * {@link EcsEntityData}.
- * EcsEntities held by an origin are always accessed through a
- * {@link EcsEntityInstance}, which pairs the ecsEntity with its typed data.
- * 
- * @param the data this ecsEntity creates and runs on
- */
 public class EcsEntity {
     private final Optional<List<Identifier>> extendsEntities;
-    private List<EcsComponent<?>> components;
+    private final List<EcsComponent<?>> components;
+    private final boolean hasAddEntities;
+    private final boolean hasAutoEvolution;
 
     public EcsEntity(Optional<List<Identifier>> extendsEntities, List<EcsComponent<?>> components) {
         this.extendsEntities = extendsEntities;
         this.components = components;
+
+        boolean addFlag = false;
+        boolean autoEvoFlag = false;
+        for (EcsComponent<?> component : components) {
+            if (component instanceof AddEcsEntitiesComponent) {
+                addFlag = true;
+            } else if (component instanceof MultiEvolutionComponent evo && !evo.isManual()) {
+                autoEvoFlag = true;
+            }
+        }
+        this.hasAddEntities = addFlag;
+        this.hasAutoEvolution = autoEvoFlag;
     }
 
     public Optional<List<Identifier>> getExtends() {
@@ -33,6 +38,14 @@ public class EcsEntity {
 
     public List<EcsComponent<?>> getComponents() {
         return components;
+    }
+
+    public boolean hasAddEntities() {
+        return hasAddEntities;
+    }
+
+    public boolean hasAutoEvolution() {
+        return hasAutoEvolution;
     }
 
     @SuppressWarnings("unchecked")

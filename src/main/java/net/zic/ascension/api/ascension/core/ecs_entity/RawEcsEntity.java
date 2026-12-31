@@ -82,9 +82,13 @@ public class RawEcsEntity
     }
 
     /**
-     * Resolves imports recursivly first, then appends it's own components()
+     * Resolves imports recursively first (deduplicating shared diamond ancestors),
+     * then appends its own components().
      */
-    private List<JsonElement> resolve(Map<Identifier, RawEcsEntity> lookup, Set<Identifier> activeChain) {
+    private List<JsonElement> resolve(
+            Map<Identifier, RawEcsEntity> lookup,
+            Set<Identifier> activeChain,
+            Set<Identifier> visitedParents) {
         if (extendsEntities.isEmpty()) {
             return List.copyOf(components);
         }
@@ -96,11 +100,13 @@ public class RawEcsEntity
                 continue;
             }
 
-            RawEcsEntity parent = lookup.get(parentId);
-            if (parent == null) {
-                AscensionCraft.LOGGER.error("Nonexistent base entity: {}", parentId);
-            } else {
-                list.addAll(parent.resolve(lookup, activeChain));
+            if (visitedParents.add(parentId)) {
+                RawEcsEntity parent = lookup.get(parentId);
+                if (parent == null) {
+                    AscensionCraft.LOGGER.error("Nonexistent base entity: {}", parentId);
+                } else {
+                    list.addAll(parent.resolve(lookup, activeChain, visitedParents));
+                }
             }
 
             activeChain.remove(parentId);
@@ -111,13 +117,15 @@ public class RawEcsEntity
     }
 
     public Optional<EcsEntity> finalize(Identifier selfId, Map<Identifier, RawEcsEntity> lookup) {
-
         Set<Identifier> activeChain = new HashSet<>();
         activeChain.add(selfId);
 
+        Set<Identifier> visitedParents = new HashSet<>();
+        visitedParents.add(selfId);
+
         Map<Identifier, EcsComponent<?>> componentMap = new LinkedHashMap<>();
 
-        for (JsonElement rawComp : resolve(lookup, activeChain)) {
+        for (JsonElement rawComp : resolve(lookup, activeChain, visitedParents)) {
             var typeResult = Identifier.CODEC.fieldOf("type").codec().parse(JsonOps.INSTANCE, rawComp);
             if (typeResult.isError()) {
                 AscensionCraft.LOGGER.error(

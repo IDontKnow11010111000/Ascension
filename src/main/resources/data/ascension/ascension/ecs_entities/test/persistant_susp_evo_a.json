@@ -1,0 +1,15 @@
+{
+  "components": [
+    {
+      "type": "ascension:debug_random_data"
+    },
+    {
+      "type": "ascension:multi_evolution",
+      "target_entity": "ascension:ecs_entities/test/persistant_susp_evo_b",
+      "condition": {
+        "id": "ascension:predicate/test/has_cond_a"
+      }
+    }
+  ]
+}
+

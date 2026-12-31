@@ -34,7 +34,7 @@ import java.util.Set;
 public class AddEcsEntitiesComponent implements EcsComponent<AddEcsEntitiesComponent.Data> {
 
     private static final SerializerHandler<Data> SERIALIZER_HANDLER = new DataSerializerHandler();
-    private static final SyncHandler<Data> SYNC_HANDLER = new SyncHandler.UnitSyncHandler<>();
+    private static final SyncHandler<Data> SYNC_HANDLER = new DataSyncHandler();
 
     public record AddEntry(Identifier entity, Optional<EcsPredicate> condition) {
         public static final Codec<AddEntry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -119,6 +119,25 @@ public class AddEcsEntitiesComponent implements EcsComponent<AddEcsEntitiesCompo
     }
 
     // ──Data────────────────────────────────────────────────────────────────────
+
+    private static final class DataSyncHandler implements SyncHandler<Data> {
+        @Override
+        public void encode(Data encodable, io.netty.buffer.ByteBuf buf, RegistryAccess access) {
+            net.zic.zenithlib.network.ByteBufHelpers.encodeCollection(
+                    encodable.addedChildren,
+                    buf,
+                    net.zic.zenithlib.network.ByteBufHelpers::encodeIdentifier);
+        }
+
+        @Override
+        public void decode(Data existingEncodable, io.netty.buffer.ByteBuf buf, RegistryAccess access) {
+            existingEncodable.addedChildren.clear();
+            existingEncodable.addedChildren.addAll(
+                    net.zic.zenithlib.network.ByteBufHelpers.decodeArray(
+                            buf,
+                            net.zic.zenithlib.network.ByteBufHelpers::decodeIdentifier));
+        }
+    }
 
     public static final class Data implements EcsComponentData {
         // Tracks which child IDs this parent actually added into the holder

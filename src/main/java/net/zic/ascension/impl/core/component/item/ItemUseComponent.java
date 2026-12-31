@@ -56,6 +56,6 @@ public class ItemUseComponent
     }
 
     public static Identifier getIdentifier() {
-        return Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "item/item_use_component");
+        return Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "item/item_use");
     }
 }

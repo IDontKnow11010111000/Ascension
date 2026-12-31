@@ -1,25 +1,23 @@
 package net.zic.ascension.impl.core.predicate.legacy;
 
 import net.minecraft.resources.Identifier;
-import net.zic.ascension.api.ascension.core.predicate.EcsPredicate;
+import net.zic.ascension.api.ascension.core.predicate.BoolPredicate;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.api.rpg_engine.source.OriginSourceEvent;
 import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntityInstance;
 import net.zic.ascension.api.ascension.core.RegisterEcsPredicate;
 import net.zic.ascension.api.ascension.core.source.AscensionOriginSourceHelper;
-import net.zic.ascension.api.ascension.event.path.PathEvent;
-import net.neoforged.bus.api.Event;
 import net.zic.ascension.AscensionCraft;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.zic.ascension.api.ascension.event.ecs_entity.EcsCultivationEvent;
 
-import java.util.Optional;
 import java.util.Collection;
-import java.util.Set;
+import java.util.List;
 
 @RegisterEcsPredicate
-public class PathPredicate implements EcsPredicate {
+public class PathPredicate implements BoolPredicate {
     private final Identifier path;
     private final Integer majorRealm;
     private final Integer minorRealm;
@@ -42,7 +40,7 @@ public class PathPredicate implements EcsPredicate {
         return minorRealm;
     }
 
-    public MapCodec<? extends EcsPredicate> codec() {
+    public MapCodec<? extends BoolPredicate> codec() {
         return getCodec();
     }
 
@@ -60,15 +58,16 @@ public class PathPredicate implements EcsPredicate {
     }
 
     public static Identifier getIdentifier() {
-        return AscensionCraft.prefix("path_predicate");
+        return AscensionCraft.prefix("legacy/path");
     }
 
+    @Override
     public Boolean check(OriginSource source, EcsEntityInstance self) {
         if (AscensionOriginSourceHelper.getPaths(source).contains(path)) {
             for (var pathInstance : AscensionOriginSourceHelper.getPathInstances(source)) {
-                if (pathInstance.getPathId() == path) {
-                    if (pathInstance.getCurrentMajorRealm() == majorRealm
-                            && pathInstance.getCurrentMinorRealm() == minorRealm) {
+                if (path.equals(pathInstance.getPathId())) {
+                    if (java.util.Objects.equals(majorRealm, pathInstance.getCurrentMajorRealm())
+                            && java.util.Objects.equals(minorRealm, pathInstance.getCurrentMinorRealm())) {
                         return true;
                     }
                 }
@@ -77,7 +76,8 @@ public class PathPredicate implements EcsPredicate {
         return false;
     }
 
+    @Override
     public Collection<Class<? extends OriginSourceEvent>> recheckOn() {
-        return Set.of(PathEvent.class);
+        return List.of(EcsCultivationEvent.class);
     }
 }

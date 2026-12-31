@@ -1,0 +1,27 @@
+{
+  "components": [
+    {
+      "type": "ascension:legacy/add_skills",
+      "entries": [
+        {
+          "skill": "ascension:castable/test_cast",
+          "condition": {
+            "id": "ascension:predicate/test/has_cond_a"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ascension:legacy/add_techniques",
+      "entries": [
+        {
+          "technique": "ascension:breathing/foundation_breathing",
+          "condition": {
+            "id": "ascension:predicate/test/has_cond_a"
+          }
+        }
+      ]
+    }
+  ]
+}
+

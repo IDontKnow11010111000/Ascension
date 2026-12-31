@@ -1,0 +1,10 @@
+{
+  "components": [
+    {
+      "type": "ascension:multi_evolution",
+      "required_entities": [],
+      "target_entity": "ascension:ecs_entities/test/man_chain_b",
+      "manual": true
+    }
+  ]
+}

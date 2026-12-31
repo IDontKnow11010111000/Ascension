@@ -2,7 +2,7 @@
   "extends": "ascension:ecs_entities/test/cycle_base",
   "components": [
     {
-      "type": "ascension:on_added/passive_stat_component",
+      "type": "ascension:on_added/stat",
       "stats": [
         {
           "group": "ascension:base",

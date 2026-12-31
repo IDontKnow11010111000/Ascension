@@ -56,6 +56,6 @@ public class ItemComponent extends BaseComponent {
     }
 
     public static Identifier getIdentifier() {
-        return Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "item/item_component");
+        return Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "item/item");
     }
 }

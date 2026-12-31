@@ -5,11 +5,19 @@ import net.neoforged.fml.ModList;
 import net.neoforged.neoforgespi.language.ModFileScanData;
 import org.objectweb.asm.Type;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntity;
+import net.zic.ascension.api.ascension.core.ecs_entity.EvolutionGraph;
 import net.zic.ascension.api.ascension.core.ecs_entity.RawEcsEntity;
 import net.zic.ascension.api.ascension.core.component.EcsComponent;
 import net.zic.ascension.api.ascension.core.predicate.EcsPredicate;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
+import net.neoforged.neoforge.registries.NewRegistryEvent;
 import net.minecraft.core.Registry;
 import net.neoforged.neoforge.registries.RegistryBuilder;
 import net.minecraft.resources.ResourceKey;
@@ -29,19 +37,21 @@ import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.NewRegistryEvent;
 import net.zic.ascension.AscensionCraft;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.neoforged.neoforge.resource.JarContentsPackResources;
 import net.neoforged.neoforgespi.language.IModFileInfo;
+import org.jspecify.annotations.Nullable;
 
+import java.util.HashSet;
 import java.io.IOException;
 import java.io.Reader;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.Optional;
 import java.nio.file.Files;
 import java.util.function.UnaryOperator;
@@ -52,6 +62,11 @@ public class EcsRegistries {
     private static final PackSource GLOBAL_SOURCE = PackSource.create(
             UnaryOperator.identity(),
             true);
+
+    public static final ResourceKey<Registry<EcsPredicate>> PREDICATE_REGISTRY_KEY = ResourceKey
+            .createRegistryKey(AscensionCraft.prefix("predicate"));
+    public static final Registry<EcsPredicate> PREDICATE_REGISTRY = new RegistryBuilder<>(PREDICATE_REGISTRY_KEY)
+            .sync(true).create();
 
     public static final ResourceKey<Registry<EcsComponent<?>>> COMPONENT_REGISTRY_KEY = ResourceKey
             .createRegistryKey(Identifier.fromNamespaceAndPath("ascension", "components"));
@@ -74,13 +89,14 @@ public class EcsRegistries {
 
     public static final Map<Identifier, RawEcsEntity> PARSED_ENTITIES = new LinkedHashMap<>();
     public static final Map<Identifier, EcsEntity> FINALIZED_ENTITIES = new LinkedHashMap<>();
+    public static final Map<Identifier, EcsPredicate> FINALIZED_PREDICATES = new LinkedHashMap<>();
 
     public static void init(IEventBus modEventBus) {
         AscensionCraft.LOGGER.info("Registering EcsEntities from datapacks");
 
         bootstrapAnnotatedTypes();
 
-        loadEcsEntities();
+        loadGlobalDatapacks();
 
         // Resolve inherited entity features
         PARSED_ENTITIES.entrySet().forEach(c -> {
@@ -95,18 +111,21 @@ public class EcsRegistries {
                 AscensionCraft.LOGGER.debug("Skipped registering abstract ecs entity: " + c.getKey());
             }
         });
+
+        EvolutionGraph.rebuild(FINALIZED_ENTITIES);
         // run onRegister early enough to use deffered things
         FINALIZED_ENTITIES.forEach(BaseRegistrationSystem::onRegister);
 
         modEventBus.addListener((NewRegistryEvent event) -> {
             event.register(ECS_ENTITY_REGISTRY);
-        });
-
-        modEventBus.addListener((NewRegistryEvent event) -> {
             event.register(COMPONENT_REGISTRY);
+            event.register(PREDICATE_REGISTRY);
         });
 
         modEventBus.addListener((RegisterEvent event) -> {
+            event.register(PREDICATE_REGISTRY_KEY, helper -> {
+                FINALIZED_PREDICATES.forEach(helper::register);
+            });
             event.register(ECS_ENTITY_REGISTRY_KEY, helper -> {
                 FINALIZED_ENTITIES.forEach(helper::register);
             });
@@ -137,13 +156,12 @@ public class EcsRegistries {
         AscensionCraft.LOGGER.info("Finished registering EcsEntities from datapacks");
     }
 
-    public static void loadEcsEntities() {
+    public static void loadGlobalDatapacks() {
         Path globalPacksDir = FMLPaths.GAMEDIR.get().resolve("ascension_datapacks");
 
         try {
             Files.createDirectories(globalPacksDir);
 
-            // Scan .minecraft/global_datapacks for .zip files and folders with pack.mcmeta
             PackRepository repo = new PackRepository(new FolderRepositorySource(
                     globalPacksDir,
                     PackType.SERVER_DATA,
@@ -152,12 +170,8 @@ public class EcsRegistries {
             repo.reload();
             repo.setSelected(repo.getAvailableIds());
 
-            List<PackResources> baseOpenPacks = repo.getSelectedPacks().stream()
-                    .map(Pack::open).toList();
-
-            List<PackResources> openPacks = new ArrayList<>();
-
-            baseOpenPacks.forEach(pack -> openPacks.add(pack));
+            List<PackResources> openPacks = new ArrayList<>(repo.getSelectedPacks().stream()
+                    .map(Pack::open).toList());
 
             for (IModFileInfo modFileInfo : ModList.get().getModFiles()) {
                 if (modFileInfo.getMods().isEmpty()) {
@@ -171,14 +185,15 @@ public class EcsRegistries {
                         PackSource.DEFAULT,
                         Optional.empty());
 
-                PackResources pack = new JarContentsPackResources(locationInfo, modFileInfo.getFile().getContents(),
-                        "");
-                openPacks.add(pack);
-
+                openPacks.add(new JarContentsPackResources(locationInfo, modFileInfo.getFile().getContents(), ""));
             }
 
             try (MultiPackResourceManager manager = new MultiPackResourceManager(PackType.SERVER_DATA, openPacks)) {
-                // TODO: move asencsion/ecs_entities/... into ascension
+                // 1. Load & topologically resolve standalone predicates first
+                loadPredicates(manager);
+
+                // 2. Load EcsEntities (which can reference FINALIZED_PREDICATES via {"id":
+                // "..."})
                 Map<Identifier, Resource> files = manager.listResources(
                         "ascension/ecs_entities",
                         path -> path.getPath().endsWith(".json"));
@@ -191,16 +206,13 @@ public class EcsRegistries {
 
                         JsonElement json = JsonParser.parseReader(reader);
 
-                        Optional<RawEcsEntity> decoded = RawEcsEntity.getCodec().codec().parse(JsonOps.INSTANCE,
-                                json)
-                                .getOrThrow(
-                                        err -> new IllegalStateException("Failed to parse " + fileLoc + ": " + err))
+                        Optional<RawEcsEntity> decoded = RawEcsEntity.getCodec().codec().parse(JsonOps.INSTANCE, json)
+                                .getOrThrow(err -> new IllegalStateException("Failed to parse " + fileLoc + ": " + err))
                                 .as(RawEcsEntity.class);
 
                         if (decoded.isPresent()) {
                             String cleanPath = fileLoc.getPath()
-                                    .substring("ascension/".length(), fileLoc.getPath().length() -
-                                            ".json".length());
+                                    .substring("ascension/".length(), fileLoc.getPath().length() - ".json".length());
 
                             Identifier fullId = Identifier.fromNamespaceAndPath(
                                     fileLoc.getNamespace(),
@@ -214,6 +226,106 @@ public class EcsRegistries {
             }
         } catch (Exception e) {
             throw new RuntimeException("Failed to load global EcsEntity datapacks", e);
+        }
+    }
+
+    public static void loadPredicates(ResourceManager resourceManager) {
+        Map<Identifier, JsonElement> rawJsons = new LinkedHashMap<>();
+        for (Map.Entry<Identifier, Resource> entry : resourceManager.listResources(
+                "ascension/predicate", path -> path.getPath().endsWith(".json")).entrySet()) {
+            Identifier fileId = entry.getKey();
+            // Strip "ascension/" prefix and ".json" suffix -> <ns>:predicate/<path>
+            String cleanPath = fileId.getPath()
+                    .substring("ascension/".length(), fileId.getPath().length() - ".json".length());
+            Identifier id = Identifier.fromNamespaceAndPath(fileId.getNamespace(), cleanPath);
+
+            try (Reader reader = entry.getValue().openAsReader()) {
+                rawJsons.put(id, JsonParser.parseReader(reader));
+            } catch (Exception e) {
+                AscensionCraft.LOGGER.error("Failed to read predicate JSON {}: {}", id, e.getMessage());
+            }
+        }
+
+        Set<Identifier> resolvingChain = new HashSet<>();
+        for (Identifier id : rawJsons.keySet()) {
+            resolveAndRegisterPredicate(id, rawJsons, resolvingChain);
+        }
+    }
+
+    private static @Nullable EcsPredicate resolveAndRegisterPredicate(
+            Identifier id,
+            Map<Identifier, JsonElement> rawJsons,
+            Set<Identifier> resolvingChain) {
+        // Already registered in a previous recursive branch
+        EcsPredicate existing = FINALIZED_PREDICATES.get(id);
+        if (existing != null) {
+            return existing;
+        }
+
+        JsonElement json = rawJsons.get(id);
+        if (json == null) {
+            AscensionCraft.LOGGER.error("Referenced predicate does not exist: {}", id);
+            return null;
+        }
+
+        if (!resolvingChain.add(id)) {
+            AscensionCraft.LOGGER.error("Circular predicate reference detected involving: {}", id);
+            return null;
+        }
+
+        try {
+            // Resolve any {"id": "..."} dependencies referenced inside this JSON before
+            // decoding
+            for (Identifier depId : collectReferencedPredicateIds(json)) {
+                resolveAndRegisterPredicate(depId, rawJsons, resolvingChain);
+            }
+
+            // Decode using full EcsPredicate.CODEC so nested {"id": "..."} references
+            // resolve from PREDICATE_REGISTRY
+            EcsPredicate predicate = EcsPredicate.CODEC
+                    .parse(JsonOps.INSTANCE, json)
+                    .getOrThrow(msg -> new IllegalStateException("Invalid predicate " + id + ": " + msg));
+            FINALIZED_PREDICATES.put(id, predicate);
+            return predicate;
+        } catch (Exception e) {
+            AscensionCraft.LOGGER.error("Failed to parse predicate {}: {}", id, e.getMessage());
+            return null;
+        } finally {
+            resolvingChain.remove(id);
+        }
+    }
+
+    /**
+     * Walks a JSON tree and collects all Identifiers declared under any `"id"`
+     * object field
+     * (used to resolve predicate dependencies in topological order before
+     * decoding).
+     */
+    private static List<Identifier> collectReferencedPredicateIds(JsonElement element) {
+        List<Identifier> ids = new ArrayList<>();
+        collectIdsRecursive(element, ids);
+        return ids;
+    }
+
+    private static void collectIdsRecursive(JsonElement element, List<Identifier> out) {
+        if (element == null || element.isJsonNull()) {
+            return;
+        }
+        if (element.isJsonObject()) {
+            JsonObject obj = element.getAsJsonObject();
+            if (obj.has("id") && obj.get("id").isJsonPrimitive() && obj.get("id").getAsJsonPrimitive().isString()) {
+                Identifier parsed = Identifier.tryParse(obj.get("id").getAsString());
+                if (parsed != null) {
+                    out.add(parsed);
+                }
+            }
+            for (Map.Entry<String, JsonElement> entry : obj.entrySet()) {
+                collectIdsRecursive(entry.getValue(), out);
+            }
+        } else if (element.isJsonArray()) {
+            for (JsonElement item : element.getAsJsonArray()) {
+                collectIdsRecursive(item, out);
+            }
         }
     }
 
@@ -308,4 +420,19 @@ public class EcsRegistries {
             }
         }
     }
+
+    public static @Nullable EcsPredicate getPredicate(Identifier id) {
+        EcsPredicate finalized = FINALIZED_PREDICATES.get(id);
+        return finalized != null ? finalized : PREDICATE_REGISTRY.getValue(id);
+    }
+
+    public static @Nullable Identifier getPredicateKey(EcsPredicate predicate) {
+        for (Map.Entry<Identifier, EcsPredicate> entry : FINALIZED_PREDICATES.entrySet()) {
+            if (entry.getValue() == predicate) {
+                return entry.getKey();
+            }
+        }
+        return PREDICATE_REGISTRY.getKey(predicate);
+    }
+
 }

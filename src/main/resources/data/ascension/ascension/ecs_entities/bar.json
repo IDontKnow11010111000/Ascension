@@ -1,9 +1,0 @@
-{
-    "extends": [ "ascension:ecs_entities/foo" ],
-    "components": [
-        {
-            "type": "ascension:item/item_component",
-            "item_name": "bar"
-        }
-    ]
-}

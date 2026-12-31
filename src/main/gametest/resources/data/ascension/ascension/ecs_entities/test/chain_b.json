@@ -1,0 +1,10 @@
+{
+  "components": [
+    {
+      "type": "ascension:multi_evolution",
+      "target_entity": "ascension:test/chain_c",
+      "manual": false
+    }
+  ]
+}
+

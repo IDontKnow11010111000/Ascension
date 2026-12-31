@@ -67,10 +67,16 @@ public class OriginSource implements StatProvider {
     // used to handle snapshot syncing, a snapshot will be created when a process is
     // started
     // and is only sent when a matching end process is triggered
+    private final Deque<String> processStack = new ArrayDeque<>();
+
+    // ──Source State────────────────────────────────────────────────────────
+    // used to handle snapshot syncing, a snapshot will be created when a process is
+    // started
+    // and is only sent when a matching end process is triggered
     public void startProcess(String processId) {
-        if (process != null)
-            return;
-        process = processId;
+        if (processId != null) {
+            processStack.push(processId);
+        }
     }
 
     public OriginSourcePatch resolvePatch() {
@@ -103,11 +109,11 @@ public class OriginSource implements StatProvider {
     }
 
     public boolean resolveProcess(String processId) {
-        if (!processId.equals(process)) {
+        if (processId == null || !processId.equals(processStack.peek())) {
             return false;
         }
-        process = null;
-        return true;
+        processStack.pop();
+        return processStack.isEmpty();
     }
 
     // tells the snapshot to sync this data source instance

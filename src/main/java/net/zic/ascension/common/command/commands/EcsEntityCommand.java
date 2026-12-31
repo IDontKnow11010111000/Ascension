@@ -28,6 +28,7 @@ import java.util.stream.Collectors;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.ArrayList;
 import java.util.Set;
 
 public final class EcsEntityCommand {
@@ -90,6 +91,12 @@ public final class EcsEntityCommand {
                                                 ctx,
                                                 EntityArgument.getEntities(ctx, "targets"),
                                                 IdentifierArgument.getId(ctx, "id"))))))
+                .then(Commands.literal("verify")
+                        .executes(ctx -> verifyEntity(ctx.getSource(), ctx.getSource().getEntityOrException()))
+                        .then(Commands.argument("target", EntityArgument.entity())
+                                .executes(
+                                        ctx -> verifyEntity(ctx.getSource(), EntityArgument.getEntity(ctx, "target")))))
+
                 .then(Commands.literal("list")
                         .then(Commands.argument("target", EntityArgument.entity())
                                 .executes(ctx -> list(
@@ -337,5 +344,37 @@ public final class EcsEntityCommand {
                         + String.join(", ", ids)),
                 false);
         return 1;
+    }
+
+    private static int verifyEntity(CommandSourceStack sourceStack, Entity target) {
+        if (!(target instanceof LivingEntity living)) {
+            sourceStack.sendFailure(Component.literal("Target must be a LivingEntity."));
+            return 0;
+        }
+
+        OriginSource source = AscensionOriginSourceHelper.getEntitySource(living);
+        EcsEntityHolder holder = source != null
+                ? source.getDataSource(CoreDataSources.ECS_ENTITY_DATA_SOURCE.get())
+                : null;
+        if (holder == null) {
+            sourceStack.sendFailure(Component.literal("Target has no EcsEntityHolder."));
+            return 0;
+        }
+        List<String> errors = holder.verifyInvariants();
+
+        if (errors.isEmpty()) {
+            sourceStack.sendSuccess(
+                    () -> Component.literal("ECS Holder verified clean for " + target.getName().getString()
+                            + " (" + holder.getEcsEntities().size() + " active, "
+                            + holder.getEvolutionHistory().size() + " evolutions)."),
+                    false);
+            return 1;
+        }
+
+        sourceStack.sendFailure(Component.literal("ECS Holder invariant check failed (" + errors.size() + " issues):"));
+        for (String err : errors) {
+            sourceStack.sendFailure(Component.literal(" - " + err));
+        }
+        return 0;
     }
 }
