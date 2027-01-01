@@ -1,0 +1,26 @@
+{
+   "components" : [
+      {
+         "predicate" : 1,
+         "stats" : [
+            {
+               "flat" : true,
+               "group" : "ascension:test_base",
+               "id" : "ascension:ecs_test_flat_qi",
+               "op_group" : 0,
+               "stat" : "ascension:spirit",
+               "value" : 100
+            },
+            {
+               "flat" : false,
+               "group" : "ascension:base",
+               "id" : "ascension:ecs_test_mult_qi",
+               "op_group" : 0,
+               "stat" : "ascension:spirit",
+               "value" : 0.5
+            }
+         ],
+         "type" : "ascension:on_added/stat_growth"
+      }
+   ]
+}

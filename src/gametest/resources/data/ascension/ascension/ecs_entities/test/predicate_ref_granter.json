@@ -1,0 +1,16 @@
+{
+  "components": [
+    {
+      "type": "ascension:add_ecs_entities",
+      "entries": [
+        {
+          "entity": "ascension:ecs_entities/test/shared_c",
+          "condition": {
+            "id": "ascension:predicate/test/has_a_and_b"
+          }
+        }
+      ]
+    }
+  ]
+}
+

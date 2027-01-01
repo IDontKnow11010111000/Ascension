@@ -1,0 +1,18 @@
+{
+   "components" : [
+      {
+         "predicate" : 1,
+         "stats" : [
+            {
+               "flat" : true,
+               "group" : "ascension:base",
+               "op_group" : 0,
+               "stat" : "ascension:vitality",
+               "value" : 50
+            }
+         ],
+         "type" : "ascension:on_added/stat_growth"
+      }
+   ],
+   "extends" : "ascension:ecs_entities/test/cycle_base"
+}

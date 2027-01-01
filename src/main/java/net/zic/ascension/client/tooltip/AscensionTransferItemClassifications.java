@@ -19,7 +19,8 @@ import net.zic.zenithlib.classification.ZenithClassifications;
 import java.util.Optional;
 
 /**
- * Provides category/rank data for transfer items whose concrete registry entry is stored on the stack.
+ * Provides category/rank data for transfer items whose concrete registry entry
+ * is stored on the stack.
  */
 public final class AscensionTransferItemClassifications {
     public static final Identifier ID = AscensionCraft.prefix("registry_transfer_items");
@@ -30,7 +31,8 @@ public final class AscensionTransferItemClassifications {
 
     private static boolean registered;
 
-    private AscensionTransferItemClassifications() {}
+    private AscensionTransferItemClassifications() {
+    }
 
     public static void register() {
         if (registered) {
@@ -84,15 +86,12 @@ public final class AscensionTransferItemClassifications {
 
     private static Optional<ZenithClassification> classification(
             Identifier categoryId,
-            Optional<AscensionItemTooltipDefinition> tooltip
-    ) {
+            Optional<AscensionItemTooltipDefinition> tooltip) {
         Optional<ZenithClassification.Category> category = Optional.ofNullable(
-                ZenithClassifications.categoriesView().get(categoryId)
-        );
+                ZenithClassifications.categoriesView().get(categoryId));
         Optional<Identifier> rankId = tooltip.flatMap(AscensionItemTooltipDefinition::rank);
         Optional<ZenithClassification.Rank> rank = rankId.flatMap(id -> Optional.ofNullable(
-                ZenithClassifications.ranksView().get(id)
-        ));
+                ZenithClassifications.ranksView().get(id)));
 
         if (category.isEmpty() && rank.isEmpty()) {
             return Optional.empty();
@@ -102,7 +101,6 @@ public final class AscensionTransferItemClassifications {
                 Optional.of(categoryId),
                 category,
                 rankId,
-                rank
-        ));
+                rank));
     }
 }

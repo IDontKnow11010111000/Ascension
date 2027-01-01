@@ -1,0 +1,19 @@
+{
+  "components": [
+    {
+      "type": "ascension:on_added/stat_growth",
+      "predicate": 3.5,
+      "stats": [
+        {
+          "id": "ascension:test_literal_spirit",
+          "group": "ascension:base",
+          "stat": "ascension:spirit",
+          "op_group": 0,
+          "value": 20.0,
+          "flat": true
+        }
+      ]
+    }
+  ]
+}
+

@@ -55,6 +55,21 @@ base {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
+sourceSets.main.resources {
+    srcDir 'src/generated/resources'
+    srcDir 'src/gametest/resources'
+}
+
+tasks.named('jar', Jar).configure {
+    exclude 'data/*/ascension/**/test/**'
+    exclude 'data/*/gametest/**'
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+
 neoForge {
     // Specify the version of NeoForge to use.
     version = project.neo_version
@@ -72,7 +87,6 @@ neoForge {
             jvmArguments.add '-Xmx9G'
             systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
             systemProperty 'neoforge.disableGlValidation', 'true'
-            // Logs every hit's damage step by step (DamageTrace); remove when done debugging.
             systemProperty 'ascension.damageTrace', 'false'
         }
 

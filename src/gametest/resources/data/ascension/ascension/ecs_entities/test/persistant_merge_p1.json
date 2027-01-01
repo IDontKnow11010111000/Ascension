@@ -1,0 +1,19 @@
+{
+  "components": [
+    {
+      "type": "ascension:debug_random_data"
+    },
+    {
+      "type": "ascension:multi_evolution",
+      "target_entity": "ascension:ecs_entities/test/persistant_merge_target",
+      "required_entities": [
+        "ascension:ecs_entities/test/persistant_merge_p2"
+      ],
+      "manual": false,
+      "condition": {
+        "type": "ascension:sister_entity",
+        "sister": "ascension:ecs_entities/test/cond_a"
+      }
+    }
+  ]
+}

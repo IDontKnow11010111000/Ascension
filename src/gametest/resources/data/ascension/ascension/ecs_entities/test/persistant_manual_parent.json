@@ -1,0 +1,13 @@
+{
+  "components": [
+    {
+      "type": "ascension:debug_random_data"
+    },
+    {
+      "type": "ascension:multi_evolution",
+      "target_entity": "ascension:ecs_entities/test/persistant_manual_target",
+      "manual": true
+    }
+  ]
+}
+

@@ -4,6 +4,7 @@ import net.minecraft.resources.Identifier;
 import net.zic.ascension.api.rpg_engine.source.OriginSourceEvent;
 import net.zic.ascension.impl.core.component.MultiEvolutionComponent;
 import net.zic.ascension.impl.core.component.RequirementComponent;
+import net.zic.ascension.AscensionCraft;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -60,20 +61,21 @@ public final class EvolutionGraph {
             Identifier sourceId = entry.getKey();
             EcsEntity entity = entry.getValue();
 
-            entity.getComponent(MultiEvolutionComponent.class).ifPresent(evo -> {
-                Identifier targetId = evo.getTargetEntity();
-                Set<Identifier> consumed = new HashSet<>(evo.getRequiredEntities());
-                consumed.add(sourceId);
-                Set<Identifier> immutableConsumed = Set.copyOf(consumed);
+            entity.getComponent(MultiEvolutionComponent.class, AscensionCraft.prefix("multi_evolution"))
+                    .ifPresent(evo -> {
+                        Identifier targetId = evo.getTargetEntity();
+                        Set<Identifier> consumed = new HashSet<>(evo.getRequiredEntities());
+                        consumed.add(sourceId);
+                        Set<Identifier> immutableConsumed = Set.copyOf(consumed);
 
-                Set<Class<? extends OriginSourceEvent>> events = new HashSet<>(evo.recheckOn());
-                entity.getComponent(RequirementComponent.class)
-                        .ifPresent(req -> events.addAll(req.recheckOn()));
+                        Set<Class<? extends OriginSourceEvent>> events = new HashSet<>(evo.recheckOn());
+                        entity.getComponent(RequirementComponent.class, AscensionCraft.prefix("requirement"))
+                                .ifPresent(req -> events.addAll(req.recheckOn()));
 
-                Edge edge = new Edge(sourceId, targetId, immutableConsumed, evo.isManual(), Set.copyOf(events));
-                incoming.computeIfAbsent(targetId, k -> new ArrayList<>()).add(edge);
-                outgoing.computeIfAbsent(sourceId, k -> new ArrayList<>()).add(edge);
-            });
+                        Edge edge = new Edge(sourceId, targetId, immutableConsumed, evo.isManual(), Set.copyOf(events));
+                        incoming.computeIfAbsent(targetId, k -> new ArrayList<>()).add(edge);
+                        outgoing.computeIfAbsent(sourceId, k -> new ArrayList<>()).add(edge);
+                    });
         }
 
         Map<Identifier, List<Edge>> frozenIncoming = new HashMap<>();

@@ -1,0 +1,14 @@
+{
+  "components": [
+    {
+      "type": "ascension:debug_random_data"
+    },
+    {
+      "type": "ascension:requirement",
+      "condition": {
+        "id": "ascension:predicate/test/has_cond_a"
+      }
+    }
+  ]
+}
+

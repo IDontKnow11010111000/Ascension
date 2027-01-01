@@ -1,0 +1,15 @@
+{
+  "components": [
+    {
+      "type": "ascension:multi_evolution",
+      "required_entities": [],
+      "target_entity": "ascension:ecs_entities/test/merge_d",
+      "condition": {
+        "type": "ascension:sister_entity",
+        "sister": "ascension:ecs_entities/test/cond_a"
+      },
+      "manual": false
+    }
+  ]
+}
+

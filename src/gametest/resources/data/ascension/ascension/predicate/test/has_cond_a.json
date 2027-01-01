@@ -1,0 +1,5 @@
+{
+  "type": "ascension:sister_entity",
+  "sister": "ascension:ecs_entities/test/cond_a"
+}
+

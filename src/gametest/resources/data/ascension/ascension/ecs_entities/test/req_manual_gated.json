@@ -1,0 +1,17 @@
+{
+  "components": [
+    {
+      "type": "ascension:requirement",
+      "condition": {
+        "type": "ascension:sister_entity",
+        "sister": "ascension:ecs_entities/test/cond_a"
+      }
+    },
+    {
+      "type": "ascension:multi_evolution",
+      "target_entity": "ascension:ecs_entities/test/evolved_blank_form",
+      "manual": true
+    }
+  ]
+}
+

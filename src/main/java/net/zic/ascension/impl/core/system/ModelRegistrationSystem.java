@@ -65,9 +65,9 @@ public class ModelRegistrationSystem {
     public static void registerModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
         EcsRegistries.ECS_ENTITY_REGISTRY.listElements().forEach(source -> {
             Optional<ModelComponent> modelComponent = source.getDelegate().value()
-                    .getComponent(ModelComponent.class);
+                    .getComponent(ModelComponent.class, AscensionCraft.prefix("model"));
             Optional<ItemComponent> itemComponent = source.getDelegate().value()
-                    .getComponent(ItemComponent.class);
+                    .getComponent(ItemComponent.class, AscensionCraft.prefix("model"));
             /*
              * TODO: these
              * Optional<BlockComponent> itemComponent = source.getDelegate().value()

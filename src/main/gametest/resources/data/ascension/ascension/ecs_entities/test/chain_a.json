@@ -1,9 +1,0 @@
-{
-  "components": [
-    {
-      "type": "ascension:multi_evolution",
-      "target_entity": "ascension:test/chain_b",
-      "manual": false
-    }
-  ]
-}

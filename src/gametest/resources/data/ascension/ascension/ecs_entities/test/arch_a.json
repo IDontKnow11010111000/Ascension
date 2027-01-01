@@ -1,0 +1,15 @@
+{
+  "components": [
+    {
+      "type": "ascension:multi_evolution",
+      "required_entities": ["ascension:ecs_entities/test/arch_b"],
+      "target_entity": "ascension:ecs_entities/test/arch_c",
+      "manual": false,
+      "condition": {
+        "type": "ascension:sister_entity",
+        "sister": "ascension:ecs_entities/test/arch_b"
+      }
+    }
+  ]
+}
+

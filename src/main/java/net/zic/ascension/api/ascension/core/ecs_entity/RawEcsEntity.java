@@ -143,7 +143,7 @@ public class RawEcsEntity
         }
 
         if (!isAbstract()) {
-            return Optional.of(new EcsEntity(extendsEntities, List.copyOf(componentMap.values())));
+            return Optional.of(new EcsEntity(extendsEntities, componentMap));
         } else {
             return Optional.empty();
         }

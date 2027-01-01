@@ -1,0 +1,23 @@
+{
+  "components": [
+    {
+      "type": "ascension:add_ecs_entities",
+      "entries": [
+        {
+          "entity": "ascension:ecs_entities/test/granted_leaf_child"
+        }
+      ]
+    },
+    {
+      "type": "ascension:multi_evolution",
+      "required_entities": [],
+      "target_entity": "ascension:ecs_entities/test/evolved_no_child",
+      "condition": {
+        "type": "ascension:sister_entity",
+        "sister": "ascension:ecs_entities/test/cond_a"
+      },
+      "manual": false
+    }
+  ]
+}
+

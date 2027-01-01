@@ -34,7 +34,8 @@ public final class BaseItemSystem implements RegistrationSystem {
 
     @Override
     public void onRegister(Identifier name, EcsEntity source) {
-        Optional<ItemComponent> component = source.getComponent(ItemComponent.class);
+        Optional<ItemComponent> component = source.getComponent(ItemComponent.class,
+                AscensionCraft.prefix("base_item"));
 
         if (component.isPresent()) {
             String item_name = component.get().getItemName();
@@ -65,7 +66,8 @@ public final class BaseItemSystem implements RegistrationSystem {
             return InteractionResult.PASS;
         }
 
-        Optional<ItemUseComponent> component = holder.get().value().getComponent(ItemUseComponent.class);
+        Optional<ItemUseComponent> component = holder.get().value().getComponent(ItemUseComponent.class,
+                AscensionCraft.prefix("base_item"));
 
         if (component.isPresent()) {
             for (Identifier id : component.get().getUseOrder()) {

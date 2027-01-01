@@ -1,0 +1,16 @@
+{
+  "components": [
+    {
+      "type": "ascension:debug_random_data"
+    },
+    {
+      "type": "ascension:add_ecs_entities",
+      "entries": [
+        {
+          "entity": "ascension:ecs_entities/test/persistant_chain_grandchild"
+        }
+      ]
+    }
+  ]
+}
+

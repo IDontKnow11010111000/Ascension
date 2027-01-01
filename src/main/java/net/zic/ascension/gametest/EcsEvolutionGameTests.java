@@ -41,6 +41,7 @@ import net.zic.ascension.impl.core.component.RequirementComponent;
 import net.zic.ascension.impl.core.predicate.SisterEntityPredicate;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
 
@@ -962,7 +963,8 @@ public final class EcsEvolutionGameTests {
 
         EcsEntity gatedEntity = new EcsEntity(
                 Optional.empty(),
-                List.of(new RequirementComponent(new SisterEntityPredicate(condA, Optional.empty()))));
+                Map.of(RequirementComponent.getIdentifier(),
+                        new RequirementComponent(new SisterEntityPredicate(condA, Optional.empty()))));
 
         // Add while condA is missing -> suspends immediately
         addRuntimeEntity(source, access, gatedId, gatedEntity);
@@ -1010,8 +1012,10 @@ public final class EcsEvolutionGameTests {
 
         EcsEntity parentEntity = new EcsEntity(
                 Optional.empty(),
-                List.of(
+                Map.of(
+                        RequirementComponent.getIdentifier(),
                         new RequirementComponent(new SisterEntityPredicate(condA, Optional.empty())),
+                        AddEcsEntitiesComponent.getIdentifier(),
                         new AddEcsEntitiesComponent(List.of(
                                 new AddEcsEntitiesComponent.AddEntry(leafChild, Optional.empty())))));
 
@@ -1057,8 +1061,10 @@ public final class EcsEvolutionGameTests {
 
         EcsEntity entityA = new EcsEntity(
                 Optional.empty(),
-                List.of(
+                Map.of(
+                        RequirementComponent.getIdentifier(),
                         new RequirementComponent(new SisterEntityPredicate(condA, Optional.empty())),
+                        MultiEvolutionComponent.getIdentifier(),
                         MultiEvolutionComponent.ofPredicate(
                                 List.of(),
                                 targetB,
@@ -1109,8 +1115,10 @@ public final class EcsEvolutionGameTests {
 
         EcsEntity entityA = new EcsEntity(
                 Optional.empty(),
-                List.of(
+                Map.of(
+                        RequirementComponent.getIdentifier(),
                         new RequirementComponent(new SisterEntityPredicate(condA, Optional.empty())),
+                        MultiEvolutionComponent.getIdentifier(),
                         new MultiEvolutionComponent(
                                 List.of(),
                                 targetB,
@@ -1241,7 +1249,8 @@ public final class EcsEvolutionGameTests {
         Identifier gatedId = id("test/req_dup_suspended");
         EcsEntity gatedEntity = new EcsEntity(
                 Optional.empty(),
-                List.of(new RequirementComponent(new SisterEntityPredicate(condA, Optional.empty()))));
+                Map.of(RequirementComponent.getIdentifier(),
+                        new RequirementComponent(new SisterEntityPredicate(condA, Optional.empty()))));
         addRuntimeEntity(source, access, gatedId, gatedEntity);
         helper.assertTrue(getHolder(source).isSuspended(gatedId), "Entity initially suspended");
         // Second add attempt while suspended must fail cleanly
@@ -1275,10 +1284,13 @@ public final class EcsEvolutionGameTests {
 
         EcsEntity entityA = new EcsEntity(
                 Optional.empty(),
-                List.of(
+                Map.of(
+                        RequirementComponent.getIdentifier(),
                         new RequirementComponent(new SisterEntityPredicate(condA, Optional.empty())),
+                        AddEcsEntitiesComponent.getIdentifier(),
                         new AddEcsEntitiesComponent(List.of(
                                 new AddEcsEntitiesComponent.AddEntry(leafChild, Optional.empty()))),
+                        MultiEvolutionComponent.getIdentifier(),
                         new MultiEvolutionComponent(
                                 List.of(),
                                 targetB,
@@ -1342,8 +1354,10 @@ public final class EcsEvolutionGameTests {
 
         EcsEntity p1Entity = new EcsEntity(
                 Optional.empty(),
-                List.of(
+                Map.of(
+                        RequirementComponent.getIdentifier(),
                         new RequirementComponent(new SisterEntityPredicate(condA, Optional.empty())),
+                        AddEcsEntitiesComponent.getIdentifier(),
                         new AddEcsEntitiesComponent(List.of(
                                 new AddEcsEntitiesComponent.AddEntry(sharedC, Optional.empty())))));
 
@@ -1384,10 +1398,12 @@ public final class EcsEvolutionGameTests {
 
         EcsEntity entityP1 = new EcsEntity(
                 Optional.empty(),
-                List.of(
+                Map.of(
+                        RequirementComponent.getIdentifier(),
                         new RequirementComponent(new SisterEntityPredicate(condA, Optional.empty())),
+                        MultiEvolutionComponent.getIdentifier(),
                         new MultiEvolutionComponent(List.of(p2), targetC, Optional.empty(), false)));
-        EcsEntity entityP2 = new EcsEntity(Optional.empty(), List.of());
+        EcsEntity entityP2 = new EcsEntity(Optional.empty(), Map.of());
 
         addRuntimeEntity(source, access, p1, entityP1);
         addRuntimeEntity(source, access, p2, entityP2);
@@ -1426,7 +1442,8 @@ public final class EcsEvolutionGameTests {
 
         EcsEntity gatedEntity = new EcsEntity(
                 Optional.empty(),
-                List.of(new RequirementComponent(new SisterEntityPredicate(condA, Optional.empty()))));
+                Map.of(RequirementComponent.getIdentifier(),
+                        new RequirementComponent(new SisterEntityPredicate(condA, Optional.empty()))));
 
         addRuntimeEntity(source, access, gatedId, gatedEntity);
         helper.assertTrue(getHolder(source).isSuspended(gatedId), "Entity suspended");
@@ -1506,8 +1523,9 @@ public final class EcsEvolutionGameTests {
 
         EcsEntity parentEntity = new EcsEntity(
                 Optional.empty(),
-                List.of(new AddEcsEntitiesComponent(List.of(
-                        new AddEcsEntitiesComponent.AddEntry(gatedChildId, Optional.empty())))));
+                Map.of(AddEcsEntitiesComponent.getIdentifier(),
+                        new AddEcsEntitiesComponent(List.of(
+                                new AddEcsEntitiesComponent.AddEntry(gatedChildId, Optional.empty())))));
 
         // Add parent while cond_a is absent -> child is granted then immediately
         // suspended without infinite loop
@@ -1537,7 +1555,8 @@ public final class EcsEvolutionGameTests {
 
         EcsEntity gatedEntity = new EcsEntity(
                 Optional.empty(),
-                List.of(new RequirementComponent(new SisterEntityPredicate(condA, Optional.empty()))));
+                Map.of(RequirementComponent.getIdentifier(),
+                        new RequirementComponent(new SisterEntityPredicate(condA, Optional.empty()))));
 
         var sisterPred = new SisterEntityPredicate(gatedId, Optional.empty());
 
@@ -1611,7 +1630,8 @@ public final class EcsEvolutionGameTests {
 
         EcsEntity gatedEntity = new EcsEntity(
                 Optional.empty(),
-                List.of(new RequirementComponent(new SisterEntityPredicate(condA, Optional.empty()))));
+                Map.of(RequirementComponent.getIdentifier(),
+                        new RequirementComponent(new SisterEntityPredicate(condA, Optional.empty()))));
 
         addRuntimeEntity(source, access, gatedId, gatedEntity);
         helper.assertTrue(getHolder(source).isSuspended(gatedId), "Initially suspended");
@@ -1649,7 +1669,8 @@ public final class EcsEvolutionGameTests {
 
         EcsEntity gatedEntity = new EcsEntity(
                 Optional.empty(),
-                List.of(new RequirementComponent(new SisterEntityPredicate(condA, Optional.empty()))));
+                Map.of(RequirementComponent.getIdentifier(),
+                        new RequirementComponent(new SisterEntityPredicate(condA, Optional.empty()))));
 
         addRuntimeEntity(source, access, gatedId, gatedEntity);
         EcsEntityHolder holder = getHolder(source);

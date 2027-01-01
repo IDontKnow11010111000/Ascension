@@ -1,0 +1,25 @@
+{
+   "components" : [
+      {
+         "condition" : {
+            "sister" : "ascension:ecs_entities/test/cond_a",
+            "type" : "ascension:sister_entity"
+         },
+         "type" : "ascension:requirement"
+      },
+      {
+         "predicate" : 1,
+         "stats" : [
+            {
+               "flat" : true,
+               "group" : "ascension:test_base",
+               "id" : "ascension:test_req_benefit_spirit",
+               "op_group" : 0,
+               "stat" : "ascension:spirit",
+               "value" : 25
+            }
+         ],
+         "type" : "ascension:on_added/stat_growth"
+      }
+   ]
+}

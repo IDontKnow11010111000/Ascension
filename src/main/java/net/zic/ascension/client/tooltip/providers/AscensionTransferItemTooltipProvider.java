@@ -64,7 +64,8 @@ public final class AscensionTransferItemTooltipProvider implements ZenithTooltip
                 return Optional.empty();
             }
 
-            var component = ecsEntity.get().value().getComponent(TooltipComponent.class);
+            var component = ecsEntity.get().value().getComponent(TooltipComponent.class,
+                    AscensionCraft.prefix("tooltip"));
 
             if (component.isEmpty()) {
                 return Optional.empty();

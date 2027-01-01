@@ -23,7 +23,8 @@ public class BaseRegistrationSystem {
         if (name == null || source == null) {
             return;
         }
-        Optional<RegistrationComponent> component = source.getComponent(RegistrationComponent.class);
+        Optional<RegistrationComponent> component = source.getComponent(RegistrationComponent.class,
+                AscensionCraft.prefix("registration"));
 
         if (component.isPresent()) {
             component.get().getRegistrationOrder().forEach(id -> {

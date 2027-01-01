@@ -31,7 +31,8 @@ public class StatSystem implements OnAddedSystem, PredicateSystem {
         }
 
         // 1. Apply static StatComponent modifiers if present
-        Optional<StatComponent> statComp = instance.getEcsEntity().getComponent(StatComponent.class);
+        Optional<StatComponent> statComp = instance.getEcsEntity().getComponent(StatComponent.class,
+                AscensionCraft.prefix("stat"));
         if (statComp.isPresent()) {
             Identifier ownerId = instance.getEcsEntityId();
             List<StatEntry> entries = statComp.get().getStats();
@@ -69,7 +70,8 @@ public class StatSystem implements OnAddedSystem, PredicateSystem {
         }
 
         // 1. Remove static StatComponent modifiers if present
-        Optional<StatComponent> statComp = instance.getEcsEntity().getComponent(StatComponent.class);
+        Optional<StatComponent> statComp = instance.getEcsEntity().getComponent(StatComponent.class,
+                AscensionCraft.prefix("stat"));
         if (statComp.isPresent()) {
             Identifier ownerId = instance.getEcsEntityId();
             for (StatEntry entry : statComp.get().getStats()) {

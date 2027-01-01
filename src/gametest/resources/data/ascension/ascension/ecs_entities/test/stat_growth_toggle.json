@@ -1,0 +1,27 @@
+{
+  "components": [
+    {
+      "type": "ascension:on_added/stat_growth",
+      "predicate": {
+        "type": "ascension:conditional_number",
+        "condition": {
+          "type": "ascension:sister_entity",
+          "sister": "ascension:ecs_entities/test/cond_a"
+        },
+        "then": 2.0,
+        "else": 0.0
+      },
+      "stats": [
+        {
+          "id": "ascension:test_toggle_spirit",
+          "group": "ascension:base",
+          "stat": "ascension:spirit",
+          "op_group": 0,
+          "value": 50.0,
+          "flat": true
+        }
+      ]
+    }
+  ]
+}
+

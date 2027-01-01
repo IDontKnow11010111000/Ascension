@@ -1,0 +1,43 @@
+{
+   "components" : [
+      {
+         "entries" : [
+            {
+               "predicate" : 1,
+               "stats" : [
+                  {
+                     "flat" : true,
+                     "group" : "ascension:base",
+                     "id" : "ascension:test_stacked_static_spirit",
+                     "op_group" : 0,
+                     "stat" : "ascension:spirit",
+                     "value" : 30
+                  }
+               ]
+            },
+            {
+               "predicate" : {
+                  "condition" : {
+                     "sister" : "ascension:ecs_entities/test/cond_a",
+                     "type" : "ascension:sister_entity"
+                  },
+                  "else" : 0,
+                  "then" : 2,
+                  "type" : "ascension:conditional_number"
+               },
+               "stats" : [
+                  {
+                     "flat" : true,
+                     "group" : "ascension:base",
+                     "id" : "ascension:test_stacked_dynamic_spirit",
+                     "op_group" : 0,
+                     "stat" : "ascension:spirit",
+                     "value" : 50
+                  }
+               ]
+            }
+         ],
+         "type" : "ascension:on_added/stat_growth"
+      }
+   ]
+}

@@ -1,0 +1,17 @@
+{
+   "components" : [
+      {
+         "predicate" : 1,
+         "stats" : [
+            {
+               "flat" : true,
+               "group" : "ascension:base",
+               "op_group" : 0,
+               "stat" : "ascension:spirit",
+               "value" : 5
+            }
+         ],
+         "type" : "ascension:on_added/stat_growth"
+      }
+   ]
+}

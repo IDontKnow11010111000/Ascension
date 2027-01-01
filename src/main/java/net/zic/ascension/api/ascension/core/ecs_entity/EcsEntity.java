@@ -8,20 +8,22 @@ import net.zic.ascension.impl.core.component.MultiEvolutionComponent;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Collection;
+import java.util.Map;
 
 public class EcsEntity {
     private final Optional<List<Identifier>> extendsEntities;
-    private final List<EcsComponent<?>> components;
+    private final Map<Identifier, EcsComponent<?>> components;
     private final boolean hasAddEntities;
     private final boolean hasAutoEvolution;
 
-    public EcsEntity(Optional<List<Identifier>> extendsEntities, List<EcsComponent<?>> components) {
+    public EcsEntity(Optional<List<Identifier>> extendsEntities, Map<Identifier, EcsComponent<?>> components) {
         this.extendsEntities = extendsEntities;
         this.components = components;
 
         boolean addFlag = false;
         boolean autoEvoFlag = false;
-        for (EcsComponent<?> component : components) {
+        for (EcsComponent<?> component : components.values()) {
             if (component instanceof AddEcsEntitiesComponent) {
                 addFlag = true;
             } else if (component instanceof MultiEvolutionComponent evo && !evo.isManual()) {
@@ -32,12 +34,12 @@ public class EcsEntity {
         this.hasAutoEvolution = autoEvoFlag;
     }
 
-    public Optional<List<Identifier>> getExtends() {
-        return extendsEntities;
+    public Collection<EcsComponent<?>> getComponents() {
+        return components.values();
     }
 
-    public List<EcsComponent<?>> getComponents() {
-        return components;
+    public Optional<List<Identifier>> getExtends() {
+        return extendsEntities;
     }
 
     public boolean hasAddEntities() {
@@ -49,11 +51,10 @@ public class EcsEntity {
     }
 
     @SuppressWarnings("unchecked")
-    public <E extends EcsComponentData, T extends EcsComponent<E>> Optional<T> getComponent(Class<T> componentClass) {
-        for (EcsComponent<?> rawComponent : getComponents()) {
-            if (componentClass.isInstance(rawComponent)) {
-                return Optional.of((T) rawComponent);
-            }
+    public <E extends EcsComponentData, T extends EcsComponent<E>> Optional<T> getComponent(Class<T> componentClass,
+            Identifier id) {
+        if (componentClass.isInstance(components.get(id))) {
+            return Optional.of((T) components.get(id));
         }
 
         return Optional.empty();

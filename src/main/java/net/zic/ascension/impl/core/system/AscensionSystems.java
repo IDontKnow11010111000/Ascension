@@ -44,8 +44,6 @@ public final class AscensionSystems {
                 "item/food_system");
         public static Identifier SINGLE_USE_SYSTEM = Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID,
                 "item/single_use_system");
-        public static Identifier ITEM_REQUIREMENT_SYSTEM = Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID,
-                "item/item_requirement_system");
         public static Identifier TRANSFER_SYSTEM = Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID,
                 "item/transfer_system");
 
@@ -54,8 +52,6 @@ public final class AscensionSystems {
         public ItemSystems() {
             SystemRegistry
                     .register(SystemRegistry.ITEM_SYSTEMS, TRANSFER_SYSTEM, new TransferSystem());
-            SystemRegistry
-                    .register(SystemRegistry.ITEM_SYSTEMS, ITEM_REQUIREMENT_SYSTEM, new ItemRequirementSystem());
             SystemRegistry
                     .register(SystemRegistry.ITEM_SYSTEMS, FOOD_SYSTEM, new FoodSystem());
             SystemRegistry

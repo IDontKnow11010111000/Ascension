@@ -20,7 +20,8 @@ public final class TranslationSystem {
         Map<String, String> seenKeys = new java.util.HashMap<>();
 
         EcsRegistries.ECS_ENTITY_REGISTRY.listElements().forEach(source -> {
-            Optional<TranslationComponent> component = source.value().getComponent(TranslationComponent.class);
+            Optional<TranslationComponent> component = source.value().getComponent(TranslationComponent.class,
+                    AscensionCraft.prefix("translation"));
 
             if (component.isPresent()) {
                 Map<String, Component> translations = component.get().getTranslations().get(lang);
@@ -47,7 +48,8 @@ public final class TranslationSystem {
         List<String> languages = new ArrayList<>();
 
         entities.forEach(entity -> {
-            var translationComponent = entity.value().getComponent(TranslationComponent.class);
+            var translationComponent = entity.value().getComponent(TranslationComponent.class,
+                    AscensionCraft.prefix("translation"));
             if (translationComponent.isPresent()) {
                 translationComponent.get().getTranslations().keySet().forEach(lang -> {
                     if (!languages.contains(lang)) {

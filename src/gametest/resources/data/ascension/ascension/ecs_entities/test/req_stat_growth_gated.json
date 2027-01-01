@@ -1,0 +1,33 @@
+{
+  "components": [
+    {
+      "type": "ascension:requirement",
+      "condition": {
+        "type": "ascension:sister_entity",
+        "sister": "ascension:ecs_entities/test/cond_a"
+      }
+    },
+    {
+      "type": "ascension:on_added/stat_growth",
+      "stats": [
+        {
+          "id": "ascension:test_req_stat_growth_spirit",
+          "group": "ascension:test_growth_gated",
+          "stat": "ascension:spirit",
+          "op_group": 0,
+          "value": 1.0,
+          "flat": true
+        }
+      ],
+      "predicate": {
+        "type": "ascension:conditional_number",
+        "condition": {
+          "type": "ascension:sister_entity",
+          "sister": "ascension:ecs_entities/test/cond_b"
+        },
+        "then": 10.0,
+        "else": 2.0
+      }
+    }
+  ]
+}

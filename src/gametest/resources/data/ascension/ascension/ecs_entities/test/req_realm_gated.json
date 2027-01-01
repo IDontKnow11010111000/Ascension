@@ -1,0 +1,16 @@
+{
+  "components": [
+    {
+      "type": "ascension:requirement",
+      "condition": {
+        "type": "ascension:number_comparison",
+        "op": ">=",
+        "predicate": {
+          "type": "ascension:legacy/path_major_realm",
+          "path": "ascension:foundation/essence"
+        },
+        "target": 1.0
+      }
+    }
+  ]
+}

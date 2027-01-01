@@ -41,8 +41,10 @@ import net.zic.ascension.impl.core.predicate.legacy.PathMinorRealmPredicate;
 import net.zic.ascension.impl.core.predicate.legacy.PathStageNumberPredicate;
 import net.zic.zenithlib.stats.Stat;
 import net.zic.zenithlib.stats.ZenithStatHelper;
+import net.zic.ascension.impl.core.component.on_added.StatGrowthComponent;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
 
@@ -1513,7 +1515,7 @@ public final class EcsComponentAndPredicateGameTests {
 
         var dynamicEntity = new net.zic.ascension.api.ascension.core.ecs_entity.EcsEntity(
                 Optional.empty(),
-                List.of(multiGrowth));
+                Map.of(StatGrowthComponent.getIdentifier(), multiGrowth));
         var dynamicInstance = EcsEntityInstance.create(
                 multiEntityId,
                 dynamicEntity,
@@ -1640,7 +1642,7 @@ public final class EcsComponentAndPredicateGameTests {
         Identifier decodedEntityId = id("test/decoded_multi_growth");
         var decodedEntity = new net.zic.ascension.api.ascension.core.ecs_entity.EcsEntity(
                 Optional.empty(),
-                List.of(multiParsed));
+                Map.of(StatGrowthComponent.getIdentifier(), multiParsed));
         var access = helper.getLevel().registryAccess();
         var serverInst = EcsEntityInstance.create(decodedEntityId, decodedEntity, access);
         holder.addEcsEntity(serverInst);

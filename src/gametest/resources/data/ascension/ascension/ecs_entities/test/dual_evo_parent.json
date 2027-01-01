@@ -1,0 +1,25 @@
+{
+  "components": [
+    {
+      "type": "ascension:multi_evolution",
+      "required_entities": [],
+      "target_entity": "ascension:ecs_entities/test/dual_evo_branch_1",
+      "condition": {
+        "type": "ascension:sister_entity",
+        "sister": "ascension:ecs_entities/test/cond_a"
+      },
+      "manual": false
+    },
+    {
+      "type": "ascension:multi_evolution",
+      "required_entities": [],
+      "target_entity": "ascension:ecs_entities/test/dual_evo_branch_2",
+      "condition": {
+        "type": "ascension:sister_entity",
+        "sister": "ascension:ecs_entities/test/cond_a"
+      },
+      "manual": false
+    }
+  ]
+}
+

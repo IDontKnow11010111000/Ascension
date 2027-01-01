@@ -1,0 +1,24 @@
+{
+  "components": [
+    {
+      "type": "ascension:multi_evolution",
+      "required_entities": [],
+      "target_entity": "ascension:ecs_entities/test/vis_chain_b",
+      "condition": {
+        "type": "ascension:all_of",
+        "predicates": [
+          {
+            "type": "ascension:sister_entity",
+            "sister": "ascension:ecs_entities/test/vis_chain_a"
+          },
+          {
+            "type": "ascension:sister_entity",
+            "sister": "ascension:ecs_entities/test/cond_a"
+          }
+        ]
+      },
+      "manual": false
+    }
+  ]
+}
+
