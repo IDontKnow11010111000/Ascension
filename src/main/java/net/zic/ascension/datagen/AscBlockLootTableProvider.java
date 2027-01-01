@@ -8,6 +8,7 @@ import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.zic.ascension.api.ascension.core.EcsRegistries;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
@@ -32,7 +33,14 @@ import net.zic.ascension.common.item.ModItems;
 import net.zic.ascension.common.herbs.HerbDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import org.jspecify.annotations.NullMarked;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.Blocks;
+import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntity;
+import net.zic.ascension.impl.core.component.block.BlockBehaviorComponent;
+import net.zic.ascension.impl.core.component.block.BlockComponent;
 
+import java.util.Optional;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -64,8 +72,10 @@ public class AscBlockLootTableProvider extends BlockLootSubProvider {
                 createOreDrop(ModBlocks.FROST_SILVER_ORE.get(), ModItems.RAW_FROST_SILVER.get()));
         add(ModBlocks.JADE_ORE.get(),
                 createMultipleOreDrops(ModBlocks.JADE_ORE.get(), ModItems.JADE.get(), 1, 4)
-                        // Rare secondary drop; no silk touch so the ore can't be re-placed and re-mined for rolls
-                        .withPool(AscAddedLootTableProvider.bloodlinePool(AscensionCraft.prefix("2_profound/jade_cicada_bloodline"), 5, 9)
+                        // Rare secondary drop; no silk touch so the ore can't be re-placed and re-mined
+                        // for rolls
+                        .withPool(AscAddedLootTableProvider
+                                .bloodlinePool(AscensionCraft.prefix("2_profound/jade_cicada_bloodline"), 5, 9)
                                 .when(doesNotHaveSilkTouch())
                                 .when(LootItemRandomChanceCondition.randomChance(0.01f))));
 
@@ -74,12 +84,7 @@ public class AscBlockLootTableProvider extends BlockLootSubProvider {
 
         add(ModBlocks.SPIRIT_STONE_CLUSTER.get(), LootTable.lootTable());
 
-
-
-        //Key Blocks
-
-
-
+        // Key Blocks
 
         add(ModBlocks.JADE_DEW_GRASS_CROP.get(), createSeedHerbDrops(
                 ModBlocks.JADE_DEW_GRASS_CROP.get(),
@@ -87,68 +92,59 @@ public class AscBlockLootTableProvider extends BlockLootSubProvider {
                 ModItems.JADE_DEW_GRASS_SEEDS.get(),
                 1, 2,
                 1,
-                0.35F
-        ));
+                0.35F));
 
         add(ModBlocks.GINSENG_CROP.get(), createDirectHerbDrops(
                 ModBlocks.GINSENG_CROP.get(),
                 ModItems.GINSENG.get(),
                 1, 2,
-                0.0F
-        ));
+                0.0F));
 
         add(ModBlocks.FIRE_GINSENG_CROP.get(), createDirectHerbDrops(
                 ModBlocks.FIRE_GINSENG_CROP.get(),
                 ModItems.FIRE_GINSENG.get(),
                 1, 1,
-                0.25F
-        ));
+                0.25F));
 
         add(ModBlocks.SNOW_GINSENG_CROP.get(), createDirectHerbDrops(
                 ModBlocks.SNOW_GINSENG_CROP.get(),
                 ModItems.SNOW_GINSENG.get(),
                 1, 1,
-                0.25F
-        ));
+                0.25F));
         add(ModBlocks.NINE_SUN_FIRE_ROOT_CROP.get(), createDirectHerbDrops(
                 ModBlocks.NINE_SUN_FIRE_ROOT_CROP.get(),
                 ModItems.NINE_SUN_FIRE_ROOT.get(),
                 1, 1,
-                0.15F
-        ));
+                0.15F));
         add(ModBlocks.MOONWELL_JADE_LOTUS_CROP.get(), createVariantDirectHerbDrops(
                 ModBlocks.MOONWELL_JADE_LOTUS_CROP.get(),
                 ModItems.MOONWELL_JADE_LOTUS.get(),
                 ModItems.FROSTGLASS_LOTUS.get(),
                 1, 1,
-                0.10F
-        ));
+                0.10F));
         add(ModBlocks.LOTUS_PAD_SUPPORT.get(), LootTable.lootTable().withPool(
                 LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1.0F))
-                        .add(LootItem.lootTableItem(Items.LILY_PAD))
-        ));
+                        .add(LootItem.lootTableItem(Items.LILY_PAD))));
         add(ModBlocks.WHITE_JADE_ORCHID_CROP.get(), createDirectHerbDrops(
                 ModBlocks.WHITE_JADE_ORCHID_CROP.get(),
                 ModItems.WHITE_JADE_ORCHID.get(),
                 1, 1,
-                0.25F
-        ));
+                0.25F));
 
         add(ModBlocks.LINGZHI_MUSHROOM_B.get(),
-                createSingleItemTableWithSilkTouch(ModBlocks.LINGZHI_MUSHROOM_B.get(), ModItems.LINGZHI_MUSHROOM.get()));
+                createSingleItemTableWithSilkTouch(ModBlocks.LINGZHI_MUSHROOM_B.get(),
+                        ModItems.LINGZHI_MUSHROOM.get()));
         add(ModBlocks.BLOOD_LINGZHI_MUSHROOM_B.get(),
-                createSingleItemTableWithSilkTouch(ModBlocks.BLOOD_LINGZHI_MUSHROOM_B.get(), ModItems.BLOOD_LINGZHI_MUSHROOM.get()));
+                createSingleItemTableWithSilkTouch(ModBlocks.BLOOD_LINGZHI_MUSHROOM_B.get(),
+                        ModItems.BLOOD_LINGZHI_MUSHROOM.get()));
 
         add(ModBlocks.PEACH_POD.get(), createPodHerbDrops(ModBlocks.PEACH_POD.get(), 1, 3));
 
         add(ModBlocks.HEAVENLY_THUNDER_PEACH_POD.get(),
                 createPodHerbDrops(ModBlocks.HEAVENLY_THUNDER_PEACH_POD.get(), 1, 2));
 
-
-
-
-        //Trees
+        // Trees
         dropSelf(ModBlocks.PEACH_LOG.get());
         dropSelf(ModBlocks.PEACH_WOOD.get());
         dropSelf(ModBlocks.STRIPPED_PEACH_LOG.get());
@@ -168,7 +164,8 @@ public class AscBlockLootTableProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.PEACH_SAPLING.get());
 
         add(ModBlocks.POTTED_PEACH_SAPLING.get(), createPotFlowerItemTable(ModBlocks.PEACH_SAPLING.get()));
-        add(ModBlocks.PEACH_LEAVES.get(), block -> createLeavesDrops(block, ModBlocks.PEACH_SAPLING.get(), NORMAL_LEAVES_SAPLING_CHANCES));
+        add(ModBlocks.PEACH_LEAVES.get(),
+                block -> createLeavesDrops(block, ModBlocks.PEACH_SAPLING.get(), NORMAL_LEAVES_SAPLING_CHANCES));
 
         dropSelf(ModBlocks.IRONWOOD_LOG.get());
         dropSelf(ModBlocks.IRONWOOD_WOOD.get());
@@ -186,7 +183,30 @@ public class AscBlockLootTableProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.IRONWOOD_BUTTON.get());
 
         dropSelf(ModBlocks.IRONWOOD_SAPLING.get());
-        add(ModBlocks.IRONWOOD_LEAVES.get(), block -> createLeavesDrops(block, ModBlocks.IRONWOOD_SAPLING.get(), NORMAL_LEAVES_SAPLING_CHANCES));
+        add(ModBlocks.IRONWOOD_LEAVES.get(),
+                block -> createLeavesDrops(block, ModBlocks.IRONWOOD_SAPLING.get(), NORMAL_LEAVES_SAPLING_CHANCES));
+
+        // ECS-registered blocks
+        EcsRegistries.FINALIZED_ENTITIES.forEach((entityId, holder) -> {
+            EcsEntity entity = holder;
+            Optional<BlockComponent> blockOpt = entity.getComponent(BlockComponent.class,
+                    BlockComponent.getIdentifier());
+            if (blockOpt.isEmpty()) {
+                return;
+            }
+            boolean noLootTable = entity
+                    .getComponent(BlockBehaviorComponent.class, BlockBehaviorComponent.getIdentifier())
+                    .map(BlockBehaviorComponent::hasNoLootTable)
+                    .orElse(false);
+            if (noLootTable) {
+                return;
+            }
+            Block block = BuiltInRegistries.BLOCK.getValue(
+                    Identifier.fromNamespaceAndPath(entityId.getNamespace(), blockOpt.get().getBlockName()));
+            if (block != Blocks.AIR) {
+                dropSelf(block);
+            }
+        });
     }
 
     @SuppressWarnings("SameParameterValue")
@@ -197,7 +217,8 @@ public class AscBlockLootTableProvider extends BlockLootSubProvider {
                         .when(podMatureCondition(block))
                         .add(applyExplosionDecay(block,
                                 LootItem.lootTableItem(block.harvestItem())
-                                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(minCount, maxCount))))));
+                                        .apply(SetItemCountFunction
+                                                .setCount(UniformGenerator.between(minCount, maxCount))))));
         return addAncientHerbEssence(table, block, PodHerbBlock.STAGE, block.definition());
     }
 
@@ -208,15 +229,16 @@ public class AscBlockLootTableProvider extends BlockLootSubProvider {
 
         for (int stage = firstMatureStage; stage <= lastMatureStage; stage++) {
             matureStages.add(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
-                    .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(PodHerbBlock.STAGE, stage))
-            );
+                    .setProperties(
+                            StatePropertiesPredicate.Builder.properties().hasProperty(PodHerbBlock.STAGE, stage)));
         }
 
         return AnyOfCondition.anyOf(matureStages.toArray(LootItemCondition.Builder[]::new));
     }
 
     @SuppressWarnings("SameParameterValue")
-    protected LootTable.Builder createSeedHerbDrops(HerbCropBlock block, Item herb, Item seeds, float minHerbs, float maxHerbs, int baseSeeds, float bonusSeedChance) {
+    protected LootTable.Builder createSeedHerbDrops(HerbCropBlock block, Item herb, Item seeds, float minHerbs,
+            float maxHerbs, int baseSeeds, float bonusSeedChance) {
         LootTable.Builder table = LootTable.lootTable()
                 .withPool(immaturePlantingPool(block, seeds))
                 .withPool(matureCountPool(block, herb, minHerbs, maxHerbs));
@@ -232,7 +254,8 @@ public class AscBlockLootTableProvider extends BlockLootSubProvider {
     }
 
     @SuppressWarnings("SameParameterValue")
-    protected LootTable.Builder createDirectHerbDrops(HerbCropBlock block, Item herb, float minHerbs, float maxHerbs, float bonusHerbChance) {
+    protected LootTable.Builder createDirectHerbDrops(HerbCropBlock block, Item herb, float minHerbs, float maxHerbs,
+            float bonusHerbChance) {
         LootTable.Builder table = LootTable.lootTable()
                 .withPool(immaturePlantingPool(block, herb))
                 .withPool(matureCountPool(block, herb, minHerbs, maxHerbs));
@@ -245,7 +268,8 @@ public class AscBlockLootTableProvider extends BlockLootSubProvider {
     }
 
     @SuppressWarnings("SameParameterValue")
-    protected LootTable.Builder createVariantDirectHerbDrops(LilyPadHerbCropBlock block, Item normalHerb, Item rareHerb, float minHerbs, float maxHerbs, float bonusHerbChance) {
+    protected LootTable.Builder createVariantDirectHerbDrops(LilyPadHerbCropBlock block, Item normalHerb, Item rareHerb,
+            float minHerbs, float maxHerbs, float bonusHerbChance) {
         LootTable.Builder table = LootTable.lootTable()
                 .withPool(immaturePlantingPool(block, normalHerb))
                 .withPool(matureVariantCountPool(block, normalHerb, minHerbs, maxHerbs, false))
@@ -258,20 +282,25 @@ public class AscBlockLootTableProvider extends BlockLootSubProvider {
         return addAncientHerbEssence(table, block, HerbCropBlock.STAGE, block.definition());
     }
 
-    private LootTable.Builder addAncientHerbEssence(LootTable.Builder table, Block block, IntegerProperty stage, HerbDefinition definition) {
+    private LootTable.Builder addAncientHerbEssence(LootTable.Builder table, Block block, IntegerProperty stage,
+            HerbDefinition definition) {
         for (int age = 1; age <= definition.maxAgeTier(); age++) {
             int years = definition.ageThreshold(age).years();
-            if (years < 100) continue;
+            if (years < 100)
+                continue;
             float chance = years >= 1000 ? 0.02F : years >= 500 ? 0.01F : 0.00F;
-            table.withPool(AscAddedLootTableProvider.bloodlinePool(AscensionCraft.prefix("3_heaven/spiritual_dryad_bloodline"), 25, 35)
+            table.withPool(AscAddedLootTableProvider
+                    .bloodlinePool(AscensionCraft.prefix("3_heaven/spiritual_dryad_bloodline"), 25, 35)
                     .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
-                            .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(stage, definition.maxGrowthStage() + age)))
+                            .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(stage,
+                                    definition.maxGrowthStage() + age)))
                     .when(LootItemRandomChanceCondition.randomChance(chance)));
         }
         return table;
     }
 
-    private LootPool.Builder matureVariantCountPool(LilyPadHerbCropBlock block, Item item, float minCount, float maxCount, boolean rareVariant) {
+    private LootPool.Builder matureVariantCountPool(LilyPadHerbCropBlock block, Item item, float minCount,
+            float maxCount, boolean rareVariant) {
         return LootPool.lootPool()
                 .setRolls(ConstantValue.exactly(1.0F))
                 .when(matureCondition(block))
@@ -282,7 +311,8 @@ public class AscBlockLootTableProvider extends BlockLootSubProvider {
     }
 
     @SuppressWarnings("SameParameterValue")
-    private LootPool.Builder matureVariantChancePool(LilyPadHerbCropBlock block, Item item, float chance, boolean rareVariant) {
+    private LootPool.Builder matureVariantChancePool(LilyPadHerbCropBlock block, Item item, float chance,
+            boolean rareVariant) {
         return LootPool.lootPool()
                 .setRolls(ConstantValue.exactly(1.0F))
                 .when(matureCondition(block))
@@ -328,8 +358,8 @@ public class AscBlockLootTableProvider extends BlockLootSubProvider {
 
         for (int stage = firstMatureStage; stage <= lastMatureStage; stage++) {
             matureStages.add(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
-                    .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(HerbCropBlock.STAGE, stage))
-            );
+                    .setProperties(
+                            StatePropertiesPredicate.Builder.properties().hasProperty(HerbCropBlock.STAGE, stage)));
         }
 
         return AnyOfCondition.anyOf(matureStages.toArray(LootItemCondition.Builder[]::new));
@@ -346,6 +376,17 @@ public class AscBlockLootTableProvider extends BlockLootSubProvider {
 
     @Override
     protected Iterable<Block> getKnownBlocks() {
-        return ModBlocks.BLOCKS.getEntries().stream().map(Holder::value)::iterator;
+        List<Block> known = new ArrayList<>();
+        ModBlocks.BLOCKS.getEntries().forEach(holder -> known.add(holder.value()));
+        EcsRegistries.FINALIZED_ENTITIES.forEach((entityId, holder) -> {
+            holder.getComponent(BlockComponent.class, BlockComponent.getIdentifier()).ifPresent(blockComp -> {
+                Block block = BuiltInRegistries.BLOCK.getValue(
+                        Identifier.fromNamespaceAndPath(entityId.getNamespace(), blockComp.getBlockName()));
+                if (block != Blocks.AIR) {
+                    known.add(block);
+                }
+            });
+        });
+        return known;
     }
 }

@@ -27,6 +27,7 @@ import net.zic.ascension.common.gui.menus.AscMenuTypes;
 import net.zic.ascension.common.item.ModItems;
 import net.zic.ascension.common.particle.AscensionParticles;
 import net.zic.ascension.common.data_attachements.AscensionAttachments;
+import net.zic.ascension.common.data_components.OriginSourceItemData;
 import net.zic.ascension.common.command.AscensionCommand;
 import net.zic.ascension.common.command.commands.StatDisplayCommand;
 import net.zic.ascension.common.command.commands.AuctionCommand;
@@ -176,12 +177,16 @@ public class AscensionCraft {
 
         AscensionTraitTypes.register(modEventBus);
 
+        // Origin Source data
+        OriginSourceItemData.register(modEventBus);
+
         // tests
         EcsEvolutionGameTests.TEST_FUNCTIONS.register(modEventBus);
         EcsComponentAndPredicateGameTests.TEST_FUNCTIONS.register(modEventBus);
         EcsEdgeCaseGameTests.TEST_FUNCTIONS.register(modEventBus);
         EcsComponentPersistenceGameTests.TEST_FUNCTIONS.register(modEventBus);
         PredicateParityFuzzerGameTests.TEST_FUNCTIONS.register(modEventBus);
+        EcsBlockAndModelGameTests.TEST_FUNCTIONS.register(modEventBus);
     }
 
     public AscensionCraft(IEventBus modEventBus, ModContainer modContainer) {

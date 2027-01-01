@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "ascension:item/test_tinted_spirit_herb",
+    "tints": [
+      {
+        "type": "ascension:constant_tint",
+        "color": 4906624
+      }
+    ]
+  }
+}

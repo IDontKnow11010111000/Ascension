@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "ascension:block/test_formation_node"
+    },
+    "lit=true": {
+      "model": "ascension:block/test_formation_node_on"
+    }
+  }
+}

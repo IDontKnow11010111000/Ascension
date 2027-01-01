@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "ascension:block/test_tinted_spirit_herb_stage0"
+    },
+    "age=1": {
+      "model": "ascension:block/test_tinted_spirit_herb_stage1"
+    },
+    "age=2": {
+      "model": "ascension:block/test_tinted_spirit_herb_stage2"
+    },
+    "age=3": {
+      "model": "ascension:block/test_tinted_spirit_herb_stage3"
+    }
+  }
+}

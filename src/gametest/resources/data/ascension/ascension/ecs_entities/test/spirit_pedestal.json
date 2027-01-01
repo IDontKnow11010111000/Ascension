@@ -1,0 +1,54 @@
+{
+  "abstract": false,
+  "components": [
+    {
+      "type": "ascension:registration",
+      "system_order": [
+        "ascension:block_system"
+      ]
+    },
+    {
+      "type": "ascension:block/block",
+      "block_name": "test_spirit_pedestal",
+      "has_item": true
+    },
+    {
+      "type": "ascension:block/block_entity",
+      "tick_server": false,
+      "tick_client": false
+    },
+    {
+      "type": "ascension:block/strength",
+      "destroy_time": 2.0,
+      "explosion_resistance": 10.0
+    },
+    {
+      "type": "ascension:base_model",
+      "kind": "block",
+      "block_shape": "cube_bottom_top",
+      "textures": {
+        "top": "minecraft:block/lodestone_top",
+        "side": "minecraft:block/lodestone_side",
+        "bottom": "minecraft:block/chiseled_deepslate"
+      },
+      "block_tints": [
+        {
+          "type": "ascension:lerp_tint",
+          "predicate": {
+            "type": "ascension:block_entity_predicate",
+            "predicate": {
+              "type": "ascension:bool_to_number",
+              "predicate": {
+                "type": "ascension:legacy/sister_entity",
+                "sister": "ascension:ecs_entities/test/cond_a"
+              }
+            }
+          },
+          "start": "#64748B",
+          "end": "#38BDF8"
+        }
+      ]
+    }
+  ]
+}
+

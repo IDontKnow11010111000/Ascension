@@ -1,0 +1,30 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "ascension:item/test_tinted_relic_blade",
+    "tints": [
+      {
+        "type": "ascension:constant_tint",
+        "color": 16777215
+      },
+      {
+        "type": "ascension:gradient_tint",
+        "colors": [
+          {
+            "color": 3718648,
+            "pos": 0.0
+          },
+          {
+            "color": 11032055,
+            "pos": 0.5
+          },
+          {
+            "color": 16007006,
+            "pos": 1.0
+          }
+        ],
+        "predicate": 0.5
+      }
+    ]
+  }
+}

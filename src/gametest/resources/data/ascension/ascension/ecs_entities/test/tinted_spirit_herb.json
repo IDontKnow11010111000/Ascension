@@ -1,0 +1,67 @@
+{
+  "components": [
+    {
+      "type": "ascension:registration",
+      "system_order": [
+        "ascension:block_system"
+      ]
+    },
+    {
+      "type": "ascension:block/block",
+      "block_name": "test_tinted_spirit_herb",
+      "has_item": true
+    },
+    {
+      "type": "ascension:block/strength",
+      "instabreak": true
+    },
+    {
+      "type": "ascension:block/collision",
+      "no_collision": true
+    },
+    {
+      "type": "ascension:block/offset",
+      "offset_type": "xz"
+    },
+    {
+      "type": "ascension:block/behavior",
+      "random_ticks": true,
+      "sound_type": "crop"
+    },
+    {
+      "type": "ascension:block/state_properties",
+      "properties": [
+        { "name": "age", "kind": "int", "min": 0, "max": 3, "default": "0" }
+      ]
+    },
+    {
+      "type": "ascension:base_model",
+      "kind": "block",
+      "block_shape": "tinted_crop",
+      "property": "age",
+      "max_stage": 3,
+      "textures": {
+        "stage0": "minecraft:block/wheat_stage0",
+        "stage1": "minecraft:block/wheat_stage2",
+        "stage2": "minecraft:block/wheat_stage5",
+        "stage3": "minecraft:block/wheat_stage7",
+        "item": "minecraft:item/wheat"
+      },
+      "tints": [
+        { "type": "ascension:constant_tint", "color": "#4ADE80" }
+      ],
+      "block_tints": [
+        {
+          "type": "ascension:lerp_tint",
+          "predicate": {
+            "type": "ascension:state_property",
+            "property": "age",
+            "max": 3.0
+          },
+          "start": "#86EFAC",
+          "end": "#F59E0B"
+        }
+      ]
+    }
+  ]
+}

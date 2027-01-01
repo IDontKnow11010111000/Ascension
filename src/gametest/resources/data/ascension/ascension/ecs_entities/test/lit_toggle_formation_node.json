@@ -1,0 +1,43 @@
+{
+  "components": [
+    {
+      "type": "ascension:registration",
+      "system_order": [
+        "ascension:block_system"
+      ]
+    },
+    {
+      "type": "ascension:block/block",
+      "block_name": "test_formation_node",
+      "has_item": true
+    },
+    {
+      "type": "ascension:block/strength",
+      "destroy_time": 2.0,
+      "explosion_resistance": 12.0,
+      "requires_correct_tool": true
+    },
+    {
+      "type": "ascension:block/light",
+      "light_level": 14,
+      "property": "lit"
+    },
+    {
+      "type": "ascension:block/state_properties",
+      "properties": [
+        { "name": "lit", "kind": "bool", "default": "false" },
+        { "name": "element", "kind": "enum", "values": ["fire", "water", "wood"], "default": "fire" }
+      ]
+    },
+    {
+      "type": "ascension:base_model",
+      "kind": "block",
+      "block_shape": "lit_toggle",
+      "property": "lit",
+      "textures": {
+        "off": "minecraft:block/chiseled_deepslate",
+        "on": "minecraft:block/sea_lantern"
+      }
+    }
+  ]
+}

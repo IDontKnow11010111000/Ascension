@@ -9,7 +9,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.zic.ascension.api.ascension.core.predicate.PredicateCompiler;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
-import net.zic.ascension.api.ascension.core.source.AscensionOriginSourceHelper;
 import net.zic.ascension.client.color.TintColorCodec;
 import net.zic.ascension.impl.core.predicate.Operand;
 import org.jetbrains.annotations.Nullable;
@@ -28,7 +27,7 @@ public record EcsLerpTintSource(
 
     @Override
     public int calculate(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity) {
-        OriginSource source = entity != null ? AscensionOriginSourceHelper.getEntitySource(entity) : null;
+        OriginSource source = ItemTintOriginResolver.resolve(stack, level, entity);
         float t = (float) PredicateCompiler.compileOperand(predicate).eval(source, null);
         return TintColorCodec.lerpArgb(t, start, end, useAlpha);
     }

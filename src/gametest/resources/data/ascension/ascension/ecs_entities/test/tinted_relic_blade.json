@@ -1,0 +1,33 @@
+{
+  "components": [
+    {
+      "type": "ascension:registration",
+      "system_order": [
+        "ascension:item_system"
+      ]
+    },
+    {
+      "type": "ascension:item/item",
+      "item_name": "test_tinted_relic_blade",
+      "stack_size": 1
+    },
+    {
+      "type": "ascension:base_model",
+      "kind": "flat",
+      "handheld": true,
+      "layers": [
+        "minecraft:item/iron_sword",
+        "minecraft:item/blaze_powder"
+      ],
+      "tints": [
+        { "type": "ascension:constant_tint", "color": "#FFFFFF" },
+        {
+          "type": "ascension:gradient_tint",
+          "predicate": 0.5,
+          "colors": ["#38BDF8", "#A855F7", "#F43F5E"]
+        }
+      ]
+    }
+  ]
+}
+

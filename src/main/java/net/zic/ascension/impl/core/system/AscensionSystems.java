@@ -61,6 +61,14 @@ public final class AscensionSystems {
         }
     }
 
+    public static final class BlockSystems {
+        public static final BaseBlockSystem BASE_BLOCK_SYSTEM = new BaseBlockSystem();
+    }
+
+    public static final class BlockEntitySystems {
+        public static final BaseBlockEntitySystem BASE_BLOCK_ENTITY_SYSTEM = new BaseBlockEntitySystem();
+    }
+
     public final class OnAddedSystems {
         public static Identifier DEBUG_ON_ADDED_SYSTEM = AscensionCraft.prefix("on_added/debug");
         public static Identifier EVOLUTION_SYSTEM = AscensionCraft.prefix("on_added/evolution");
@@ -89,10 +97,14 @@ public final class AscensionSystems {
     public final class RegistrationSystems {
         public static Identifier BASE_ITEM_SYSTEM = Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID,
                 "item_system");
+        public static Identifier BASE_BLOCK_SYSTEM = Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID,
+                "block_system");
 
         public RegistrationSystems() {
             SystemRegistry.register(SystemRegistry.REGISTRATION_SYSTEMS, BASE_ITEM_SYSTEM,
                     ItemSystems.BASE_ITEM_SYSTEM);
+            SystemRegistry.register(SystemRegistry.REGISTRATION_SYSTEMS, BASE_BLOCK_SYSTEM,
+                    BlockSystems.BASE_BLOCK_SYSTEM);
         }
     }
 }

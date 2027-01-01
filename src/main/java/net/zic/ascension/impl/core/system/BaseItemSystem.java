@@ -1,5 +1,6 @@
 package net.zic.ascension.impl.core.system;
 
+import net.zic.ascension.impl.core.component.block.BlockComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
@@ -35,7 +36,11 @@ public final class BaseItemSystem implements RegistrationSystem {
     @Override
     public void onRegister(Identifier name, EcsEntity source) {
         Optional<ItemComponent> component = source.getComponent(ItemComponent.class,
-                AscensionCraft.prefix("base_item"));
+                ItemComponent.getIdentifier());
+
+        if (source.getComponent(BlockComponent.class, BlockComponent.getIdentifier()).isPresent()) {
+            return;
+        }
 
         if (component.isPresent()) {
             String item_name = component.get().getItemName();
@@ -67,7 +72,7 @@ public final class BaseItemSystem implements RegistrationSystem {
         }
 
         Optional<ItemUseComponent> component = holder.get().value().getComponent(ItemUseComponent.class,
-                AscensionCraft.prefix("base_item"));
+                ItemUseComponent.getIdentifier());
 
         if (component.isPresent()) {
             for (Identifier id : component.get().getUseOrder()) {

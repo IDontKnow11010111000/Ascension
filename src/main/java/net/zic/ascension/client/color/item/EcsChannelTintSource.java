@@ -10,7 +10,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.zic.ascension.api.ascension.core.predicate.PredicateCompiler;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
-import net.zic.ascension.api.ascension.core.source.AscensionOriginSourceHelper;
 import net.zic.ascension.impl.core.predicate.Operand;
 import org.jetbrains.annotations.Nullable;
 
@@ -37,7 +36,7 @@ public record EcsChannelTintSource(
 
     @Override
     public int calculate(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity) {
-        OriginSource source = entity != null ? AscensionOriginSourceHelper.getEntitySource(entity) : null;
+        OriginSource source = ItemTintOriginResolver.resolve(stack, level, entity);
         int red = toByte(PredicateCompiler.compileOperand(r).eval(source, null), normalized);
         int green = toByte(PredicateCompiler.compileOperand(g).eval(source, null), normalized);
         int blue = toByte(PredicateCompiler.compileOperand(b).eval(source, null), normalized);

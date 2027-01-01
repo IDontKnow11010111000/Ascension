@@ -139,6 +139,10 @@ public class AscensionOriginSourceHelper {
         return source.getDataSource(dataSource);
     }
 
+    public static void ensureEcsDataSource(OriginSource source) {
+        getEcsEntityHolder(source);
+    }
+
     protected static EcsEntityHolder getEcsEntityHolder(OriginSource source) {
         return getOrCreate(source, CoreDataSources.ECS_ENTITY_DATA_SOURCE.get());
     }
