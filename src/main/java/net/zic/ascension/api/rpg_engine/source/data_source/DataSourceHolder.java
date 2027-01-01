@@ -2,6 +2,7 @@ package net.zic.ascension.api.rpg_engine.source.data_source;
 
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.storage.ValueInput;
@@ -9,16 +10,18 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.zic.ascension.api.rpg_engine.RPGEngineRegistries;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 
-public record DataSourceHolder<T extends DataSourceInstance<? extends DataSource<T>>>(DataSource<T> dataSource, T dataSourceInstance) {
+public record DataSourceHolder<T extends DataSourceInstance<? extends DataSource<T>>>(DataSource<T> dataSource,
+        T dataSourceInstance) {
     public Identifier getDataSourceKey() {
         return RPGEngineRegistries.DATA_SOURCE_REGISTRY.getKey(dataSource);
 
     }
 
     public static DataSource<?> getDataSource(Identifier key) {
-        return RPGEngineRegistries.DATA_SOURCE_REGISTRY.containsKey(key) ? RPGEngineRegistries.DATA_SOURCE_REGISTRY.getValue(key) : null;
+        return RPGEngineRegistries.DATA_SOURCE_REGISTRY.containsKey(key)
+                ? RPGEngineRegistries.DATA_SOURCE_REGISTRY.getValue(key)
+                : null;
     }
-
 
     public LoadPriority loadPriority() {
         return dataSource.loadPriority();
@@ -42,7 +45,8 @@ public record DataSourceHolder<T extends DataSourceInstance<? extends DataSource
         dataSource.onRemoved(source, dataSourceInstance);
     }
 
-    //called before finished loading, can safely be used for any finalized operations on other data sources
+    // called before finished loading, can safely be used for any finalized
+    // operations on other data sources
     public void preFinishedLoading(OriginSource source) {
         dataSource.preFinishedLoading(source, dataSourceInstance);
     }
@@ -57,14 +61,26 @@ public record DataSourceHolder<T extends DataSourceInstance<? extends DataSource
         dataSource.finishedLoading(source, dataSourceInstance);
     }
 
-    //called when the data source is added to the origin source, or a new entity holds the origin
+    // called when the data source is added to the origin source, or a new entity
+    // holds the origin
     public void applyToEntity(LivingEntity entity) {
         dataSource.applyToEntity(entity, dataSourceInstance);
     }
 
-    //called when either an entity is detached from an origin or the data source is removed from the origin
+    // called when either an entity is detached from an origin or the data source is
+    // removed from the origin
     public void removeFromEntity(LivingEntity entity) {
         dataSource.removeFromEntity(entity, dataSourceInstance);
+    }
+
+    // Same as the entity ones, just for block entities
+    public void applyToBlockEntity(BlockEntity blockEntity) {
+        dataSource.applyToBlockEntity(blockEntity, dataSourceInstance);
+    }
+
+    // Same as the entity ones, just for block entities
+    public void removeFromBlockEntity(BlockEntity blockEntity) {
+        dataSource.removeFromBlockEntity(blockEntity, dataSourceInstance);
     }
 
     public void write(ValueOutput output, RegistryAccess access) {
@@ -75,25 +91,28 @@ public record DataSourceHolder<T extends DataSourceInstance<? extends DataSource
     ;
 
     public void encode(ByteBuf buf, RegistryAccess access, boolean fullPatch) {
-        if(dataSource.syncHandler(fullPatch) == null) return;
+        if (dataSource.syncHandler(fullPatch) == null)
+            return;
         dataSource.syncHandler(fullPatch).encode(dataSourceInstance, buf, access);
     }
-
 
     public void decode(ByteBuf buf, RegistryAccess access, boolean fullPatch) {
         dataSource.syncHandler(fullPatch).decode(dataSourceInstance, buf, access);
     }
 
-    public static DataSourceHolder<?> decode(Identifier identifier, ByteBuf buf, RegistryAccess access, boolean fullPatch) {
+    public static DataSourceHolder<?> decode(Identifier identifier, ByteBuf buf, RegistryAccess access,
+            boolean fullPatch) {
         DataSource<?> dataSource = getDataSource(identifier);
-        if (dataSource == null) return null;
+        if (dataSource == null)
+            return null;
 
         return dataSource.createHolder(buf, access, fullPatch);
     }
 
     public static DataSourceHolder<?> load(ValueInput input, RegistryAccess access) {
         DataSource<?> dataSource = getDataSource(Identifier.parse(input.getStringOr("source_id", "none")));
-        if (dataSource == null) return null;
+        if (dataSource == null)
+            return null;
         return dataSource.createHolder(input.childOrEmpty("data"), access);
     }
 }

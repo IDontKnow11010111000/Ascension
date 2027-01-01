@@ -1,5 +1,7 @@
 package net.zic.ascension.api.ascension.core.source;
 
+import net.zic.ascension.impl.core.entity.SimpleAscensionBlockEntityData;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.zic.ascension.api.ascension.core.component.EcsComponentInstance;
 import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntityDataSource;
 import net.zic.ascension.impl.core.component.MultiEvolutionComponent;
@@ -102,6 +104,25 @@ public class AscensionOriginSourceHelper {
         return entity.getData(AscensionAttachments.SIMPLE_ENTITY_DATA).getSource();
     }
 
+    /**
+     * Resolves the origin source for a block entity.
+     */
+    public static @Nullable OriginSource getBlockEntitySource(BlockEntity blockEntity) {
+        if (blockEntity == null || !blockEntity.hasData(AscensionAttachments.SIMPLE_BLOCK_ENTITY_DATA)) {
+            return null;
+        }
+        SimpleAscensionBlockEntityData data = blockEntity.getData(AscensionAttachments.SIMPLE_BLOCK_ENTITY_DATA);
+        return data != null ? data.getSource() : null;
+    }
+
+    public static OriginSource getOrCreateBlockEntitySource(BlockEntity blockEntity) {
+        SimpleAscensionBlockEntityData data = blockEntity.getData(AscensionAttachments.SIMPLE_BLOCK_ENTITY_DATA);
+        OriginSource source = data.getSource();
+        if (!source.isAttachedToBlockEntity(blockEntity)) {
+            source.attachToBlockEntity(blockEntity);
+        }
+        return source;
+    }
     // ──Holder Access────────────────────────────────────────────────────────
 
     /**
@@ -1734,6 +1755,12 @@ public class AscensionOriginSourceHelper {
             if (holder == null)
                 continue;
             holder.getData().markDirty(patch, false);
+        }
+        for (BlockEntity blockEntity : source.getAttachedBlockEntities()) {
+            if (blockEntity.hasData(AscensionAttachments.SIMPLE_BLOCK_ENTITY_DATA)) {
+                blockEntity.syncData(AscensionAttachments.SIMPLE_BLOCK_ENTITY_DATA);
+                blockEntity.setChanged();
+            }
         }
 
     }

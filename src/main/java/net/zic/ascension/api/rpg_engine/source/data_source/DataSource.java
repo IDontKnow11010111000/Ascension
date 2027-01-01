@@ -1,5 +1,6 @@
 package net.zic.ascension.api.rpg_engine.source.data_source;
 
+import net.minecraft.world.level.block.entity.BlockEntity;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.entity.LivingEntity;
@@ -62,6 +63,16 @@ public interface DataSource<T extends DataSourceInstance<? extends DataSource<T>
     // called when either an entity is detached from an origin or the data source is
     // removed from the origin
     void removeFromEntity(LivingEntity entity, T instance);
+
+    // called when the data source is added to the origin source, or a new block
+    // entity
+    default void applyToBlockEntity(BlockEntity blockEntity, T instance) {
+    }
+
+    // called when the data source is removed from the origin source, or a new block
+    // entity
+    default void removeFromBlockEntity(BlockEntity blockEntity, T instance) {
+    }
 
     T newInstance(RegistryAccess access);
 

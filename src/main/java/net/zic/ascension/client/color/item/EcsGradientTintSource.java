@@ -65,7 +65,7 @@ public record EcsGradientTintSource(
             return TintColorCodec.applyAlphaMode(stops.getFirst().color(), useAlpha);
         }
 
-        OriginSource source = entity != null ? AscensionOriginSourceHelper.getOriginSource(entity) : null;
+        OriginSource source = entity != null ? AscensionOriginSourceHelper.getEntitySource(entity) : null;
         float t = Math.clamp((float) PredicateCompiler.compileOperand(predicate).eval(source, null), 0.0f, 1.0f);
 
         if (t <= stops.getFirst().pos()) {

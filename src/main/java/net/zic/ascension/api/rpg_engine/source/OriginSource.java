@@ -1,5 +1,6 @@
 package net.zic.ascension.api.rpg_engine.source;
 
+import net.minecraft.world.level.block.entity.BlockEntity;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
@@ -49,6 +50,7 @@ public class OriginSource implements StatProvider {
     private final HashSet<Stat> dirtyEntityStats = new HashSet<>();
 
     private final HashSet<LivingEntity> attachedEntities = new HashSet<>();
+    private final Set<BlockEntity> attachedBlockEntities = Collections.newSetFromMap(new WeakHashMap<>());
 
     private String process;
 
@@ -152,6 +154,34 @@ public class OriginSource implements StatProvider {
         return attachedEntities.contains(entity);
     }
 
+    public void attachToBlockEntity(BlockEntity blockEntity) {
+        if (blockEntity == null || attachedBlockEntities.contains(blockEntity)) {
+            return;
+        }
+        attachedBlockEntities.add(blockEntity);
+        for (DataSourceHolder<?> instance : dataSources.values()) {
+            instance.applyToBlockEntity(blockEntity);
+        }
+    }
+
+    public void detachFromBlockEntity(BlockEntity blockEntity) {
+        if (!attachedBlockEntities.contains(blockEntity)) {
+            return;
+        }
+        attachedBlockEntities.remove(blockEntity);
+        for (DataSourceHolder<?> instance : dataSources.values()) {
+            instance.removeFromBlockEntity(blockEntity);
+        }
+    }
+
+    public Collection<BlockEntity> getAttachedBlockEntities() {
+        return attachedBlockEntities;
+    }
+
+    public boolean isAttachedToBlockEntity(BlockEntity blockEntity) {
+        return attachedBlockEntities.contains(blockEntity);
+    }
+
     // ──Data Sources────────────────────────────────────────────────────────
     public boolean addDataSource(Identifier dataSource, DataSourceHolder<?> holder) {
         if (dataSources.containsKey(dataSource))
@@ -166,6 +196,9 @@ public class OriginSource implements StatProvider {
         // reached them.
         for (LivingEntity entity : attachedEntities) {
             holder.applyToEntity(entity);
+        }
+        for (BlockEntity blockEntity : attachedBlockEntities) {
+            holder.applyToBlockEntity(blockEntity);
         }
         markDataSourceDirty(dataSource);
         return true;
@@ -217,9 +250,14 @@ public class OriginSource implements StatProvider {
         if (!dataSources.containsKey(dataSource))
             return null;
         dataSources.get(dataSource).onRemoved(this);
+        DataSourceHolder<?> removed = dataSources.get(dataSource);
         for (LivingEntity entity : attachedEntities) {
-            dataSources.get(dataSource).removeFromEntity(entity);
+            removed.removeFromEntity(entity);
         }
+        for (BlockEntity blockEntity : attachedBlockEntities) {
+            removed.removeFromBlockEntity(blockEntity);
+        }
+
         removedDataSources.add(dataSource);
         return dataSources.remove(dataSource);
     }

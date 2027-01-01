@@ -121,7 +121,7 @@ public interface BlockNumberProvider {
             if (be == null) {
                 return 0.0D;
             }
-            OriginSource source = AscensionOriginSourceHelper.getEntitySource(be);
+            OriginSource source = AscensionOriginSourceHelper.getBlockEntitySource(be);
             return compiled.eval(source, null);
         }
 
