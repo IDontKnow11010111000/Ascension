@@ -9,12 +9,20 @@ import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.impl.core.predicate.AllOfPredicate;
 import net.zic.ascension.impl.core.predicate.AnyOfPredicate;
 import net.zic.ascension.impl.core.predicate.BoolOperand;
+import net.zic.ascension.impl.core.predicate.BoolToNumberPredicate;
 import net.zic.ascension.impl.core.predicate.ConditionalBoolPredicate;
 import net.zic.ascension.impl.core.predicate.ConditionalNumberPredicate;
+import net.zic.ascension.impl.core.predicate.CountTruePredicate;
+import net.zic.ascension.impl.core.predicate.ForEachBoolPredicate;
+import net.zic.ascension.impl.core.predicate.ForEachNumberPredicate;
 import net.zic.ascension.impl.core.predicate.NotPredicate;
 import net.zic.ascension.impl.core.predicate.NumberComparisonPredicate;
 import net.zic.ascension.impl.core.predicate.NumberFunctionPredicate;
+import net.zic.ascension.impl.core.predicate.NumberInRangePredicate;
+import net.zic.ascension.impl.core.predicate.OneOfPredicate;
 import net.zic.ascension.impl.core.predicate.Operand;
+import net.zic.ascension.impl.core.predicate.SelfHasComponentPredicate;
+import net.zic.ascension.impl.core.predicate.SelfIdPredicate;
 import net.zic.ascension.impl.core.predicate.SisterEntityPredicate;
 
 import java.util.ArrayList;
@@ -78,6 +86,9 @@ public final class PredicateCompiler {
         if (predicate instanceof AnyOfPredicate anyOf) {
             return compileAnyOf(anyOf.getOperands());
         }
+        if (predicate instanceof OneOfPredicate oneOf) {
+            return compileOneOf(oneOf.getOperands());
+        }
         if (predicate instanceof NotPredicate not) {
             if (not.getOperand().value().right().isPresent()
                     && !(not.getOperand().value().right().get() instanceof BoolPredicate)) {
@@ -114,6 +125,34 @@ public final class PredicateCompiler {
         }
         if (predicate instanceof NumberComparisonPredicate cmp) {
             return compileComparison(cmp);
+        }
+
+        if (predicate instanceof NumberInRangePredicate inRange) {
+            return compileNumberInRange(inRange);
+        }
+        if (predicate instanceof SelfHasComponentPredicate selfHasComp) {
+            Identifier compId = selfHasComp.getComponentId();
+            return (src, inst) -> inst != null && inst.getComponentHolder().getComponent(compId) != null;
+        }
+        if (predicate instanceof SelfIdPredicate selfId) {
+            Optional<Identifier> targetId = selfId.getId();
+            Optional<String> targetPrefix = selfId.getPrefix();
+            if (targetId.isEmpty() && targetPrefix.isEmpty()) {
+                return CompiledBoolPredicate.ALWAYS_FALSE;
+            }
+            return (src, inst) -> {
+                if (inst == null) {
+                    return false;
+                }
+                Identifier entityId = inst.getEcsEntityId();
+                if (targetId.isPresent() && !entityId.equals(targetId.get())) {
+                    return false;
+                }
+                return targetPrefix.isEmpty() || entityId.toString().startsWith(targetPrefix.get());
+            };
+        }
+        if (predicate instanceof ForEachBoolPredicate forEachBool) {
+            return compileForEachBool(forEachBool);
         }
         if (predicate instanceof SisterEntityPredicate sister) {
             return compileSisterEntity(sister);
@@ -338,6 +377,23 @@ public final class PredicateCompiler {
                     ? thenBranch.eval(src, inst)
                     : elseBranch.eval(src, inst);
         }
+
+        if (predicate instanceof BoolToNumberPredicate boolToNum) {
+            CompiledBoolPredicate inner = compileBoolOperand(boolToNum.getPredicate());
+            if (inner == CompiledBoolPredicate.ALWAYS_TRUE) {
+                return CompiledDoublePredicate.constant(1.0D);
+            }
+            if (inner == CompiledBoolPredicate.ALWAYS_FALSE) {
+                return CompiledDoublePredicate.constant(0.0D);
+            }
+            return (src, inst) -> inner.test(src, inst) ? 1.0D : 0.0D;
+        }
+        if (predicate instanceof CountTruePredicate countTrue) {
+            return compileCountTrue(countTrue.getOperands());
+        }
+        if (predicate instanceof ForEachNumberPredicate forEachNum) {
+            return compileForEachNumber(forEachNum);
+        }
         if (predicate instanceof NumberFunctionPredicate fn) {
             return compileNumberFunction(fn);
         }
@@ -441,7 +497,9 @@ public final class PredicateCompiler {
         }
         if (op == NumberFunctionPredicate.Operation.SUBTRACT
                 || op == NumberFunctionPredicate.Operation.DIVIDE
-                || op == NumberFunctionPredicate.Operation.POW) {
+                || op == NumberFunctionPredicate.Operation.MOD
+                || op == NumberFunctionPredicate.Operation.POW
+                || op == NumberFunctionPredicate.Operation.LOG) {
             if (fn.getPredicate().isEmpty() || fn.getRight().isEmpty()) {
                 return CompiledDoublePredicate.constant(0.0D);
             }
@@ -453,7 +511,19 @@ public final class PredicateCompiler {
                     double denom = right.eval(src, inst);
                     return Math.abs(denom) <= EPSILON ? 0.0D : sanitize(left.eval(src, inst) / denom);
                 };
+                case MOD -> (src, inst) -> {
+                    double denom = right.eval(src, inst);
+                    return Math.abs(denom) <= EPSILON ? 0.0D : sanitize(left.eval(src, inst) % denom);
+                };
                 case POW -> (src, inst) -> sanitize(Math.pow(left.eval(src, inst), right.eval(src, inst)));
+                case LOG -> (src, inst) -> {
+                    double value = left.eval(src, inst);
+                    double base = right.eval(src, inst);
+                    if (value <= 0.0D || base <= 0.0D || approxEqual(base, 1.0D)) {
+                        return 0.0D;
+                    }
+                    return sanitize(Math.log(value) / Math.log(base));
+                };
                 default -> CompiledDoublePredicate.constant(0.0D);
             };
             if (left.isConstant() && right.isConstant()) {
@@ -469,19 +539,42 @@ public final class PredicateCompiler {
         double rawMax = fn.getMax().orElse(Double.POSITIVE_INFINITY);
         double lower = Math.min(rawMin, rawMax);
         double upper = Math.max(rawMin, rawMax);
+        double lerpStart = fn.getMin().orElse(0.0D);
+        double lerpEnd = fn.getMax().orElse(1.0D);
         double stepThreshold = fn.getMin().orElse(1.0D);
         CompiledDoublePredicate compiled = switch (op) {
             case CLAMP -> (src, inst) -> sanitize(Math.clamp(primary.eval(src, inst), lower, upper));
+            case LERP -> (src, inst) -> {
+                double t = Math.clamp(primary.eval(src, inst), 0.0D, 1.0D);
+                return sanitize(lerpStart + (lerpEnd - lerpStart) * t);
+            };
+            case SMOOTHSTEP -> (src, inst) -> {
+                double x = primary.eval(src, inst);
+                if (approxEqual(lerpStart, lerpEnd)) {
+                    return x >= lerpEnd ? 1.0D : 0.0D;
+                }
+                double t = Math.clamp((x - lerpStart) / (lerpEnd - lerpStart), 0.0D, 1.0D);
+                return sanitize(t * t * (3.0D - 2.0D * t));
+            };
             case NEGATE -> (src, inst) -> sanitize(-primary.eval(src, inst));
             case INVERSE -> (src, inst) -> {
                 double a = primary.eval(src, inst);
                 return Math.abs(a) <= EPSILON ? 0.0D : sanitize(1.0D / a);
             };
             case ABS -> (src, inst) -> sanitize(Math.abs(primary.eval(src, inst)));
+            case SIGN -> (src, inst) -> {
+                double a = primary.eval(src, inst);
+                return approxEqual(a, 0.0D) ? 0.0D : sanitize(Math.signum(a));
+            };
             case FLOOR -> (src, inst) -> sanitize(Math.floor(primary.eval(src, inst)));
             case CEIL -> (src, inst) -> sanitize(Math.ceil(primary.eval(src, inst)));
             case ROUND -> (src, inst) -> sanitize((double) Math.round(primary.eval(src, inst)));
             case SQRT -> (src, inst) -> sanitize(Math.sqrt(Math.max(0.0D, primary.eval(src, inst))));
+            case LN -> (src, inst) -> {
+                double a = primary.eval(src, inst);
+                return a <= 0.0D ? 0.0D : sanitize(Math.log(a));
+            };
+            case EXP -> (src, inst) -> sanitize(Math.exp(primary.eval(src, inst)));
             case STEP -> (src, inst) -> {
                 double a = primary.eval(src, inst);
                 return (a > stepThreshold || approxEqual(a, stepThreshold)) ? 1.0D : 0.0D;
@@ -497,4 +590,217 @@ public final class PredicateCompiler {
     private static double sanitize(double v) {
         return (!Double.isFinite(v) || v == 0.0D) ? 0.0D : v;
     }
+
+    private static CompiledBoolPredicate compileOneOf(List<BoolOperand> operands) {
+        int constantTrues = 0;
+        List<CompiledBoolPredicate> dynamic = new ArrayList<>(operands.size());
+        for (BoolOperand op : operands) {
+            CompiledBoolPredicate compiled = compileBoolOperand(op);
+            if (compiled == CompiledBoolPredicate.ALWAYS_TRUE) {
+                constantTrues++;
+                if (constantTrues > 1) {
+                    return CompiledBoolPredicate.ALWAYS_FALSE;
+                }
+            } else if (compiled != CompiledBoolPredicate.ALWAYS_FALSE) {
+                dynamic.add(compiled);
+            }
+        }
+        if (dynamic.isEmpty()) {
+            return constantTrues == 1 ? CompiledBoolPredicate.ALWAYS_TRUE : CompiledBoolPredicate.ALWAYS_FALSE;
+        }
+        CompiledBoolPredicate[] arr = dynamic.toArray(CompiledBoolPredicate[]::new);
+        int baseCount = constantTrues;
+        return (src, inst) -> {
+            int count = baseCount;
+            for (CompiledBoolPredicate p : arr) {
+                if (p.test(src, inst)) {
+                    count++;
+                    if (count > 1) {
+                        return false;
+                    }
+                }
+            }
+            return count == 1;
+        };
+    }
+
+    private static CompiledBoolPredicate compileNumberInRange(NumberInRangePredicate inRange) {
+        CompiledDoublePredicate valPred = compileOperand(inRange.getPredicate());
+        Optional<CompiledDoublePredicate> minPred = inRange.getMin().map(PredicateCompiler::compileOperand);
+        Optional<CompiledDoublePredicate> maxPred = inRange.getMax().map(PredicateCompiler::compileOperand);
+
+        boolean allConst = valPred.isConstant()
+                && minPred.map(CompiledDoublePredicate::isConstant).orElse(true)
+                && maxPred.map(CompiledDoublePredicate::isConstant).orElse(true);
+        if (allConst) {
+            return Boolean.TRUE.equals(inRange.check(null, null))
+                    ? CompiledBoolPredicate.ALWAYS_TRUE
+                    : CompiledBoolPredicate.ALWAYS_FALSE;
+        }
+
+        return (src, inst) -> {
+            double v = valPred.eval(src, inst);
+            if (!Double.isFinite(v)) {
+                return false;
+            }
+            if (minPred.isPresent()) {
+                double lower = minPred.get().eval(src, inst);
+                if (!Double.isFinite(lower) || (v < lower && !approxEqual(v, lower))) {
+                    return false;
+                }
+            }
+            if (maxPred.isPresent()) {
+                double upper = maxPred.get().eval(src, inst);
+                if (!Double.isFinite(upper) || (v > upper && !approxEqual(v, upper))) {
+                    return false;
+                }
+            }
+            return true;
+        };
+    }
+
+    private static CompiledBoolPredicate compileForEachBool(ForEachBoolPredicate forEachBool) {
+        ForEachBoolPredicate.Mode mode = forEachBool.getMode();
+        CompiledBoolPredicate filter = forEachBool.getFilter()
+                .map(PredicateCompiler::compileBoolOperand)
+                .orElse(CompiledBoolPredicate.ALWAYS_TRUE);
+        CompiledBoolPredicate pred = compileBoolOperand(forEachBool.getPredicate());
+
+        if (filter == CompiledBoolPredicate.ALWAYS_FALSE) {
+            return (mode == ForEachBoolPredicate.Mode.ALL || mode == ForEachBoolPredicate.Mode.NONE)
+                    ? CompiledBoolPredicate.ALWAYS_TRUE
+                    : CompiledBoolPredicate.ALWAYS_FALSE;
+        }
+
+        return (src, inst) -> {
+            if (src == null) {
+                return mode == ForEachBoolPredicate.Mode.ALL || mode == ForEachBoolPredicate.Mode.NONE;
+            }
+            EcsEntityHolder holder = src.getDataSource(CoreDataSources.ECS_ENTITY_DATA_SOURCE.get());
+            if (holder == null) {
+                return mode == ForEachBoolPredicate.Mode.ALL || mode == ForEachBoolPredicate.Mode.NONE;
+            }
+            List<EcsEntityInstance> entities = List.copyOf(holder.getEcsEntities());
+            int matchCount = 0;
+            for (EcsEntityInstance candidate : entities) {
+                if (!filter.test(src, candidate)) {
+                    continue;
+                }
+                boolean passed = pred.test(src, candidate);
+                switch (mode) {
+                    case ANY -> {
+                        if (passed) {
+                            return true;
+                        }
+                    }
+                    case ALL -> {
+                        if (!passed) {
+                            return false;
+                        }
+                    }
+                    case NONE -> {
+                        if (passed) {
+                            return false;
+                        }
+                    }
+                    case ONE -> {
+                        if (passed) {
+                            matchCount++;
+                            if (matchCount > 1) {
+                                return false;
+                            }
+                        }
+                    }
+                }
+            }
+            return switch (mode) {
+                case ANY -> false;
+                case ALL, NONE -> true;
+                case ONE -> matchCount == 1;
+            };
+        };
+    }
+
+    private static CompiledDoublePredicate compileCountTrue(List<BoolOperand> operands) {
+        int baseTrue = 0;
+        List<CompiledBoolPredicate> dynamic = new ArrayList<>(operands.size());
+        for (BoolOperand op : operands) {
+            CompiledBoolPredicate compiled = compileBoolOperand(op);
+            if (compiled == CompiledBoolPredicate.ALWAYS_TRUE) {
+                baseTrue++;
+            } else if (compiled != CompiledBoolPredicate.ALWAYS_FALSE) {
+                dynamic.add(compiled);
+            }
+        }
+        if (dynamic.isEmpty()) {
+            return CompiledDoublePredicate.constant(baseTrue);
+        }
+        CompiledBoolPredicate[] arr = dynamic.toArray(CompiledBoolPredicate[]::new);
+        int base = baseTrue;
+        return (src, inst) -> {
+            int count = base;
+            for (CompiledBoolPredicate p : arr) {
+                if (p.test(src, inst)) {
+                    count++;
+                }
+            }
+            return count;
+        };
+    }
+
+    private static CompiledDoublePredicate compileForEachNumber(ForEachNumberPredicate forEachNum) {
+        ForEachNumberPredicate.Mode mode = forEachNum.getMode();
+        CompiledBoolPredicate filter = forEachNum.getFilter()
+                .map(PredicateCompiler::compileBoolOperand)
+                .orElse(CompiledBoolPredicate.ALWAYS_TRUE);
+        CompiledDoublePredicate pred = compileOperand(forEachNum.getPredicate());
+
+        if (filter == CompiledBoolPredicate.ALWAYS_FALSE) {
+            return CompiledDoublePredicate.constant(0.0D);
+        }
+
+        return (src, inst) -> {
+            if (src == null) {
+                return 0.0D;
+            }
+            EcsEntityHolder holder = src.getDataSource(CoreDataSources.ECS_ENTITY_DATA_SOURCE.get());
+            if (holder == null) {
+                return 0.0D;
+            }
+            List<EcsEntityInstance> entities = List.copyOf(holder.getEcsEntities());
+            int matched = 0;
+            double acc = switch (mode) {
+                case COUNT, SUM, AVG -> 0.0D;
+                case PRODUCT -> 1.0D;
+                case MIN -> Double.POSITIVE_INFINITY;
+                case MAX -> Double.NEGATIVE_INFINITY;
+            };
+            for (EcsEntityInstance candidate : entities) {
+                if (!filter.test(src, candidate)) {
+                    continue;
+                }
+                matched++;
+                if (mode == ForEachNumberPredicate.Mode.COUNT) {
+                    acc += 1.0D;
+                    continue;
+                }
+                double val = pred.eval(src, candidate);
+                switch (mode) {
+                    case SUM, AVG -> acc += val;
+                    case PRODUCT -> acc *= val;
+                    case MIN -> acc = Math.min(acc, val);
+                    case MAX -> acc = Math.max(acc, val);
+                    default -> {
+                    }
+                }
+            }
+            if (matched == 0) {
+                return 0.0D;
+            }
+            return mode == ForEachNumberPredicate.Mode.AVG
+                    ? sanitize(acc / matched)
+                    : sanitize(acc);
+        };
+    }
+
 }

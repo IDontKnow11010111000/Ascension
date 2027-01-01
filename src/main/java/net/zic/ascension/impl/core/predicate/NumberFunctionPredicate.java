@@ -24,8 +24,8 @@ import java.util.Set;
  * Applies unary, binary, or variadic list math operations to
  * {@link NumberPredicate} or literal numeric operands.
  * Every operand field ({@code predicate}, {@code right}, and elements of
- * {@code predicates}) accepts either a
- * JSON number or a {@link NumberPredicate} object.
+ * {@code predicates}) accepts either a JSON number or a {@link NumberPredicate}
+ * object.
  */
 @RegisterEcsPredicate
 public class NumberFunctionPredicate implements NumberPredicate {
@@ -37,15 +37,22 @@ public class NumberFunctionPredicate implements NumberPredicate {
         MAX("max", Mode.VARIADIC_OR_BINARY),
         SUBTRACT("subtract", Mode.BINARY),
         DIVIDE("divide", Mode.BINARY),
+        MOD("mod", Mode.BINARY),
         POW("pow", Mode.BINARY),
+        LOG("log", Mode.BINARY),
         CLAMP("clamp", Mode.UNARY),
+        LERP("lerp", Mode.UNARY),
+        SMOOTHSTEP("smoothstep", Mode.UNARY),
         NEGATE("negate", Mode.UNARY),
         INVERSE("inverse", Mode.UNARY),
         ABS("abs", Mode.UNARY),
+        SIGN("sign", Mode.UNARY),
         FLOOR("floor", Mode.UNARY),
         CEIL("ceil", Mode.UNARY),
         ROUND("round", Mode.UNARY),
         SQRT("sqrt", Mode.UNARY),
+        LN("ln", Mode.UNARY),
+        EXP("exp", Mode.UNARY),
         STEP("step", Mode.UNARY);
 
         enum Mode {
@@ -75,15 +82,22 @@ public class NumberFunctionPredicate implements NumberPredicate {
                 case "max" -> DataResult.success(MAX);
                 case "subtract", "sub", "-" -> DataResult.success(SUBTRACT);
                 case "divide", "div", "/" -> DataResult.success(DIVIDE);
+                case "mod", "modulo", "%" -> DataResult.success(MOD);
                 case "pow", "power", "^" -> DataResult.success(POW);
+                case "log" -> DataResult.success(LOG);
                 case "clamp" -> DataResult.success(CLAMP);
+                case "lerp" -> DataResult.success(LERP);
+                case "smoothstep" -> DataResult.success(SMOOTHSTEP);
                 case "negate", "neg" -> DataResult.success(NEGATE);
                 case "inverse", "inv" -> DataResult.success(INVERSE);
                 case "abs" -> DataResult.success(ABS);
+                case "sign", "signum" -> DataResult.success(SIGN);
                 case "floor" -> DataResult.success(FLOOR);
                 case "ceil" -> DataResult.success(CEIL);
                 case "round" -> DataResult.success(ROUND);
                 case "sqrt" -> DataResult.success(SQRT);
+                case "ln" -> DataResult.success(LN);
+                case "exp" -> DataResult.success(EXP);
                 case "step" -> DataResult.success(STEP);
                 default -> DataResult.error(() -> "Unknown NumberFunctionPredicate operation: '" + raw + "'");
             };
@@ -134,7 +148,7 @@ public class NumberFunctionPredicate implements NumberPredicate {
                     op.serializedName());
         }
 
-        if (min.isPresent() && max.isPresent() && min.get() > max.get()) {
+        if (op == Operation.CLAMP && min.isPresent() && max.isPresent() && min.get() > max.get()) {
             AscensionCraft.LOGGER.error(
                     "NumberFunctionPredicate min ({}) is greater than max ({}); bounds will be swapped at runtime.",
                     min.get(),
@@ -262,10 +276,29 @@ public class NumberFunctionPredicate implements NumberPredicate {
                     yield 0.0D;
                 yield predicate.get().evaluate(source, self) / denom;
             }
+            case MOD -> {
+                if (predicate.isEmpty() || right.isEmpty())
+                    yield 0.0D;
+                double denom = right.get().evaluate(source, self);
+                if (Math.abs(denom) <= 1e-12)
+                    yield 0.0D;
+                double res = predicate.get().evaluate(source, self) % denom;
+                yield Double.isFinite(res) ? res : 0.0D;
+            }
             case POW -> {
                 if (predicate.isEmpty() || right.isEmpty())
                     yield 0.0D;
                 double res = Math.pow(predicate.get().evaluate(source, self), right.get().evaluate(source, self));
+                yield Double.isFinite(res) ? res : 0.0D;
+            }
+            case LOG -> {
+                if (predicate.isEmpty() || right.isEmpty())
+                    yield 0.0D;
+                double value = predicate.get().evaluate(source, self);
+                double base = right.get().evaluate(source, self);
+                if (value <= 0.0D || base <= 0.0D || NumberComparisonPredicate.approxEquals(base, 1.0D))
+                    yield 0.0D;
+                double res = Math.log(value) / Math.log(base);
                 yield Double.isFinite(res) ? res : 0.0D;
             }
             case CLAMP -> {
@@ -282,6 +315,25 @@ public class NumberFunctionPredicate implements NumberPredicate {
                 double upper = Math.max(rawMin, rawMax);
                 yield Math.max(lower, Math.min(upper, a));
             }
+            case LERP -> {
+                if (predicate.isEmpty())
+                    yield 0.0D;
+                double t = Math.max(0.0D, Math.min(1.0D, predicate.get().evaluate(source, self)));
+                double start = min.orElse(0.0D);
+                double end = max.orElse(1.0D);
+                yield start + (end - start) * t;
+            }
+            case SMOOTHSTEP -> {
+                if (predicate.isEmpty())
+                    yield 0.0D;
+                double x = predicate.get().evaluate(source, self);
+                double edge0 = min.orElse(0.0D);
+                double edge1 = max.orElse(1.0D);
+                if (NumberComparisonPredicate.approxEquals(edge0, edge1))
+                    yield x >= edge1 ? 1.0D : 0.0D;
+                double t = Math.max(0.0D, Math.min(1.0D, (x - edge0) / (edge1 - edge0)));
+                yield t * t * (3.0D - 2.0D * t);
+            }
             case NEGATE -> predicate.map(p -> -p.evaluate(source, self)).orElse(0.0D);
             case INVERSE -> {
                 if (predicate.isEmpty())
@@ -290,10 +342,31 @@ public class NumberFunctionPredicate implements NumberPredicate {
                 yield Math.abs(a) <= 1e-12 ? 0.0D : 1.0D / a;
             }
             case ABS -> predicate.map(p -> Math.abs(p.evaluate(source, self))).orElse(0.0D);
+            case SIGN -> {
+                if (predicate.isEmpty())
+                    yield 0.0D;
+                double a = predicate.get().evaluate(source, self);
+                yield NumberComparisonPredicate.approxEquals(a, 0.0D) ? 0.0D : Math.signum(a);
+            }
             case FLOOR -> predicate.map(p -> Math.floor(p.evaluate(source, self))).orElse(0.0D);
             case CEIL -> predicate.map(p -> Math.ceil(p.evaluate(source, self))).orElse(0.0D);
             case ROUND -> predicate.map(p -> (double) Math.round(p.evaluate(source, self))).orElse(0.0D);
             case SQRT -> predicate.map(p -> Math.sqrt(Math.max(0.0D, p.evaluate(source, self)))).orElse(0.0D);
+            case LN -> {
+                if (predicate.isEmpty())
+                    yield 0.0D;
+                double a = predicate.get().evaluate(source, self);
+                if (a <= 0.0D)
+                    yield 0.0D;
+                double res = Math.log(a);
+                yield Double.isFinite(res) ? res : 0.0D;
+            }
+            case EXP -> {
+                if (predicate.isEmpty())
+                    yield 0.0D;
+                double res = Math.exp(predicate.get().evaluate(source, self));
+                yield Double.isFinite(res) ? res : 0.0D;
+            }
             case STEP -> {
                 if (predicate.isEmpty())
                     yield 0.0D;

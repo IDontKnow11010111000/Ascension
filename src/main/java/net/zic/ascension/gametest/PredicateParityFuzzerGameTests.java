@@ -24,15 +24,24 @@ import net.zic.ascension.api.ascension.core.predicate.NumberPredicate;
 import net.zic.ascension.api.ascension.core.predicate.PredicateCompiler;
 import net.zic.ascension.api.ascension.core.source.AscensionOriginSourceHelper;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
+import net.zic.ascension.impl.core.component.on_added.StatGrowthComponent;
 import net.zic.ascension.impl.core.predicate.AllOfPredicate;
 import net.zic.ascension.impl.core.predicate.AnyOfPredicate;
 import net.zic.ascension.impl.core.predicate.BoolOperand;
+import net.zic.ascension.impl.core.predicate.BoolToNumberPredicate;
 import net.zic.ascension.impl.core.predicate.ConditionalBoolPredicate;
 import net.zic.ascension.impl.core.predicate.ConditionalNumberPredicate;
+import net.zic.ascension.impl.core.predicate.CountTruePredicate;
+import net.zic.ascension.impl.core.predicate.ForEachBoolPredicate;
+import net.zic.ascension.impl.core.predicate.ForEachNumberPredicate;
 import net.zic.ascension.impl.core.predicate.NotPredicate;
 import net.zic.ascension.impl.core.predicate.NumberComparisonPredicate;
 import net.zic.ascension.impl.core.predicate.NumberFunctionPredicate;
+import net.zic.ascension.impl.core.predicate.NumberInRangePredicate;
+import net.zic.ascension.impl.core.predicate.OneOfPredicate;
 import net.zic.ascension.impl.core.predicate.Operand;
+import net.zic.ascension.impl.core.predicate.SelfHasComponentPredicate;
+import net.zic.ascension.impl.core.predicate.SelfIdPredicate;
 import net.zic.ascension.impl.core.predicate.SisterEntityPredicate;
 import net.zic.ascension.impl.core.predicate.legacy.PathMajorRealmPredicate;
 import net.zic.ascension.impl.core.predicate.legacy.PathMinorRealmPredicate;
@@ -281,7 +290,7 @@ public final class PredicateParityFuzzerGameTests {
         if (depth <= 0) {
             return genLeafBoolPredicate(rng);
         }
-        return switch (rng.nextInt(6)) {
+        return switch (rng.nextInt(9)) {
             case 0 -> genLeafBoolPredicate(rng);
             case 1 -> {
                 int count = rng.nextInt(0, 6);
@@ -299,11 +308,30 @@ public final class PredicateParityFuzzerGameTests {
                 }
                 yield new AnyOfPredicate(ops);
             }
-            case 3 -> new NotPredicate(genBoolOperand(rng, depth - 1));
-            case 4 -> new ConditionalBoolPredicate(
+            case 3 -> {
+                int count = rng.nextInt(0, 6);
+                List<BoolOperand> ops = new ArrayList<>(count);
+                for (int i = 0; i < count; i++) {
+                    ops.add(genBoolOperand(rng, depth - 1));
+                }
+                yield new OneOfPredicate(ops);
+            }
+            case 4 -> new NotPredicate(genBoolOperand(rng, depth - 1));
+            case 5 -> new ConditionalBoolPredicate(
                     genBoolOperand(rng, depth - 1),
                     genBoolOperand(rng, depth - 1),
                     genBoolOperand(rng, depth - 1));
+            case 6 -> new NumberInRangePredicate(
+                    genOperand(rng, depth - 1),
+                    rng.nextInt(4) == 0 ? Optional.empty() : Optional.of(genOperand(rng, depth - 1)),
+                    rng.nextInt(4) == 0 ? Optional.empty() : Optional.of(genOperand(rng, depth - 1)));
+            case 7 -> {
+                ForEachBoolPredicate.Mode[] modes = ForEachBoolPredicate.Mode.values();
+                yield new ForEachBoolPredicate(
+                        modes[rng.nextInt(modes.length)],
+                        rng.nextBoolean() ? Optional.of(genSelfFilterOperand(rng)) : Optional.empty(),
+                        genBoolOperand(rng, depth - 1));
+            }
             default -> {
                 NumberComparisonPredicate.Operator[] ops = NumberComparisonPredicate.Operator.values();
                 yield new NumberComparisonPredicate(
@@ -315,10 +343,15 @@ public final class PredicateParityFuzzerGameTests {
     }
 
     private static BoolPredicate genLeafBoolPredicate(SplittableRandom rng) {
-        return switch (rng.nextInt(4)) {
+        return switch (rng.nextInt(6)) {
             case 0 -> new SisterEntityPredicate(entityId("test/cond_a"), Optional.empty());
             case 1 -> new SisterEntityPredicate(entityId("test/cond_b"), Optional.empty());
             case 2 -> new SisterEntityPredicate(entityId("test/cond_z"), Optional.empty());
+            case 3 -> genSelfFilterPredicate(rng);
+            case 4 -> new NumberInRangePredicate(
+                    genLeafOperand(rng),
+                    Optional.of(Operand.ofConstant(randomInterestingDouble(rng))),
+                    Optional.of(Operand.ofConstant(randomInterestingDouble(rng))));
             default -> {
                 NumberComparisonPredicate.Operator[] ops = NumberComparisonPredicate.Operator.values();
                 yield new NumberComparisonPredicate(
@@ -326,6 +359,19 @@ public final class PredicateParityFuzzerGameTests {
                         ops[rng.nextInt(ops.length)],
                         genLeafOperand(rng));
             }
+        };
+    }
+
+    private static BoolOperand genSelfFilterOperand(SplittableRandom rng) {
+        return BoolOperand.ofPredicate(genSelfFilterPredicate(rng));
+    }
+
+    private static BoolPredicate genSelfFilterPredicate(SplittableRandom rng) {
+        return switch (rng.nextInt(4)) {
+            case 0 -> new SelfIdPredicate(Optional.of(entityId("test/cond_a")), Optional.empty());
+            case 1 -> new SelfIdPredicate(Optional.empty(), Optional.of("ascension:ecs_entities/test/"));
+            case 2 -> new SelfHasComponentPredicate(StatGrowthComponent.getIdentifier());
+            default -> new SelfIdPredicate(Optional.empty(), Optional.empty());
         };
     }
 
@@ -340,10 +386,29 @@ public final class PredicateParityFuzzerGameTests {
         if (depth <= 0) {
             return genLeafNumberPredicate(rng);
         }
-        if (rng.nextInt(5) == 0) {
+        int choice = rng.nextInt(8);
+        if (choice == 0) {
             return new ConditionalNumberPredicate(
                     genBoolOperand(rng, depth - 1),
                     genOperand(rng, depth - 1),
+                    genOperand(rng, depth - 1));
+        }
+        if (choice == 1) {
+            return new BoolToNumberPredicate(genBoolOperand(rng, depth - 1));
+        }
+        if (choice == 2) {
+            int count = rng.nextInt(0, 6);
+            List<BoolOperand> ops = new ArrayList<>(count);
+            for (int i = 0; i < count; i++) {
+                ops.add(genBoolOperand(rng, depth - 1));
+            }
+            return new CountTruePredicate(ops);
+        }
+        if (choice == 3) {
+            ForEachNumberPredicate.Mode[] modes = ForEachNumberPredicate.Mode.values();
+            return new ForEachNumberPredicate(
+                    modes[rng.nextInt(modes.length)],
+                    rng.nextBoolean() ? Optional.of(genSelfFilterOperand(rng)) : Optional.empty(),
                     genOperand(rng, depth - 1));
         }
         NumberFunctionPredicate.Operation[] allOps = NumberFunctionPredicate.Operation.values();
@@ -365,14 +430,14 @@ public final class PredicateParityFuzzerGameTests {
                             Optional.of(genOperand(rng, depth - 1)), Optional.empty(), Optional.empty());
                 }
             }
-            case SUBTRACT, DIVIDE, POW -> new NumberFunctionPredicate(
+            case SUBTRACT, DIVIDE, MOD, POW, LOG -> new NumberFunctionPredicate(
                     op,
                     Optional.of(genOperand(rng, depth - 1)),
                     Optional.empty(),
                     Optional.of(genDivisorOrPowerOperand(rng, op, depth - 1)),
                     Optional.empty(),
                     Optional.empty());
-            case CLAMP -> {
+            case CLAMP, LERP, SMOOTHSTEP -> {
                 double a = randomInterestingDouble(rng);
                 double b = randomInterestingDouble(rng);
                 yield new NumberFunctionPredicate(
@@ -390,7 +455,7 @@ public final class PredicateParityFuzzerGameTests {
                     Optional.empty(),
                     rng.nextBoolean() ? Optional.of(randomInterestingDouble(rng)) : Optional.empty(),
                     Optional.empty());
-            case NEGATE, INVERSE, ABS, FLOOR, CEIL, ROUND, SQRT -> new NumberFunctionPredicate(
+            case NEGATE, INVERSE, ABS, SIGN, FLOOR, CEIL, ROUND, SQRT, LN, EXP -> new NumberFunctionPredicate(
                     op,
                     Optional.of(genOperand(rng, depth - 1)),
                     Optional.empty(),
@@ -437,6 +502,15 @@ public final class PredicateParityFuzzerGameTests {
             // Keep exponents modest so Math.pow produces finite values regularly
             return Operand.ofConstant(rng.nextInt(-3, 5));
         }
+        if (op == NumberFunctionPredicate.Operation.LOG) {
+            return switch (rng.nextInt(4)) {
+                case 0 -> Operand.ofConstant(2.0D);
+                case 1 -> Operand.ofConstant(10.0D);
+                case 2 -> Operand.ofConstant(1.0D); // stresses invalid base==1 guard
+                default -> Operand.ofConstant(-2.0D); // stresses invalid base<=0 guard
+            };
+        }
+
         // Include 0.0 and tiny epsilons 20% of the time to stress divide-by-zero guards
         if (rng.nextInt(5) == 0) {
             return Operand.ofConstant(rng.nextBoolean() ? 0.0D : 1e-13);
@@ -468,14 +542,29 @@ public final class PredicateParityFuzzerGameTests {
                     Optional.empty(),
                     Optional.empty());
         }
+        if (rng.nextInt(5) == 0) {
+            return new BoolToNumberPredicate(BoolOperand.ofPredicate(genConstantBoolPredicate(rng, depth - 1)));
+        }
+        if (rng.nextInt(5) == 0) {
+            return new CountTruePredicate(List.of(
+                    BoolOperand.ofConstant(rng.nextBoolean()),
+                    BoolOperand.ofPredicate(genConstantBoolPredicate(rng, depth - 1))));
+        }
         NumberFunctionPredicate.Operation[] ops = {
                 NumberFunctionPredicate.Operation.ADD,
                 NumberFunctionPredicate.Operation.SUBTRACT,
                 NumberFunctionPredicate.Operation.MULTIPLY,
                 NumberFunctionPredicate.Operation.DIVIDE,
+                NumberFunctionPredicate.Operation.MOD,
+                NumberFunctionPredicate.Operation.LOG,
                 NumberFunctionPredicate.Operation.ABS,
+                NumberFunctionPredicate.Operation.SIGN,
                 NumberFunctionPredicate.Operation.FLOOR,
                 NumberFunctionPredicate.Operation.CEIL,
+                NumberFunctionPredicate.Operation.LERP,
+                NumberFunctionPredicate.Operation.SMOOTHSTEP,
+                NumberFunctionPredicate.Operation.LN,
+                NumberFunctionPredicate.Operation.EXP,
                 NumberFunctionPredicate.Operation.CLAMP,
                 NumberFunctionPredicate.Operation.MIN,
                 NumberFunctionPredicate.Operation.MAX
@@ -504,7 +593,8 @@ public final class PredicateParityFuzzerGameTests {
                     ops[rng.nextInt(ops.length)],
                     Operand.ofConstant(randomInterestingDouble(rng)));
         }
-        return switch (rng.nextInt(4)) {
+
+        return switch (rng.nextInt(6)) {
             case 0 -> new NotPredicate(BoolOperand.ofPredicate(genConstantBoolPredicate(rng, depth - 1)));
             case 1 -> new AllOfPredicate(List.of(
                     BoolOperand.ofConstant(rng.nextBoolean()),
@@ -512,6 +602,13 @@ public final class PredicateParityFuzzerGameTests {
             case 2 -> new AnyOfPredicate(List.of(
                     BoolOperand.ofConstant(rng.nextBoolean()),
                     BoolOperand.ofPredicate(genConstantBoolPredicate(rng, depth - 1))));
+            case 3 -> new OneOfPredicate(List.of(
+                    BoolOperand.ofConstant(rng.nextBoolean()),
+                    BoolOperand.ofPredicate(genConstantBoolPredicate(rng, depth - 1))));
+            case 4 -> new NumberInRangePredicate(
+                    Operand.ofPredicate(genConstantNumberPredicate(rng, depth - 1)),
+                    Optional.of(Operand.ofConstant(-10.0D)),
+                    Optional.of(Operand.ofConstant(10.0D)));
             default -> new ConditionalBoolPredicate(
                     BoolOperand.ofPredicate(genConstantBoolPredicate(rng, depth - 1)),
                     BoolOperand.ofConstant(rng.nextBoolean()),
